@@ -19,7 +19,9 @@ import workerThreads from "node:worker_threads";
 
 const { is, to, out = [] } = JSON.parse(process.env.X402C_HOOK ?? "{}") as { is?: string; to?: string; out?: string[] };
 if (!is || !to) throw new Error("x402conf-svm: this file is loaded by --facilitator-is, and by nothing else");
-const service = new URL(is), standIn = new URL(to), base = service.pathname.replace(/\/+$/, "");
+/** `s` without the slashes at its end; a pattern for them starts again at every slash of a long run. */
+const bare = (s: string): string => { let n = s.length; while (s[n - 1] === "/") n--; return s.slice(0, n); };
+const service = new URL(is), standIn = new URL(to), base = bare(service.pathname);
 const HERE = /^(127\.\d+\.\d+\.\d+|::1|::ffff:127\.\d+\.\d+\.\d+|::ffff:7f[0-9a-f]{2}:[0-9a-f]{1,4})$/i;
 const said = new Set<string>();
 const say = (line: string) => { if (!said.has(line)) { said.add(line); process.stderr.write(`x402conf-svm (--facilitator-is): ${line}\n`); } };
@@ -30,11 +32,11 @@ const letOut = (host: unknown, port: unknown) => String(host).toLowerCase() !== 
 function handedOn(url: URL): URL | null {
   if (url.origin !== service.origin || (url.pathname !== base && !url.pathname.startsWith(base + "/"))) return null;
   say(`calls to ${service.origin}${base} go to the suite's stand-in`);
-  return new URL(standIn.origin + standIn.pathname.replace(/\/+$/, "") + url.pathname.slice(base.length) + url.search);
+  return new URL(standIn.origin + bare(standIn.pathname) + url.pathname.slice(base.length) + url.search);
 }
 /** Why a request is held back, or null. */
 function held(method: string, path: string, headers: string[]): string | null {
-  const m = method.toUpperCase(), end = path.split("?")[0].replace(/\/+$/, "").split("/").pop() ?? "";
+  const m = method.toUpperCase(), end = bare(path.split("?")[0]).split("/").pop() ?? "";
   if (headers.some((h) => /^(payment-signature|x-payment|payment-authorization)$/i.test(h))) return "a request that carries a payment";
   if (/^(verify|settle|supported)$/i.test(end)) return `${m} to /${end.toLowerCase()} of another address than the one you named`;
   return /^(GET|HEAD|OPTIONS)$/.test(m) ? null : `a ${m} request: only plain reads go through`;

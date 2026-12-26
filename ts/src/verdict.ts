@@ -3,6 +3,7 @@
 import { CATALOG } from "./catalog.js";
 import { FIX_TEXTS } from "./fix-texts.js";
 import { fixUrl } from "./fix-page.js";
+import { bareId } from "./upstream.js";
 
 const MONEY = "Whether real money moves: no check pays on a main network.";
 export const NOT_TESTED: Readonly<Record<string, readonly string[]>> = {
@@ -29,7 +30,7 @@ interface Said { check?: string; status?: string; severity?: string }
 
 /** `id` for every result, and `fix` for one that failed. */
 export function saidOf(check: string, status: string): { id?: string; fix?: string } {
-  const id = check.split(" ")[0].replace(/:+$/, "");
+  const id = bareId(check);
   if (!Object.hasOwn(CATALOG, id)) return {};
   return { id, ...(status === "fail" && Object.hasOwn(FIX_TEXTS, id) ? { fix: `${FIX_TEXTS[id]} ${fixUrl(id)}` } : {}) };
 }
@@ -50,7 +51,7 @@ export function notTestedOfATool(results: readonly Said[], paid: boolean): strin
 /** The checks of this kind of run that this very run did not grade, by id: left out, or with nothing to grade them on. */
 export function ungraded(kind: string, results: readonly Said[]): string[] {
   const family = Object.hasOwn(FAMILY, kind) ? FAMILY[kind] : undefined;
-  const seen = new Set(results.filter((r) => ["pass", "fail", "not_applicable"].includes(r.status ?? "")).map((r) => (r.check ?? "").split(" ")[0].replace(/:+$/, "")));
+  const seen = new Set(results.filter((r) => ["pass", "fail", "not_applicable"].includes(r.status ?? "")).map((r) => bareId(r.check ?? "")));
   const number = (i: string) => Number(i.replace(/\D/g, "") || 0);
   const left = Object.entries(CATALOG).filter(([i, e]) => family !== undefined && family.includes(i[0]) && !("deprecated" in e) && !seen.has(i)).map(([i]) => i)
     .sort((a, b) => number(a) - number(b) || (a < b ? -1 : a > b ? 1 : 0));

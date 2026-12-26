@@ -1,1 +1,0 @@
-{"payloadType":"application/vnd.proofline.contract-sha256","payload":"OTg0YWY4M2JlOTgwY2Y0NmE3NzA1ZDRjZTg5NjJjMGJiMTZhN2IxYjFhZjZlMzBkNjc3MzMyOTQ1ZDliZTEzNA==","signatures":[{"keyid":"kb71a7ce9e7b76859","sig":"k3X7n1FY0XfT9OLuEB9ATG1w7a84UqMLQ8asL+HANe0kuJEasM/6CJzsxjHxBPlCzUpOgMJPT4hEbEyHQ/e0DQ=="}]}

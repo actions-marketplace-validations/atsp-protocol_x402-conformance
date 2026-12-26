@@ -11,6 +11,7 @@ import path from "node:path";
 import { RequestBudgetExceeded, type PacedFetch } from "./pace.js";
 import type { CheckResult, Status, Via } from "./report.js";
 import { asSent, decodeHeader, fetch402, headersTooLarge, noAnswerOf, quoted, V1_CAIP2, type Answer } from "./resource.js";
+import { trimTrailing } from "./upstream.js";
 
 export const SCHEMA = "x402-conformance.advertised/1";
 export const MAX_ROWS = 50;
@@ -49,7 +50,7 @@ function parts(url: unknown): { scheme: string; host: string; port: number; path
   const scheme = m[1].toLowerCase(), host = m[2].toLowerCase(), port = digits.length <= 5 ? Number(digits) : 65536;
   const before = m[4].split("#", 1)[0], at = before.indexOf("?");
   const p = at < 0 ? before : before.slice(0, at);
-  if (p.split("/").some((x) => [".", ".."].includes(x.toLowerCase().replaceAll("%2e", "."))) || port > 65535 || !host.replace(/\.+$/, "")) return null;
+  if (p.split("/").some((x) => [".", ".."].includes(x.toLowerCase().replaceAll("%2e", "."))) || port > 65535 || !trimTrailing(host, ".")) return null;
   if (host[0] === "[" && !isIPv6(host.slice(1, -1))) return null;
   return { scheme, host, port, path: p, query: at < 0 ? "" : before.slice(at + 1) };
 }
@@ -57,7 +58,7 @@ function parts(url: unknown): { scheme: string; host: string; port: number; path
 /** The origin of an http(s) address in one form, or null when there is none: no user part, no other scheme. */
 export function origin(url: unknown): string | null {
   const p = parts(url);
-  return p && `${p.scheme}://${p.host.replace(/\.+$/, "")}` + (p.port && p.port !== (p.scheme === "http" ? 80 : 443) ? `:${p.port}` : "");
+  return p && `${p.scheme}://${trimTrailing(p.host, ".")}` + (p.port && p.port !== (p.scheme === "http" ? 80 : 443) ? `:${p.port}` : "");
 }
 
 /** Whether the address is on this machine, by the host as it is written: 127.1 and 2130706433 are not, as in pacing.py. */

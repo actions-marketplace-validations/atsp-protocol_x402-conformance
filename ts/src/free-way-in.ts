@@ -10,6 +10,7 @@ import { refuseRoute, routeInit, type RouteRequest } from "./probe.js";
 import { freshPayload } from "./retry.js";
 import { costsLess, encodePaymentSignatureHeader, exactOffer, type OperatorPermission, whyNotPaid } from "./signer.js";
 import { digestOf } from "./stored-answer.js";
+import { trimTrailing } from "./upstream.js";
 
 export interface FreeAddress extends RouteRequest {
   /** An address of the server that is free, with a path of its own. */
@@ -23,7 +24,7 @@ export interface FreeWayIn { status: "pass" | "fail" | "unsupported"; detail: Re
 const UPWARDS = ["..%2F", "%2e%2e%2F", "..%5C", "..%252F"];
 /** The addresses below `free` that a forgiving router may take for `paid`. */
 export function waysIn(free: string, paid: string): string[] {
-  const f = new URL(free), p = new URL(paid), base = f.pathname.replace(/\/+$/, ""), up = base.split("/").filter(Boolean).length;
+  const f = new URL(free), p = new URL(paid), base = trimTrailing(f.pathname, "/"), up = base.split("/").filter(Boolean).length;
   return UPWARDS.map((w) => `${f.origin}${base}/${w.repeat(up)}${p.pathname.replace(/^\/+/, "")}${p.search}`);
 }
 /** Why the two can't be asked together, or null. */
@@ -71,7 +72,7 @@ export async function freeWayIn(t: FreeAddress, double: Double, opts: OperatorPe
     if (mute(got.status)) silent.push([at, got.status]);
     if (served(got)) {
       // what this site gives at an address below the free one that nobody serves, it gives everybody
-      nobody ??= await ask(`${t.url.replace(/[?#].*$/, "").replace(/\/+$/, "")}/x402-conformance-${randomBytes(6).toString("hex")}`, as);
+      nobody ??= await ask(`${trimTrailing(t.url.split(/[?#]/, 1)[0], "/")}/x402-conformance-${randomBytes(6).toString("hex")}`, as);
       if (served(nobody) && (nobody.digest === got.digest || sameGoods(got, nobody))) continue;
       (sameGoods(got, goods) ? unpaid : other).push(at);
     } else if (got.status === 402 && !cheaper) {

@@ -26,7 +26,7 @@ import { decodePaymentRequiredHeader, decodePaymentSignatureHeader, encodePaymen
 import { fetchNoFollow } from "./nofollow.js";
 import { UNKNOWN_SCHEME } from "./client-scheme.js";
 import { domainOf, signedBy } from "./signer.js";
-import { handOn, originOf, upstreamFailed } from "./upstream.js";
+import { handOn, originOf, trimTrailing, upstreamFailed } from "./upstream.js";
 
 const DECIMALS = "an offer over the maximum that names extra.decimals 30";
 const TEN_MINUTES = 600n;
@@ -68,7 +68,7 @@ function read(header: string): Read {
 function headerFor(required: any, unpadded = false): string {
   let h = encodePaymentRequiredHeader(required), error = String(required.error ?? "payment required");
   while (unpadded && !h.endsWith("=")) h = encodePaymentRequiredHeader({ ...required, error: error += "." });
-  return unpadded ? h.replace(/=+$/, "") : h;
+  return unpadded ? trimTrailing(h, "=") : h;
 }
 
 /** One call of the client through a proxy that puts the question's offers into each unpaid answer. */

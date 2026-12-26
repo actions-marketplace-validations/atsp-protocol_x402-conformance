@@ -37,7 +37,9 @@ const NOT_OURS = /^(host|content-length|content-type|connection|transfer-encodin
 /** The header and its form out of --proof-header, or the reason why it can't be used. {tx} is the transaction's name, {payer} who sent it and
  *  {amount} what the offer asks; base64(...) around the form encodes it, as a payment header is. */
 export function parseProof(given: string): { name: string; fill(v: { tx: string; payer: string; amount: string }): string } | string {
-  const m = /^([!#$%&'*+.^_`|~0-9A-Za-z-]+):\s*(\S.*?)\s*$/.exec(given);
+  // name and form taken apart by hand: one pattern for the whole line took 22 seconds for 131,000 tabs
+  const n = given.indexOf(":"), whole = given.slice(n + 1).trim();
+  const m = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/.test(given.slice(0, Math.max(n, 0))) && whole !== "" && !/[\n\r\u2028\u2029]/.test(whole) ? [given, given.slice(0, n), whole] : null;
   if (!m) return '--proof-header takes a header and its form, e.g. "X-PAYMENT-TX: {tx}"';
   if (NOT_OURS.test(m[1])) return `--proof-header can't be the header ${m[1]}: it belongs to the request itself`;
   if (!m[2].includes("{tx}")) return "--proof-header needs {tx} in its form, where the transaction's name goes";

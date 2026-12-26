@@ -287,8 +287,11 @@ def command(args: list[str], env: dict[str, str] | None = None) -> Said:
     svm = args[0] == "x402conf-svm"
     out = Path(tempfile.mkdtemp()) / "out.json"
     run = ["node", str(CLI), *args[1:], "--out", str(out)] if svm else [sys.executable, "-m", "x402conf", *args[1:]]
-    r = subprocess.run(run, cwd=ROOT, capture_output=True, text=True, timeout=150,
-                       env={**os.environ, **PAY_TO, **(env or {})})
+    try:
+        r = subprocess.run(run, cwd=ROOT, capture_output=True, text=True, timeout=150,
+                           env={**os.environ, **PAY_TO, **(env or {})})
+    except subprocess.TimeoutExpired as e:   # its own words begin with the whole command, and a log that is cut loses why
+        raise SystemExit(f"catalog_walk: took longer than {e.timeout:.0f} s: {' '.join(args)}") from None
     try:
         doc = json.loads(out.read_text("utf-8")) if svm else json.loads(r.stdout[r.stdout.index("{"):])
     except (OSError, ValueError):
@@ -780,8 +783,9 @@ def offline() -> tuple[Said, dict[str, set[str]]]:
 
 
 # How many commands run at the same time. Most wait for a server, a limit or a pause of their own; a client run computes all
-# the time and takes the longest, and many of them at once would run into the limit that each command has.
-CLIENTS, OTHERS = 5, 9
+# the time and takes the longest, and many of them at once run into the limit that each command has: with five and nine beside
+# the tests a client run took 107 to 116 s of its 150 at a runner's pace, and on a runner once more than that. With these: 71.
+CLIENTS, OTHERS = 3, 5
 
 
 def commands_apart() -> dict[str, Said]:

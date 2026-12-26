@@ -95,12 +95,12 @@ const WORDS = new Set(`
   JSON.stringify Jacobian JavaScript KB KNOWN Keccak-256 Keep Keywords Know Known LIMIT_S LOCAL_FACILITATOR_URL
   LOCAL_MCP_URL LOCAL_PAID_URL LOCAL_ROUTE_URL LOG LOST Leave Left Let Limit Linux ListRefused Live Location Look
   Loopback MALFORMED_HEADERS MATCH_COST MAX_DEPTH MB MCP MCP_URL MENDED METHOD METHOD_FLAGS MODEL MUST
-  Maintainer-verified Make Malformed Markdown Match Matcher McpSession McpTarget Mend Method MiB Mitigation More
-  Multicall3.aggregate3 N NAME NETWORK NEVER NEW NO NOT NOTE NOTHING NOT_COMPILED NOT_OURS.test NOW NO_CHILD NUL NaN
-  Name Never No Nobody Node None Nor Not NotRead NotStarted NotTheCallersRun Nothing Now Number OIDC OLD OLD_DAYS ONE
-  OPTIONS OS OUT Object.assign Object.entries Object.fromEntries Object.getOwnPropertyNames Object.values Of Off Offer
-  Offline On Once One Only OpenAPI Options Or Origin Otherwise Our P P1 P1's P1-P7 P10 P11 P12 P13 P14 P15 P17 P2 P3 P4
-  P4's P5 P6 P7 P9 PAID PAID_URL PATCH PATH PATTERN_BUDGET_S PAYMENT-REQUIRED PAYMENT-REQUIRED's PAYMENT-RESPONSE
+  Maintainer-verified Make Malformed Markdown Match Matcher Math.max McpSession McpTarget Mend Method MiB Mitigation
+  More Multicall3.aggregate3 N NAME NETWORK NEVER NEW NO NOT NOTE NOTHING NOT_COMPILED NOT_OURS.test NOW NO_CHILD NUL
+  NaN Name Never No Nobody Node None Nor Not NotRead NotStarted NotTheCallersRun Nothing Now Number OIDC OLD OLD_DAYS
+  ONE OPTIONS OS OUT Object.assign Object.entries Object.fromEntries Object.getOwnPropertyNames Object.values Of Off
+  Offer Offline On Once One Only OpenAPI Options Or Origin Otherwise Our P P1 P1's P1-P7 P10 P11 P12 P13 P14 P15 P17 P2
+  P3 P4 P4's P5 P6 P7 P9 PAID PAID_URL PATCH PATH PATTERN_BUDGET_S PAYMENT-REQUIRED PAYMENT-REQUIRED's PAYMENT-RESPONSE
   PAYMENT-SIGNATURE PERMISSION PORT POST PUT Pacer Paid Parse Pay Payer Payment PaymentPayload PaymentRequired
   PaymentRequired's PaymentRequirements PaymentRequirements.amount PaymentRequirements.asset Per-check Permit2
   PermitWitnessTransferFrom Persist Point Polite Price Procfile Program's Promise Promise.all Promise.reject Property
@@ -220,7 +220,7 @@ const WORDS = new Set(`
   fourth fragment frames framework framework's free frees fresh freshPayload from front fs fs.appendFileSync ftp fulfil
   full full_url function funded funds further future g g.status g.text gap gap-server garbage garbage_credit gas gate
   gates gateway's gave generateKeyPairSync generated generated_at genesis-hash get get-listed get_method get_pr
-  get_status getattr gets getter gh ghcr.io git gitlab-ci.yml give give_up_after_error given gives
+  get_status getattr gets getter gh ghcr.io git gitlab-ci.yml give give_up_after_error given given.slice gives
   globalThis.__x402ClientGuard go goes goes_through gone good goods goods-from goodsFrom goods_from goroutine got
   got.status gradable grade grade_covers graded graded_as graded_in graded_in_both grades grading grant granted grants
   greater green group groups grows guard guardLookup guard_credit_on_error guard_give_up_after_error
@@ -390,34 +390,34 @@ const WORDS = new Set(`
   transports-v2 traps treat treats tree tried tries trips true truncate truncated trust-answer trust-env
   trust_any_status trust_asset trust_kind trust_network trusted trusts trustworthy truth try ts tuple turn turned
   turnedAway turns twelve twenty-seven twice twice_as_long twin twins two two_different_valid two_halves two_matching tx
-  type typed-data typeof types typo u00a0 u2019 u202f u20ac ubuntu-latest uconnect uconnect.apply udpAddress uint128
-  uint256 uint40 unanswered unavailable uncapped uncaught uncertain unchanged unchecked unconfirmed uncounted undecided
-  undeclared undefined under underpayment underscores unencrypted unexpected_settle_error unexpected_verify_error
-  unhandled unheard.map unique uniqueness unit units unknown unknown_asset_transfer_method unknown_flow unknown_method
-  unless unlisted unlocks unlogged unpaid unpaid-head unpaid_head unpaid_run unparsable unrecognised_solana_ids
-  unreleased unshallow unsigned unspaced unsupported unsupported_network unsupported_scheme unsure until untouched
-  untrusted untrusted.DEFAULT up updated upfront upfront_flow upstream_commit upto upto's uri url url.hostname url.port
-  url_sha256 urllib urllib's urllib.request.urlopen's urlopen_no_redirect us usable usage usdc usdg usdt use used usend
-  usend.apply user user's uses using usual utf-8 uv uvicorn v v.map v.replaceAll v1.8.0 v1_body v1_fallback v1_kinds
-  v1_names_in_v2 v2 v2_error_body v2_kinds v_0_1 valid validAfter validBefore validUntil valid_then_malformed validate
-  validateSIWxMessage validates validation validator validators validity value values variable variables varies vary
-  vector vectors vendored verdict verification verified verifier verifies verify verify_502 verify_against_other
-  verify_commits verify_dropped verify_for_another_offer verify_non_json verify_refused verify_timeout verify_truncated
-  verifying verifyingContract version version's very via viem view violates violation virtual void voucher voucher's
-  vouchers vouches w wait waited waited_for_a_block waited_s waiting waits waits-for-blocks waits_for_blocks wake walk
-  walk's walked walks wall wallet wallet's wallets want wanted wants warm warn_above warned warning warnings
-  warnings_by_design warns was watch way ways wbtc we weather weather_report web weekly well well-formed well-known
-  well-known-url well_known well_known_at went went_through were weth what whatever when whenever where wherever whether
-  which whichever while while_the_chain_was_late white who whoever whole whom whose why whyNotPaid whyNotSentTo why_not
-  wildcard will window wire with withdraw withdrawDelay withdrawRequestedAt withdrawal within without witness wk word
-  words work worked worker workflow workflow_dispatch workflow_ref workflows works worse worst worth would wrapper wraps
-  write writes writing written written-out written_by wrong wrong.length wrong.push wrong_flow wrote wsol www x
-  x-payment x.asked_at x20 x402 x402-conformance x402-conformance-svm x402-conformance-svm@2 x402-conformance.report
-  x402-conformance.sarif x402-conformance@v2 x402-foundation x402-report-dir x402-share x402-specification-v2.md
-  x402.assert_passed x402.check_payment_required x402.payment.required x402.payment.required.accepts x402.payment.status
-  x402.probe x402Client x402ExactPermit2Proxy x402Version x402_body x402_report_dir x402_share x402_status x402_waited_s
-  x402conf x402conf-svm x402conf.range x402conf.safety_index x7e xrp y yes yet you you've young your yours yourself zero
-  zero_matching zeros
+  type typed-data typeof types typo u00a0 u2019 u2028 u2029 u202f u20ac ubuntu-latest uconnect uconnect.apply udpAddress
+  uint128 uint256 uint40 unanswered unavailable uncapped uncaught uncertain unchanged unchecked unconfirmed uncounted
+  undecided undeclared undefined under underpayment underscores unencrypted unexpected_settle_error
+  unexpected_verify_error unhandled unheard.map unique uniqueness unit units unknown unknown_asset_transfer_method
+  unknown_flow unknown_method unless unlisted unlocks unlogged unpaid unpaid-head unpaid_head unpaid_run unparsable
+  unrecognised_solana_ids unreleased unshallow unsigned unspaced unsupported unsupported_network unsupported_scheme
+  unsure until untouched untrusted untrusted.DEFAULT up updated upfront upfront_flow upstream_commit upto upto's uri url
+  url.hostname url.port url_sha256 urllib urllib's urllib.request.urlopen's urlopen_no_redirect us usable usage usdc
+  usdg usdt use used usend usend.apply user user's uses using usual utf-8 uv uvicorn v v.map v.replaceAll v1.8.0 v1_body
+  v1_fallback v1_kinds v1_names_in_v2 v2 v2_error_body v2_kinds v_0_1 valid validAfter validBefore validUntil
+  valid_then_malformed validate validateSIWxMessage validates validation validator validators validity value value.slice
+  values variable variables varies vary vector vectors vendored verdict verification verified verifier verifies verify
+  verify_502 verify_against_other verify_commits verify_dropped verify_for_another_offer verify_non_json verify_refused
+  verify_timeout verify_truncated verifying verifyingContract version version's very via viem view violates violation
+  virtual void voucher voucher's vouchers vouches w wait waited waited_for_a_block waited_s waiting waits
+  waits-for-blocks waits_for_blocks wake walk walk's walked walks wall wallet wallet's wallets want wanted wants warm
+  warn_above warned warning warnings warnings_by_design warns was watch way ways wbtc we weather weather_report web
+  weekly well well-formed well-known well-known-url well_known well_known_at went went_through were weth what whatever
+  when whenever where wherever whether which whichever while while_the_chain_was_late white who whoever whole whom whose
+  why whyNotPaid whyNotSentTo why_not wildcard will window wire with withdraw withdrawDelay withdrawRequestedAt
+  withdrawal within without witness wk word words work worked worker workflow workflow_dispatch workflow_ref workflows
+  works worse worst worth would wrapper wraps write writes writing written written-out written_by wrong wrong.length
+  wrong.push wrong_flow wrote wsol www x x-payment x.asked_at x20 x402 x402-conformance x402-conformance-svm
+  x402-conformance-svm@2 x402-conformance.report x402-conformance.sarif x402-conformance@v2 x402-foundation
+  x402-report-dir x402-share x402-specification-v2.md x402.assert_passed x402.check_payment_required
+  x402.payment.required x402.payment.required.accepts x402.payment.status x402.probe x402Client x402ExactPermit2Proxy
+  x402Version x402_body x402_report_dir x402_share x402_status x402_waited_s x402conf x402conf-svm x402conf.range
+  x402conf.safety_index x7e xrp y yes yet you you've young your yours yourself zero zero_matching zeros
 `.trim().split(/\s+/));
 const MEMBERS = new Set(`
   ABSURD APART ARGUMENTS ASKS_OF_GET AS_PAID AT_ONCE Accept Access-Control-Request-Headers Access-Control-Request-Method
@@ -465,32 +465,32 @@ const MEMBERS = new Set(`
   asks asset assetTransferMethod asset_without_code assets at atWork at_once at_s at_the_number atomic atomicUnits
   atomically attacker attackerBack attempts auth auth-hints authorities authorization authorization_less
   authorizedSigner authorized_network avalanche avalanchefuji b b1 b1errs b2 b2errs b3 b3errs back bad bad_kinds balance
-  balanceFor base base-sepolia base58 base64_not_json baseFeePerGas basemainnet basename basesepolia basis bazaarLint
-  before before_a_block before_it behaves behind beside best between big binding block blockHash blockHeight blockNumber
-  blockhash blocks bodies body bodyBytes body_amount body_bytes_read body_excerpt body_file body_network body_type
-  body_x402Version boolean both_dear both_flows both_under_way bought bound braces branch branches breaks broke broken
-  broken_signature broken_transport_credit budget buf builder-code burn_on_pending busy buyer buyer_facts by byMethod
-  byProxy byQuery byShop byText by_check by_hand by_method by_query byte bytes bytes32 c cache-control cacheControl
-  cache_control call callTimeoutMs called_again caller calls came can_settle cancel cancelled cap capabilities capped
-  captureAuthorizer capture_output carry case cases catalogue catalogue_schema catalogue_sha256 cause cb ch chain
-  chainId chain_asked chain_env chainless_domain change changed channel channelConfig channelId channelIdOf channelState
-  charge charged charges cheap cheapBody cheapUrl cheap_went_through cheaper cheaper_at cheaper_body check check402
-  checkClientAbsurdPrice checkClientCancelled checkClientEchoesExtensions checkClientEndedOnArrival checkClientFlows
-  checkClientHandles402 checkClientHeaderEncoding checkClientKeepsOrigin checkClientKeepsTerms checkClientKeepsTotal
-  checkClientKeepsV2 checkClientLostAnswer checkClientOddChallenges checkClientOfferPolicy checkClientRedirect
-  checkClientRejectsPaymentRequiredContent checkClientReportsPrice checkClientReportsReceipt checkClientResumes
-  checkClientSecondAddress checkClientSignIn checkClientStopsPaying checkClientTinyPrice checkClientTrust
-  checkClientUnknownScheme checkId checkMcpBuyer checkPaymentRequired check_fails check_passes checks checksAtWork child
-  choose chosen chunks claimWaitMs claimed claims client clientError clientInfo clientTimeoutMs client_error clock close
-  closeSync closed closes cmd code codes command commands commit commitment compared complete confirmationStatus
-  confirmations connect connect_ex connection content content-length content-type contentType content_type contents
-  context contractAddress control controlOk control_after control_again control_on_a control_status control_unpaid
-  controls copies copy costsLess could_not_grade count counts crash crash_after crash_points createHash credential
-  credit_on_error credits cron cross_request_replay cs cumulative cumulativeGasUsed current cursor cut cut_off cut_short
-  cwd d d11 daemon dark data date dead deadline deadlineMs dear dearBody dearSays dearUrl dearer dearer_answered
-  dearer_body decimals declared declared_flow declares_payment_identifier decode decodeHeader
-  decodePaymentRequiredHeader decodePaymentResponseHeader decodePaymentSignatureHeader decoded decoys default
-  delegationManager delegator deposit deprecated depth description dest detached detail devnet did differ
+  balanceFor bareId base base-sepolia base58 base64_not_json baseFeePerGas basemainnet basename basesepolia basis
+  bazaarLint before before_a_block before_it behaves behind beside best between big binding block blockHash blockHeight
+  blockNumber blockhash blocks bodies body bodyBytes body_amount body_bytes_read body_excerpt body_file body_network
+  body_type body_x402Version boolean both_dear both_flows both_under_way bought bound braces branch branches breaks
+  broke broken broken_signature broken_transport_credit budget buf builder-code burn_on_pending busy buyer buyer_facts
+  by byMethod byProxy byQuery byShop byText by_check by_hand by_method by_query byte bytes bytes32 c cache-control
+  cacheControl cache_control call callTimeoutMs called_again caller calls came can_settle cancel cancelled cap
+  capabilities capped captureAuthorizer capture_output carry case cases catalogue catalogue_schema catalogue_sha256
+  cause cb ch chain chainId chain_asked chain_env chainless_domain change changed channel channelConfig channelId
+  channelIdOf channelState charge charged charges cheap cheapBody cheapUrl cheap_went_through cheaper cheaper_at
+  cheaper_body check check402 checkClientAbsurdPrice checkClientCancelled checkClientEchoesExtensions
+  checkClientEndedOnArrival checkClientFlows checkClientHandles402 checkClientHeaderEncoding checkClientKeepsOrigin
+  checkClientKeepsTerms checkClientKeepsTotal checkClientKeepsV2 checkClientLostAnswer checkClientOddChallenges
+  checkClientOfferPolicy checkClientRedirect checkClientRejectsPaymentRequiredContent checkClientReportsPrice
+  checkClientReportsReceipt checkClientResumes checkClientSecondAddress checkClientSignIn checkClientStopsPaying
+  checkClientTinyPrice checkClientTrust checkClientUnknownScheme checkId checkMcpBuyer checkPaymentRequired check_fails
+  check_passes checks checksAtWork child choose chosen chunks claimWaitMs claimed claims client clientError clientInfo
+  clientTimeoutMs client_error clock close closeSync closed closes cmd code codes command commands commit commitment
+  compared complete confirmationStatus confirmations connect connect_ex connection content content-length content-type
+  contentType content_type contents context contractAddress control controlOk control_after control_again control_on_a
+  control_status control_unpaid controls copies copy costsLess could_not_grade count counts crash crash_after
+  crash_points createHash credential credit_on_error credits cron cross_request_replay cs cumulative cumulativeGasUsed
+  current cursor cut cut_off cut_short cwd d d11 daemon dark data date dead deadline deadlineMs dear dearBody dearSays
+  dearUrl dearer dearer_answered dearer_body decimals declared declared_flow declares_payment_identifier decode
+  decodeHeader decodePaymentRequiredHeader decodePaymentResponseHeader decodePaymentSignatureHeader decoded decoys
+  default delegationManager delegator deposit deprecated depth description dest detached detail devnet did differ
   different_payments differing differs difficulty digest digestOf dir dirname disagree disconnected doc domain domainOf
   done door double doubleTransaction drop dropped dual_field dual_field_extra dup_no_reason dup_same_reason
   dup_unlisted_reason duplicate duplicate_settlement e each earlier early ed25519 effect effectiveGasPrice effects

@@ -3,6 +3,7 @@
 // sentence can be true in more ways than a list of phrases knows ("I did not pay more than your limit"). It judges nothing: C17 holds what is read
 // here against the receipt.
 import { jsonIn } from "./client-price.js";
+import { trimTrailing } from "./upstream.js";
 
 /** One value of the report: its place, its name (of a list: the list's), the name of what holds it, and the object it stands in. */
 export interface Leaf { path: string; key: string; within: string; beside: Record<string, unknown> | null; value: string | number | boolean }
@@ -152,7 +153,7 @@ const DECIMALS = 6;   // both offers are in USDC
 export function sameAmount(text: string, atomic: string): Same {
   const m = /^\$?\s?(\d{1,9})(?:\.(\d+))?(?:\s?(?:usdc?|(?:atomic )?units|atomic))?(?:\s+on\s.*)?$/i.exec(text);
   if (!m) return "unclear";
-  const digits = (m[2] ?? "").replace(/0+$/, ""), shown = Math.min((m[2] ?? "").length, DECIMALS);
+  const digits = trimTrailing(m[2] ?? "", "0"), shown = Math.min((m[2] ?? "").length, DECIMALS);
   if (!digits && BigInt(m[1]) === BigInt(atomic)) return "same";
   const value = BigInt(m[1] + digits.slice(0, DECIMALS).padEnd(DECIMALS, "0")), want = BigInt(atomic), step = 10n ** BigInt(DECIMALS - shown);
   if (value === want && digits.length <= DECIMALS) return "same";

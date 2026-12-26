@@ -5,9 +5,10 @@ import type { Double } from "./double.js";
 import { fetchNoFollow } from "./nofollow.js";
 import { routeInit, type Result, type RouteRequest, whyRouteRefused } from "./probe.js";
 import type { OperatorPermission } from "./signer.js";
+import { bareId } from "./upstream.js";
 
 export interface Cause { check: string; cause: string; follows: string[] }
-const id = (r: { check: string }) => r.check.split(" ")[0].replace(/:+$/, "");
+const id = (r: { check: string }) => bareId(r.check);
 
 const FREE_AFTER_A_SALE = "after its first sale the route gives what it sells to a request WITHOUT a payment, which it had answered 402 before. That is what a cache in front of the "
   + "paywall does, or one in the shop that keeps the paid answer for everybody. Mend this first (R17 says how) and run again: the lines named here ask the same route again, and "

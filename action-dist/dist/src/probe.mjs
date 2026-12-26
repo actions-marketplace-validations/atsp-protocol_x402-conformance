@@ -63115,6 +63115,84 @@ var FIX_TEXTS = {
   "X6": "Refuse a request whose `Host`, or `Origin` when there is one, is not a name of your own server, before you read anything else."
 };
 
+// dist/src/upstream.js
+function trimTrailing(s5, ch) {
+  let end = s5.length;
+  while (end > 0 && s5[end - 1] === ch)
+    end--;
+  return end === s5.length ? s5 : s5.slice(0, end);
+}
+var bareId = (check2) => trimTrailing(check2.split(" ")[0], ":");
+var UPSTREAM_ERROR = "502 upstream error";
+function upstreamFailed(rs, e6, where) {
+  process.stderr.write(`x402conf: ${where}: upstream fetch failed: ${String(e6)}
+`);
+  if (!rs.headersSent)
+    rs.writeHead(502, { "content-type": "text/plain" });
+  rs.end(UPSTREAM_ERROR);
+}
+var originOf = (relay) => `http://127.0.0.1:${relay.address().port}`;
+function moveOrigin(json4, own6, find) {
+  let doc, at;
+  try {
+    doc = JSON.parse(json4);
+    at = find(doc);
+  } catch {
+    return json4;
+  }
+  const url2 = at?.get();
+  const rest = typeof url2 === "string" ? /^https?:\/\/[^/?#\\]*(.*)$/is.exec(url2)?.[1] : void 0;
+  if (!at || rest === void 0)
+    return json4;
+  const moved = own6 + rest;
+  at.set(moved);
+  const wanted = JSON.stringify(doc);
+  for (const m4 of json4.matchAll(/"(?:[^"\\]|\\.)*"/g)) {
+    if (JSON.parse(m4[0]) !== url2)
+      continue;
+    const text5 = json4.slice(0, m4.index) + JSON.stringify(moved) + json4.slice(m4.index + m4[0].length);
+    try {
+      if (JSON.stringify(JSON.parse(text5)) === wanted)
+        return text5;
+    } catch {
+    }
+  }
+  return json4;
+}
+var member = (o4, k) => o4 && typeof o4 === "object" ? { get: () => o4[k], set: (v) => {
+  o4[k] = v;
+} } : void 0;
+async function handOn(up, own6) {
+  const headers = {};
+  up.headers.forEach((v, k) => {
+    if (k !== "content-length" && k !== "transfer-encoding")
+      headers[k] = v;
+  });
+  let body = Buffer.from(await up.arrayBuffer());
+  if (up.status !== 402)
+    return { status: up.status, headers, body };
+  const h2 = headers["payment-required"];
+  if (h2 !== void 0) {
+    const before = Buffer.from(h2, "base64").toString("utf8");
+    const after = moveOrigin(before, own6, (d3) => member(d3?.resource, "url"));
+    if (after !== before)
+      headers["payment-required"] = Buffer.from(after, "utf8").toString("base64");
+  }
+  let text5 = body.toString("utf8"), v1 = null;
+  try {
+    v1 = JSON.parse(text5);
+  } catch {
+  }
+  if (v1?.x402Version === 1 && Array.isArray(v1.accepts)) {
+    const before = text5;
+    for (let i3 = 0; i3 < v1.accepts.length; i3++)
+      text5 = moveOrigin(text5, own6, (d3) => member(d3.accepts[i3], "resource"));
+    if (text5 !== before)
+      body = Buffer.from(text5, "utf8");
+  }
+  return { status: up.status, headers, body };
+}
+
 // dist/src/verdict.js
 var MONEY = "Whether real money moves: no check pays on a main network.";
 var NOT_TESTED = {
@@ -63147,7 +63225,7 @@ var NOT_TESTED = {
 var PASS_IS_NOT_THE_END = "A pass ends this list of checks and not your search: read your own payment code as well. No check here tried:";
 var EXIT_CODE_NOTE = "x402conf-svm ends with 1 on a failed check; a warning fails no run and ends with 0, unless --fail-on-warning is given; read `verdict`, not the exit code alone";
 function saidOf(check2, status) {
-  const id2 = check2.split(" ")[0].replace(/:+$/, "");
+  const id2 = bareId(check2);
   if (!Object.hasOwn(CATALOG, id2))
     return {};
   return { id: id2, ...status === "fail" && Object.hasOwn(FIX_TEXTS, id2) ? { fix: `${FIX_TEXTS[id2]} ${fixUrl(id2)}` } : {} };
@@ -63165,7 +63243,7 @@ function notTestedOfATool(results, paid) {
 }
 function ungraded(kind, results) {
   const family2 = Object.hasOwn(FAMILY, kind) ? FAMILY[kind] : void 0;
-  const seen2 = new Set(results.filter((r4) => ["pass", "fail", "not_applicable"].includes(r4.status ?? "")).map((r4) => (r4.check ?? "").split(" ")[0].replace(/:+$/, "")));
+  const seen2 = new Set(results.filter((r4) => ["pass", "fail", "not_applicable"].includes(r4.status ?? "")).map((r4) => bareId(r4.check ?? "")));
   const number5 = (i3) => Number(i3.replace(/\D/g, "") || 0);
   const left2 = Object.entries(CATALOG).filter(([i3, e6]) => family2 !== void 0 && family2.includes(i3[0]) && !("deprecated" in e6) && !seen2.has(i3)).map(([i3]) => i3).sort((a4, b) => number5(a4) - number5(b) || (a4 < b ? -1 : a4 > b ? 1 : 0));
   return left2.length ? [`${left2.length} checks of this kind, which this run did not grade: ${left2.join(", ")}.`] : [];
@@ -63703,13 +63781,12 @@ function noteRequests(to) {
 var noteRequest = (...said3) => note?.(...said3) ?? { answered: () => void 0, failed: () => void 0 };
 var NOTE = "these requests served several checks, so a line can't be given to one of them for certain";
 var NONE2 = "no request of this run is known to be this check's own";
-var idOf = (check2) => check2.split(" ")[0].replace(/:+$/, "");
 function withLines(results, asked) {
-  const rows = results, ran = new Set(rows.map((r4) => idOf(r4.check)));
+  const rows = results, ran = new Set(rows.map((r4) => bareId(r4.check)));
   return rows.map((r4) => {
     if ((r4.status ?? (r4.pass ? "pass" : "fail")) !== "fail")
       return r4;
-    const id2 = idOf(r4.check), mine = asked.flatMap((ids, i3) => ids.includes(id2) ? [i3 + 1] : []);
+    const id2 = bareId(r4.check), mine = asked.flatMap((ids, i3) => ids.includes(id2) ? [i3 + 1] : []);
     const others = [...new Set(mine.flatMap((n2) => asked[n2 - 1]))].filter((i3) => i3 !== id2 && ran.has(i3));
     return { ...r4, requests: mine, ...others.length ? { requests_shared_with: others, requests_note: NOTE } : mine.length ? {} : { requests_note: NONE2 } };
   });
@@ -66644,7 +66721,7 @@ async function useKnownFaults(source, userAgent2) {
   }
 }
 function besideLine(check2, status, release) {
-  const id2 = check2.split(" ")[0].replace(/:+$/, "");
+  const id2 = bareId(check2);
   return list2().entries.filter((e6) => e6.releases.includes(release) && e6.where.includes(id2) && e6.beside?.includes(status) && (e6.only_in ?? PROGRAM) === PROGRAM).map((e6) => ({ id: e6.id, sentence: e6.sentence, ...e6.mended_in ? { mended_in: e6.mended_in } : {} }));
 }
 function knownFaultsOf(release) {
@@ -66658,7 +66735,7 @@ function knownFaultsOf(release) {
     ...l4.notRead ? { not_read: l4.notRead } : {}
   };
 }
-var faultLines = (results) => results.flatMap((r4) => (r4.known_fault ?? []).map((k) => `KNOWN FAULT beside ${r4.check.split(" ")[0].replace(/:+$/, "")} (${r4.status ?? (r4.pass ? "pass" : "fail")}): ${k.sentence} (${k.id}${k.mended_in ? `, mended in ${k.mended_in}` : ""})`));
+var faultLines = (results) => results.flatMap((r4) => (r4.known_fault ?? []).map((k) => `KNOWN FAULT beside ${bareId(r4.check)} (${r4.status ?? (r4.pass ? "pass" : "fail")}): ${k.sentence} (${k.id}${k.mended_in ? `, mended in ${k.mended_in}` : ""})`));
 function closingFaults(said3) {
   const told3 = Object.entries(said3.releases).map(([release, ids]) => `${release}: ${ids === null ? "the list says nothing of it" : ids.length || "none"}`);
   return [
@@ -67536,7 +67613,7 @@ async function probe(resourceUrl, double, opts = {}) {
 }
 
 // dist/src/causes.js
-var id = (r4) => r4.check.split(" ")[0].replace(/:+$/, "");
+var id = (r4) => bareId(r4.check);
 var FREE_AFTER_A_SALE = "after its first sale the route gives what it sells to a request WITHOUT a payment, which it had answered 402 before. That is what a cache in front of the paywall does, or one in the shop that keeps the paid answer for everybody. Mend this first (R17 says how) and run again: the lines named here ask the same route again, and are read against goods that nobody paid for. What is still red then has a cause of its own";
 async function causesOf(url2, results, double, sales, opts = {}) {
   const r0 = results.find((r4) => id(r4) === "R0"), before = r0?.detail?.unpaid_status;
@@ -68286,7 +68363,7 @@ function parts(url2) {
   const scheme = m4[1].toLowerCase(), host = m4[2].toLowerCase(), port = digits.length <= 5 ? Number(digits) : 65536;
   const before = m4[4].split("#", 1)[0], at = before.indexOf("?");
   const p4 = at < 0 ? before : before.slice(0, at);
-  if (p4.split("/").some((x) => [".", ".."].includes(x.toLowerCase().replaceAll("%2e", "."))) || port > 65535 || !host.replace(/\.+$/, ""))
+  if (p4.split("/").some((x) => [".", ".."].includes(x.toLowerCase().replaceAll("%2e", "."))) || port > 65535 || !trimTrailing(host, "."))
     return null;
   if (host[0] === "[" && !isIPv6(host.slice(1, -1)))
     return null;
@@ -68294,7 +68371,7 @@ function parts(url2) {
 }
 function origin(url2) {
   const p4 = parts(url2);
-  return p4 && `${p4.scheme}://${p4.host.replace(/\.+$/, "")}` + (p4.port && p4.port !== (p4.scheme === "http" ? 80 : 443) ? `:${p4.port}` : "");
+  return p4 && `${p4.scheme}://${trimTrailing(p4.host, ".")}` + (p4.port && p4.port !== (p4.scheme === "http" ? 80 : 443) ? `:${p4.port}` : "");
 }
 function onLoopback(url2) {
   const h2 = parts(url2).host.replace(/^\[|\]$/g, "");
@@ -68636,85 +68713,6 @@ async function twoBuyersOneNonce(accepted, first, double, pay, muteOn2) {
 // dist/src/retry.js
 init_http();
 import { randomBytes as randomBytes5 } from "node:crypto";
-
-// dist/src/upstream.js
-function trimTrailing(s5, ch) {
-  let end = s5.length;
-  while (end > 0 && s5[end - 1] === ch)
-    end--;
-  return end === s5.length ? s5 : s5.slice(0, end);
-}
-var UPSTREAM_ERROR = "502 upstream error";
-function upstreamFailed(rs, e6, where) {
-  process.stderr.write(`x402conf: ${where}: upstream fetch failed: ${String(e6)}
-`);
-  if (!rs.headersSent)
-    rs.writeHead(502, { "content-type": "text/plain" });
-  rs.end(UPSTREAM_ERROR);
-}
-var originOf = (relay) => `http://127.0.0.1:${relay.address().port}`;
-function moveOrigin(json4, own6, find) {
-  let doc, at;
-  try {
-    doc = JSON.parse(json4);
-    at = find(doc);
-  } catch {
-    return json4;
-  }
-  const url2 = at?.get();
-  const rest = typeof url2 === "string" ? /^https?:\/\/[^/?#\\]*(.*)$/is.exec(url2)?.[1] : void 0;
-  if (!at || rest === void 0)
-    return json4;
-  const moved = own6 + rest;
-  at.set(moved);
-  const wanted = JSON.stringify(doc);
-  for (const m4 of json4.matchAll(/"(?:[^"\\]|\\.)*"/g)) {
-    if (JSON.parse(m4[0]) !== url2)
-      continue;
-    const text5 = json4.slice(0, m4.index) + JSON.stringify(moved) + json4.slice(m4.index + m4[0].length);
-    try {
-      if (JSON.stringify(JSON.parse(text5)) === wanted)
-        return text5;
-    } catch {
-    }
-  }
-  return json4;
-}
-var member = (o4, k) => o4 && typeof o4 === "object" ? { get: () => o4[k], set: (v) => {
-  o4[k] = v;
-} } : void 0;
-async function handOn(up, own6) {
-  const headers = {};
-  up.headers.forEach((v, k) => {
-    if (k !== "content-length" && k !== "transfer-encoding")
-      headers[k] = v;
-  });
-  let body = Buffer.from(await up.arrayBuffer());
-  if (up.status !== 402)
-    return { status: up.status, headers, body };
-  const h2 = headers["payment-required"];
-  if (h2 !== void 0) {
-    const before = Buffer.from(h2, "base64").toString("utf8");
-    const after = moveOrigin(before, own6, (d3) => member(d3?.resource, "url"));
-    if (after !== before)
-      headers["payment-required"] = Buffer.from(after, "utf8").toString("base64");
-  }
-  let text5 = body.toString("utf8"), v1 = null;
-  try {
-    v1 = JSON.parse(text5);
-  } catch {
-  }
-  if (v1?.x402Version === 1 && Array.isArray(v1.accepts)) {
-    const before = text5;
-    for (let i3 = 0; i3 < v1.accepts.length; i3++)
-      text5 = moveOrigin(text5, own6, (d3) => member(d3.accepts[i3], "resource"));
-    if (text5 !== before)
-      body = Buffer.from(text5, "utf8");
-  }
-  return { status: up.status, headers, body };
-}
-
-// dist/src/retry.js
 var PAYMENT_IDENTIFIER = "payment-identifier";
 var NOT_DECLARED = "the route's 402 does not declare the payment-identifier extension, so this check was not graded";
 var NOT_OFFERED = "not_applicable";
@@ -71030,7 +71028,8 @@ var R53 = "R53 a server that looks at the chain itself takes only a transfer of 
 var OLD_DAYS = 30;
 var NOT_OURS = /^(host|content-length|content-type|connection|transfer-encoding|upgrade|expect|te|trailer|keep-alive)$/i;
 function parseProof(given2) {
-  const m4 = /^([!#$%&'*+.^_`|~0-9A-Za-z-]+):\s*(\S.*?)\s*$/.exec(given2);
+  const n2 = given2.indexOf(":"), whole = given2.slice(n2 + 1).trim();
+  const m4 = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/.test(given2.slice(0, Math.max(n2, 0))) && whole !== "" && !/[\n\r\u2028\u2029]/.test(whole) ? [given2, given2.slice(0, n2), whole] : null;
   if (!m4)
     return '--proof-header takes a header and its form, e.g. "X-PAYMENT-TX: {tx}"';
   if (NOT_OURS.test(m4[1]))
@@ -71409,7 +71408,7 @@ init_http();
 import { randomBytes as randomBytes11 } from "node:crypto";
 var UPWARDS = ["..%2F", "%2e%2e%2F", "..%5C", "..%252F"];
 function waysIn(free, paid) {
-  const f4 = new URL(free), p4 = new URL(paid), base = f4.pathname.replace(/\/+$/, ""), up = base.split("/").filter(Boolean).length;
+  const f4 = new URL(free), p4 = new URL(paid), base = trimTrailing(f4.pathname, "/"), up = base.split("/").filter(Boolean).length;
   return UPWARDS.map((w2) => `${f4.origin}${base}/${w2.repeat(up)}${p4.pathname.replace(/^\/+/, "")}${p4.search}`);
 }
 function whyNoFreeAddress(free, paid) {
@@ -71464,7 +71463,7 @@ async function freeWayIn(t3, double, opts = {}) {
     if (mute(got.status))
       silent2.push([at, got.status]);
     if (served25(got)) {
-      nobody ??= await ask3(`${t3.url.replace(/[?#].*$/, "").replace(/\/+$/, "")}/x402-conformance-${randomBytes11(6).toString("hex")}`, as);
+      nobody ??= await ask3(`${trimTrailing(t3.url.split(/[?#]/, 1)[0], "/")}/x402-conformance-${randomBytes11(6).toString("hex")}`, as);
       if (served25(nobody) && (nobody.digest === got.digest || sameGoods(got, nobody)))
         continue;
       (sameGoods(got, goods) ? unpaid : other).push(at);
@@ -75007,12 +75006,12 @@ var WORDS = new Set(`
   JSON.stringify Jacobian JavaScript KB KNOWN Keccak-256 Keep Keywords Know Known LIMIT_S LOCAL_FACILITATOR_URL
   LOCAL_MCP_URL LOCAL_PAID_URL LOCAL_ROUTE_URL LOG LOST Leave Left Let Limit Linux ListRefused Live Location Look
   Loopback MALFORMED_HEADERS MATCH_COST MAX_DEPTH MB MCP MCP_URL MENDED METHOD METHOD_FLAGS MODEL MUST
-  Maintainer-verified Make Malformed Markdown Match Matcher McpSession McpTarget Mend Method MiB Mitigation More
-  Multicall3.aggregate3 N NAME NETWORK NEVER NEW NO NOT NOTE NOTHING NOT_COMPILED NOT_OURS.test NOW NO_CHILD NUL NaN
-  Name Never No Nobody Node None Nor Not NotRead NotStarted NotTheCallersRun Nothing Now Number OIDC OLD OLD_DAYS ONE
-  OPTIONS OS OUT Object.assign Object.entries Object.fromEntries Object.getOwnPropertyNames Object.values Of Off Offer
-  Offline On Once One Only OpenAPI Options Or Origin Otherwise Our P P1 P1's P1-P7 P10 P11 P12 P13 P14 P15 P17 P2 P3 P4
-  P4's P5 P6 P7 P9 PAID PAID_URL PATCH PATH PATTERN_BUDGET_S PAYMENT-REQUIRED PAYMENT-REQUIRED's PAYMENT-RESPONSE
+  Maintainer-verified Make Malformed Markdown Match Matcher Math.max McpSession McpTarget Mend Method MiB Mitigation
+  More Multicall3.aggregate3 N NAME NETWORK NEVER NEW NO NOT NOTE NOTHING NOT_COMPILED NOT_OURS.test NOW NO_CHILD NUL
+  NaN Name Never No Nobody Node None Nor Not NotRead NotStarted NotTheCallersRun Nothing Now Number OIDC OLD OLD_DAYS
+  ONE OPTIONS OS OUT Object.assign Object.entries Object.fromEntries Object.getOwnPropertyNames Object.values Of Off
+  Offer Offline On Once One Only OpenAPI Options Or Origin Otherwise Our P P1 P1's P1-P7 P10 P11 P12 P13 P14 P15 P17 P2
+  P3 P4 P4's P5 P6 P7 P9 PAID PAID_URL PATCH PATH PATTERN_BUDGET_S PAYMENT-REQUIRED PAYMENT-REQUIRED's PAYMENT-RESPONSE
   PAYMENT-SIGNATURE PERMISSION PORT POST PUT Pacer Paid Parse Pay Payer Payment PaymentPayload PaymentRequired
   PaymentRequired's PaymentRequirements PaymentRequirements.amount PaymentRequirements.asset Per-check Permit2
   PermitWitnessTransferFrom Persist Point Polite Price Procfile Program's Promise Promise.all Promise.reject Property
@@ -75132,7 +75131,7 @@ var WORDS = new Set(`
   fourth fragment frames framework framework's free frees fresh freshPayload from front fs fs.appendFileSync ftp fulfil
   full full_url function funded funds further future g g.status g.text gap gap-server garbage garbage_credit gas gate
   gates gateway's gave generateKeyPairSync generated generated_at genesis-hash get get-listed get_method get_pr
-  get_status getattr gets getter gh ghcr.io git gitlab-ci.yml give give_up_after_error given gives
+  get_status getattr gets getter gh ghcr.io git gitlab-ci.yml give give_up_after_error given given.slice gives
   globalThis.__x402ClientGuard go goes goes_through gone good goods goods-from goodsFrom goods_from goroutine got
   got.status gradable grade grade_covers graded graded_as graded_in graded_in_both grades grading grant granted grants
   greater green group groups grows guard guardLookup guard_credit_on_error guard_give_up_after_error
@@ -75302,34 +75301,34 @@ var WORDS = new Set(`
   transports-v2 traps treat treats tree tried tries trips true truncate truncated trust-answer trust-env
   trust_any_status trust_asset trust_kind trust_network trusted trusts trustworthy truth try ts tuple turn turned
   turnedAway turns twelve twenty-seven twice twice_as_long twin twins two two_different_valid two_halves two_matching tx
-  type typed-data typeof types typo u00a0 u2019 u202f u20ac ubuntu-latest uconnect uconnect.apply udpAddress uint128
-  uint256 uint40 unanswered unavailable uncapped uncaught uncertain unchanged unchecked unconfirmed uncounted undecided
-  undeclared undefined under underpayment underscores unencrypted unexpected_settle_error unexpected_verify_error
-  unhandled unheard.map unique uniqueness unit units unknown unknown_asset_transfer_method unknown_flow unknown_method
-  unless unlisted unlocks unlogged unpaid unpaid-head unpaid_head unpaid_run unparsable unrecognised_solana_ids
-  unreleased unshallow unsigned unspaced unsupported unsupported_network unsupported_scheme unsure until untouched
-  untrusted untrusted.DEFAULT up updated upfront upfront_flow upstream_commit upto upto's uri url url.hostname url.port
-  url_sha256 urllib urllib's urllib.request.urlopen's urlopen_no_redirect us usable usage usdc usdg usdt use used usend
-  usend.apply user user's uses using usual utf-8 uv uvicorn v v.map v.replaceAll v1.8.0 v1_body v1_fallback v1_kinds
-  v1_names_in_v2 v2 v2_error_body v2_kinds v_0_1 valid validAfter validBefore validUntil valid_then_malformed validate
-  validateSIWxMessage validates validation validator validators validity value values variable variables varies vary
-  vector vectors vendored verdict verification verified verifier verifies verify verify_502 verify_against_other
-  verify_commits verify_dropped verify_for_another_offer verify_non_json verify_refused verify_timeout verify_truncated
-  verifying verifyingContract version version's very via viem view violates violation virtual void voucher voucher's
-  vouchers vouches w wait waited waited_for_a_block waited_s waiting waits waits-for-blocks waits_for_blocks wake walk
-  walk's walked walks wall wallet wallet's wallets want wanted wants warm warn_above warned warning warnings
-  warnings_by_design warns was watch way ways wbtc we weather weather_report web weekly well well-formed well-known
-  well-known-url well_known well_known_at went went_through were weth what whatever when whenever where wherever whether
-  which whichever while while_the_chain_was_late white who whoever whole whom whose why whyNotPaid whyNotSentTo why_not
-  wildcard will window wire with withdraw withdrawDelay withdrawRequestedAt withdrawal within without witness wk word
-  words work worked worker workflow workflow_dispatch workflow_ref workflows works worse worst worth would wrapper wraps
-  write writes writing written written-out written_by wrong wrong.length wrong.push wrong_flow wrote wsol www x
-  x-payment x.asked_at x20 x402 x402-conformance x402-conformance-svm x402-conformance-svm@2 x402-conformance.report
-  x402-conformance.sarif x402-conformance@v2 x402-foundation x402-report-dir x402-share x402-specification-v2.md
-  x402.assert_passed x402.check_payment_required x402.payment.required x402.payment.required.accepts x402.payment.status
-  x402.probe x402Client x402ExactPermit2Proxy x402Version x402_body x402_report_dir x402_share x402_status x402_waited_s
-  x402conf x402conf-svm x402conf.range x402conf.safety_index x7e xrp y yes yet you you've young your yours yourself zero
-  zero_matching zeros
+  type typed-data typeof types typo u00a0 u2019 u2028 u2029 u202f u20ac ubuntu-latest uconnect uconnect.apply udpAddress
+  uint128 uint256 uint40 unanswered unavailable uncapped uncaught uncertain unchanged unchecked unconfirmed uncounted
+  undecided undeclared undefined under underpayment underscores unencrypted unexpected_settle_error
+  unexpected_verify_error unhandled unheard.map unique uniqueness unit units unknown unknown_asset_transfer_method
+  unknown_flow unknown_method unless unlisted unlocks unlogged unpaid unpaid-head unpaid_head unpaid_run unparsable
+  unrecognised_solana_ids unreleased unshallow unsigned unspaced unsupported unsupported_network unsupported_scheme
+  unsure until untouched untrusted untrusted.DEFAULT up updated upfront upfront_flow upstream_commit upto upto's uri url
+  url.hostname url.port url_sha256 urllib urllib's urllib.request.urlopen's urlopen_no_redirect us usable usage usdc
+  usdg usdt use used usend usend.apply user user's uses using usual utf-8 uv uvicorn v v.map v.replaceAll v1.8.0 v1_body
+  v1_fallback v1_kinds v1_names_in_v2 v2 v2_error_body v2_kinds v_0_1 valid validAfter validBefore validUntil
+  valid_then_malformed validate validateSIWxMessage validates validation validator validators validity value value.slice
+  values variable variables varies vary vector vectors vendored verdict verification verified verifier verifies verify
+  verify_502 verify_against_other verify_commits verify_dropped verify_for_another_offer verify_non_json verify_refused
+  verify_timeout verify_truncated verifying verifyingContract version version's very via viem view violates violation
+  virtual void voucher voucher's vouchers vouches w wait waited waited_for_a_block waited_s waiting waits
+  waits-for-blocks waits_for_blocks wake walk walk's walked walks wall wallet wallet's wallets want wanted wants warm
+  warn_above warned warning warnings warnings_by_design warns was watch way ways wbtc we weather weather_report web
+  weekly well well-formed well-known well-known-url well_known well_known_at went went_through were weth what whatever
+  when whenever where wherever whether which whichever while while_the_chain_was_late white who whoever whole whom whose
+  why whyNotPaid whyNotSentTo why_not wildcard will window wire with withdraw withdrawDelay withdrawRequestedAt
+  withdrawal within without witness wk word words work worked worker workflow workflow_dispatch workflow_ref workflows
+  works worse worst worth would wrapper wraps write writes writing written written-out written_by wrong wrong.length
+  wrong.push wrong_flow wrote wsol www x x-payment x.asked_at x20 x402 x402-conformance x402-conformance-svm
+  x402-conformance-svm@2 x402-conformance.report x402-conformance.sarif x402-conformance@v2 x402-foundation
+  x402-report-dir x402-share x402-specification-v2.md x402.assert_passed x402.check_payment_required
+  x402.payment.required x402.payment.required.accepts x402.payment.status x402.probe x402Client x402ExactPermit2Proxy
+  x402Version x402_body x402_report_dir x402_share x402_status x402_waited_s x402conf x402conf-svm x402conf.range
+  x402conf.safety_index x7e xrp y yes yet you you've young your yours yourself zero zero_matching zeros
 `.trim().split(/\s+/));
 var MEMBERS = new Set(`
   ABSURD APART ARGUMENTS ASKS_OF_GET AS_PAID AT_ONCE Accept Access-Control-Request-Headers Access-Control-Request-Method
@@ -75377,32 +75376,32 @@ var MEMBERS = new Set(`
   asks asset assetTransferMethod asset_without_code assets at atWork at_once at_s at_the_number atomic atomicUnits
   atomically attacker attackerBack attempts auth auth-hints authorities authorization authorization_less
   authorizedSigner authorized_network avalanche avalanchefuji b b1 b1errs b2 b2errs b3 b3errs back bad bad_kinds balance
-  balanceFor base base-sepolia base58 base64_not_json baseFeePerGas basemainnet basename basesepolia basis bazaarLint
-  before before_a_block before_it behaves behind beside best between big binding block blockHash blockHeight blockNumber
-  blockhash blocks bodies body bodyBytes body_amount body_bytes_read body_excerpt body_file body_network body_type
-  body_x402Version boolean both_dear both_flows both_under_way bought bound braces branch branches breaks broke broken
-  broken_signature broken_transport_credit budget buf builder-code burn_on_pending busy buyer buyer_facts by byMethod
-  byProxy byQuery byShop byText by_check by_hand by_method by_query byte bytes bytes32 c cache-control cacheControl
-  cache_control call callTimeoutMs called_again caller calls came can_settle cancel cancelled cap capabilities capped
-  captureAuthorizer capture_output carry case cases catalogue catalogue_schema catalogue_sha256 cause cb ch chain
-  chainId chain_asked chain_env chainless_domain change changed channel channelConfig channelId channelIdOf channelState
-  charge charged charges cheap cheapBody cheapUrl cheap_went_through cheaper cheaper_at cheaper_body check check402
-  checkClientAbsurdPrice checkClientCancelled checkClientEchoesExtensions checkClientEndedOnArrival checkClientFlows
-  checkClientHandles402 checkClientHeaderEncoding checkClientKeepsOrigin checkClientKeepsTerms checkClientKeepsTotal
-  checkClientKeepsV2 checkClientLostAnswer checkClientOddChallenges checkClientOfferPolicy checkClientRedirect
-  checkClientRejectsPaymentRequiredContent checkClientReportsPrice checkClientReportsReceipt checkClientResumes
-  checkClientSecondAddress checkClientSignIn checkClientStopsPaying checkClientTinyPrice checkClientTrust
-  checkClientUnknownScheme checkId checkMcpBuyer checkPaymentRequired check_fails check_passes checks checksAtWork child
-  choose chosen chunks claimWaitMs claimed claims client clientError clientInfo clientTimeoutMs client_error clock close
-  closeSync closed closes cmd code codes command commands commit commitment compared complete confirmationStatus
-  confirmations connect connect_ex connection content content-length content-type contentType content_type contents
-  context contractAddress control controlOk control_after control_again control_on_a control_status control_unpaid
-  controls copies copy costsLess could_not_grade count counts crash crash_after crash_points createHash credential
-  credit_on_error credits cron cross_request_replay cs cumulative cumulativeGasUsed current cursor cut cut_off cut_short
-  cwd d d11 daemon dark data date dead deadline deadlineMs dear dearBody dearSays dearUrl dearer dearer_answered
-  dearer_body decimals declared declared_flow declares_payment_identifier decode decodeHeader
-  decodePaymentRequiredHeader decodePaymentResponseHeader decodePaymentSignatureHeader decoded decoys default
-  delegationManager delegator deposit deprecated depth description dest detached detail devnet did differ
+  balanceFor bareId base base-sepolia base58 base64_not_json baseFeePerGas basemainnet basename basesepolia basis
+  bazaarLint before before_a_block before_it behaves behind beside best between big binding block blockHash blockHeight
+  blockNumber blockhash blocks bodies body bodyBytes body_amount body_bytes_read body_excerpt body_file body_network
+  body_type body_x402Version boolean both_dear both_flows both_under_way bought bound braces branch branches breaks
+  broke broken broken_signature broken_transport_credit budget buf builder-code burn_on_pending busy buyer buyer_facts
+  by byMethod byProxy byQuery byShop byText by_check by_hand by_method by_query byte bytes bytes32 c cache-control
+  cacheControl cache_control call callTimeoutMs called_again caller calls came can_settle cancel cancelled cap
+  capabilities capped captureAuthorizer capture_output carry case cases catalogue catalogue_schema catalogue_sha256
+  cause cb ch chain chainId chain_asked chain_env chainless_domain change changed channel channelConfig channelId
+  channelIdOf channelState charge charged charges cheap cheapBody cheapUrl cheap_went_through cheaper cheaper_at
+  cheaper_body check check402 checkClientAbsurdPrice checkClientCancelled checkClientEchoesExtensions
+  checkClientEndedOnArrival checkClientFlows checkClientHandles402 checkClientHeaderEncoding checkClientKeepsOrigin
+  checkClientKeepsTerms checkClientKeepsTotal checkClientKeepsV2 checkClientLostAnswer checkClientOddChallenges
+  checkClientOfferPolicy checkClientRedirect checkClientRejectsPaymentRequiredContent checkClientReportsPrice
+  checkClientReportsReceipt checkClientResumes checkClientSecondAddress checkClientSignIn checkClientStopsPaying
+  checkClientTinyPrice checkClientTrust checkClientUnknownScheme checkId checkMcpBuyer checkPaymentRequired check_fails
+  check_passes checks checksAtWork child choose chosen chunks claimWaitMs claimed claims client clientError clientInfo
+  clientTimeoutMs client_error clock close closeSync closed closes cmd code codes command commands commit commitment
+  compared complete confirmationStatus confirmations connect connect_ex connection content content-length content-type
+  contentType content_type contents context contractAddress control controlOk control_after control_again control_on_a
+  control_status control_unpaid controls copies copy costsLess could_not_grade count counts crash crash_after
+  crash_points createHash credential credit_on_error credits cron cross_request_replay cs cumulative cumulativeGasUsed
+  current cursor cut cut_off cut_short cwd d d11 daemon dark data date dead deadline deadlineMs dear dearBody dearSays
+  dearUrl dearer dearer_answered dearer_body decimals declared declared_flow declares_payment_identifier decode
+  decodeHeader decodePaymentRequiredHeader decodePaymentResponseHeader decodePaymentSignatureHeader decoded decoys
+  default delegationManager delegator deposit deprecated depth description dest detached detail devnet did differ
   different_payments differing differs difficulty digest digestOf dir dirname disagree disconnected doc domain domainOf
   done door double doubleTransaction drop dropped dual_field dual_field_extra dup_no_reason dup_same_reason
   dup_unlisted_reason duplicate duplicate_settlement e each earlier early ed25519 effect effectiveGasPrice effects
@@ -77951,7 +77950,7 @@ function headerFor(required2, unpadded = false) {
   let h2 = encodePaymentRequiredHeader(required2), error62 = String(required2.error ?? "payment required");
   while (unpadded && !h2.endsWith("="))
     h2 = encodePaymentRequiredHeader({ ...required2, error: error62 += "." });
-  return unpadded ? h2.replace(/=+$/, "") : h2;
+  return unpadded ? trimTrailing(h2, "=") : h2;
 }
 async function call2(client, target, network, q) {
   let unpaid = 0, paid, signed;
@@ -79743,7 +79742,7 @@ function sameAmount(text5, atomic3) {
   const m4 = /^\$?\s?(\d{1,9})(?:\.(\d+))?(?:\s?(?:usdc?|(?:atomic )?units|atomic))?(?:\s+on\s.*)?$/i.exec(text5);
   if (!m4)
     return "unclear";
-  const digits = (m4[2] ?? "").replace(/0+$/, ""), shown3 = Math.min((m4[2] ?? "").length, DECIMALS2);
+  const digits = trimTrailing(m4[2] ?? "", "0"), shown3 = Math.min((m4[2] ?? "").length, DECIMALS2);
   if (!digits && BigInt(m4[1]) === BigInt(atomic3))
     return "same";
   const value = BigInt(m4[1] + digits.slice(0, DECIMALS2).padEnd(DECIMALS2, "0")), want = BigInt(atomic3), step = 10n ** BigInt(DECIMALS2 - shown3);
@@ -83620,8 +83619,10 @@ var STDIO = "stdio";
 var SELLER = "{seller}";
 var FOREIGN2 = "x402-conformance.invalid";
 function credentialOf(line) {
-  const m4 = /^([!#$%&'*+.^_`|~0-9A-Za-z-]+):\s*(\S[\x20-\x7e]*?)\s*$/.exec(line);
-  return m4 && !/^(host|origin|content-length|content-type|connection|transfer-encoding)$/i.test(m4[1]) ? [m4[1], m4[2]] : null;
+  const n2 = line.indexOf(":"), name = line.slice(0, Math.max(n2, 0)), value = line.slice(n2 + 1).trim();
+  if (!/^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/.test(name) || value === "" || !/^[\x20-\x7e]*$/.test(value.slice(1)))
+    return null;
+  return /^(host|origin|content-length|content-type|connection|transfer-encoding)$/i.test(name) ? null : [name, value];
 }
 async function startSeller() {
   const payee = base582(Buffer.from(generateKeyPairSync("ed25519").publicKey.export({ format: "jwk" }).x, "base64url")), signed = /* @__PURE__ */ new Set();

@@ -9,9 +9,11 @@ import importlib.util
 import json
 import re
 import socket
+import subprocess
 import unittest
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 _spec = importlib.util.spec_from_file_location("catalog_walk", ROOT / "tools" / "catalog_walk.py")
@@ -49,6 +51,15 @@ class Ports(unittest.TestCase):
         self.assertEqual(set(walk.PORT_RANGE) & set(range(base, base + window * windows)), set())
         self.assertLess(max(walk.PORT_RANGE), 32768, "from there on Linux numbers its own sockets")
         self.assertIn(walk.free_port(), walk.PORT_RANGE)
+
+
+class TooLong(unittest.TestCase):
+    def test_a_command_that_takes_too_long_is_named_with_its_reason_first(self) -> None:
+        late = subprocess.TimeoutExpired(["node", "x"], 150)
+        with mock.patch.object(walk.subprocess, "run", side_effect=late), self.assertRaises(SystemExit) as ended:
+            walk.command(["x402conf-svm", "client", "--start", "node client.js C7"])
+        self.assertEqual(str(ended.exception),
+                         "catalog_walk: took longer than 150 s: x402conf-svm client --start node client.js C7")
 
 
 class EveryRoute(unittest.TestCase):

@@ -11,7 +11,8 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { didNotTry } from "../src/all-flag.js";
 import { CATALOG } from "../src/catalog.js";
-import { NOT_TESTED, PASS_IS_NOT_THE_END } from "../src/verdict.js";
+import { besideLine } from "../src/known-faults.js";
+import { NOT_TESTED, PASS_IS_NOT_THE_END, saidOf, ungraded } from "../src/verdict.js";
 import { startExample } from "../example/server.js";
 import { freePorts, withPorts } from "./ports.js";
 
@@ -185,4 +186,15 @@ test("live and resource do not take all and say why", async () => {
     assert.deepEqual([none.code, asked], [2, 0]);
     assert.match(none.err, /--all needs --resource/);
   } finally { await new Promise((ok) => shop.close(ok)); }
+});
+
+test("a check's name with a long row of colons costs no time, and every other name is read as before", () => {
+  const long = `R1${":".repeat(131_000)}x`, began = performance.now();
+  saidOf(long, "pass");
+  ungraded("client", [{ check: long, status: "pass" }]);
+  besideLine(long, "pass", "2.1.0");
+  const took = performance.now() - began;
+  assert.ok(took < 2_000, `${Math.round(took)} ms; a pattern for the colons at the end took a minute`);
+  for (const id of ["R1", "R1:", "R1:::", "C2", "P12:"]) assert.equal(saidOf(`${id} some words: more`, "pass").id, id.replace(/:+$/, ""), id);
+  for (const name of ["", " ", ":", ":::", " R1", ":R1", "R1:x", "R1x", "\tR1:", "toString", "__proto__:"]) assert.deepEqual(saidOf(name, "fail"), {}, JSON.stringify(name));
 });

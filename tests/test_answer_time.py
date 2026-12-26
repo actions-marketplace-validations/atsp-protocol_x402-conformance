@@ -9,6 +9,7 @@ import contextlib
 import email.message
 import io
 import json
+import threading
 import unittest
 import urllib.error
 from collections.abc import Iterator
@@ -63,7 +64,9 @@ class Answer(unittest.TestCase):
             raise urllib.error.HTTPError(req.full_url, 402, "Payment Required", headers, io.BytesIO(b""))
 
         # both clocks of the time module, so that a measurement by either one is seen
-        with mock.patch("time.monotonic", clock), mock.patch("time.time", clock):
+        # and a note of its own of when the last request left: this clock's hour is the future of a machine just started
+        with (mock.patch("time.monotonic", clock), mock.patch("time.time", clock),
+              mock.patch.object(P, "_LEFT", threading.local())):
             self.pacer = P.Pacer(PAUSE, log=io.StringIO(), clock=clock, sleep=clock.sleep)
             yield self.pacer.wrap(base) if paced else base
 
@@ -76,6 +79,13 @@ class Answer(unittest.TestCase):
         with self.seller(0.25, 0.5, 0.75) as opener:
             got = [self.p12(H.run_resource(u, opener=opener)) for u in URLS]
         self.assertEqual(got, [(True, 250), (True, 500), (True, 750)])
+
+    def test_the_borrowed_clock_leaves_no_hour_behind(self) -> None:
+        with mock.patch.object(P, "_LEFT", threading.local()):
+            with self.seller(0.25) as opener:
+                H.run_resource(URLS[0], opener=opener)
+            with mock.patch("time.monotonic", lambda: 300.0):   # a machine that was started five minutes ago
+                self.assertEqual(P.answer_ms(299.5), 500)
 
     def test_a_slow_server_is_warned_on_the_first_and_on_a_later_address(self) -> None:
         with self.seller(10.5, 0.25, 12) as opener:

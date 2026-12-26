@@ -46,8 +46,10 @@ const FOREIGN = "x402-conformance.invalid";
 
 /** The header of a credential, or null when the line is none. */
 export function credentialOf(line: string): [string, string] | null {
-  const m = /^([!#$%&'*+.^_`|~0-9A-Za-z-]+):\s*(\S[\x20-\x7e]*?)\s*$/.exec(line);
-  return m && !/^(host|origin|content-length|content-type|connection|transfer-encoding)$/i.test(m[1]) ? [m[1], m[2]] : null;
+  // taken apart by hand: one pattern for the whole line took 19 seconds for 131,000 spaces
+  const n = line.indexOf(":"), name = line.slice(0, Math.max(n, 0)), value = line.slice(n + 1).trim();
+  if (!/^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/.test(name) || value === "" || !/^[\x20-\x7e]*$/.test(value.slice(1))) return null;
+  return /^(host|origin|content-length|content-type|connection|transfer-encoding)$/i.test(name) ? null : [name, value];
 }
 
 /** The suite's own seller: a 402 with an offer on each test network, and a yes to whatever is signed. Nothing is verified and nothing settles. */

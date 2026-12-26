@@ -6,6 +6,7 @@ import { closeSync, openSync, readSync } from "node:fs";
 import { DATA } from "./known-faults-data.js";
 import { fetchNoFollow } from "./nofollow.js";
 import { isLoopback } from "./pace.js";
+import { bareId } from "./upstream.js";
 
 export const FILE = "https://raw.githubusercontent.com/atsp-protocol/x402-conformance/main/docs/known-faults.json";
 const SCHEMA = "x402-conformance.known-faults/1";
@@ -113,7 +114,7 @@ export async function useKnownFaults(source: string | undefined, userAgent: stri
 
 /** What the entries of a release say of one line: the check's id, and whether it is a pass, a failure or unsupported. */
 export function besideLine(check: string, status: string, release: string): KnownFault[] {
-  const id = check.split(" ")[0].replace(/:+$/, "");
+  const id = bareId(check);
   return list().entries.filter((e) => e.releases.includes(release) && e.where.includes(id) && e.beside?.includes(status)
       && (e.only_in ?? PROGRAM) === PROGRAM)
     .map((e) => ({ id: e.id, sentence: e.sentence!, ...(e.mended_in ? { mended_in: e.mended_in } : {}) }));
@@ -127,7 +128,7 @@ export function knownFaultsOf(release: string): KnownFaults {
 
 /** Each sentence in a line of its own, with the check it stands beside. */
 export const faultLines = (results: ReadonlyArray<{ check: string; pass: boolean; status?: string; known_fault?: KnownFault[] }>): string[] =>
-  results.flatMap((r) => (r.known_fault ?? []).map((k) => `KNOWN FAULT beside ${r.check.split(" ")[0].replace(/:+$/, "")} `
+  results.flatMap((r) => (r.known_fault ?? []).map((k) => `KNOWN FAULT beside ${bareId(r.check)} `
     + `(${r.status ?? (r.pass ? "pass" : "fail")}): ${k.sentence} (${k.id}${k.mended_in ? `, mended in ${k.mended_in}` : ""})`));
 
 /** For a person: the list's address, its version and date, and how many of its entries speak of the release. */

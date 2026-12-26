@@ -59,12 +59,16 @@ class Ports(unittest.TestCase):
         self.assertEqual(again, round_, "then they come again, in the same turn")
 
     def test_two_walks_at_once_are_never_handed_one_port(self) -> None:
+        # in a range of their own: a whole shard runs in one process, and that holds windows of the real one already
         ask = ("import json, os, sys; os.getpid = lambda: 7; sys.path.insert(0, 'tools'); import catalog_walk as w; "
+               "w.PORT_RANGE = range(7000, 7000 + 4 * w.PORT_WINDOW); "
                "print(json.dumps([w.free_port() for _ in range(60)]), flush=True); sys.stdin.read()")
         run = [subprocess.Popen([sys.executable, "-c", ask], cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
                for _ in range(3)]
         try:
-            got = [json.loads(p.stdout.readline()) for p in run if p.stdout]
+            lines = [p.stdout.readline() for p in run if p.stdout]
+            self.assertTrue(all(lines), "a walk was given no window: its own words stand on stderr")
+            got = [json.loads(line) for line in lines]
         finally:
             for p in run:
                 p.communicate("")

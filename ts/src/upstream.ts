@@ -9,6 +9,8 @@ export function trimTrailing(s: string, ch: string): string {
   while (end > 0 && s[end - 1] === ch) end--;
   return end === s.length ? s : s.slice(0, end);
 }
+/** The ID that a check's name begins with, without the colons behind it. */
+export const bareId = (check: string): string => trimTrailing(check.split(" ")[0], ":");
 
 /** The text a loopback proxy sends to the client under test when its upstream fetch fails. Fixed: the cause (which can
  * name the internal upstream URL) goes to the suite's own stderr, for whoever runs the suite, and not to the client. */

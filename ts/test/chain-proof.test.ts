@@ -121,12 +121,13 @@ test("R53 control: a sound shop with a form of its own, which answers again from
 test("R53 control: a stored answer into which the shop writes a new time is no second sale, by the count of --executed", async () => {
   for (const [counted, status] of [[true, "pass"], [false, "fail"]] as const) {   // without the count the two look alike, and docs/FIXES.md says so
     const kept = new Map<string, number>();
+    let answers = 0;   // two answers in one millisecond were the same answer, byte for byte, and the test red: a fast runner did that
     const r = await run(async (f, n) => ({ ...await small(OWN, async (h, node) => {
       const p = said(h);
       if (!p) return null;
       if (!kept.has(p.hash) && !(await paid(node, p.hash, p.from))) return null;
       if (!kept.has(p.hash)) kept.set(p.hash, kept.size + 1);
-      return [200, { goods: `gold ${kept.get(p.hash)}`, answered_at: Date.now() }];
+      return [200, { goods: `gold ${kept.get(p.hash)}`, answered_at: `${Date.now()} ${++answers}` }];
     })(f, n), executed: () => kept.size }), { proof: CODED }, counted);
     assert.equal(r.status, status, r.said);
     if (counted) assert.match(r.detail.told.join(), /the handler did not run: a stored answer/);

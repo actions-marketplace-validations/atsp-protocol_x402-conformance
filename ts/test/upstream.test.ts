@@ -10,6 +10,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { AddressInfo } from "node:net";
 import { trimTrailing, upstreamFailed, UPSTREAM_ERROR } from "../src/upstream.js";
+import { parseProof } from "../src/chain-proof.js";
+import { waysIn } from "../src/free-way-in.js";
+import { credentialOf } from "../src/wallet-tool.js";
 
 const SRC = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "src");
 
@@ -29,6 +32,18 @@ test("guard: trimTrailing is linear on a long run that is not at the end", () =>
   assert.equal(trimTrailing("/".repeat(200_000) + "a", "/").length, 200_001);
   const ms = Number(process.hrtime.bigint() - t0) / 1e6;
   assert.ok(ms < 200, `took ${ms} ms`);
+});
+
+// 26 Dec 2026, CodeQL on the pull request of 2.2.0: one pattern for the whole line took 19 to 24 seconds for each of these. Only whoever types such a line waited.
+test("a header line, a credential or a free address of 131,000 letters is read in no time", () => {
+  const run = (c: string) => c.repeat(131_000), t0 = performance.now();
+  assert.match(String(parseProof(`!:!${run("\t")}\n!`)), /takes a header and its form/);
+  assert.match(String(parseProof(`!:!${run("\t")}a`)), /needs \{tx\}/);
+  assert.equal(credentialOf(`!:!${run(" ")}\u00e9`), null);
+  assert.equal(credentialOf(`!:!${run(" ")}a`)?.[1].length, 131_002);
+  assert.equal(waysIn(`http://h/${run("/")}a`, "http://h/paid").length, 4);
+  const ms = performance.now() - t0;
+  assert.ok(ms < 2_000, `took ${ms} ms`);
 });
 
 test("guard: a test-local proxy using upstreamFailed sends the fixed text and logs the cause to stderr", async () => {

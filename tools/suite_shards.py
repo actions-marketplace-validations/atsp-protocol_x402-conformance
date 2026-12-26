@@ -18,20 +18,24 @@ import unittest
 from pathlib import Path
 
 TESTS = Path(__file__).resolve().parent.parent / "tests"
-# Seconds in CI, 25 Dec 2026; only the modules above 8 s. Timed on another machine, times 0.55, which is what CI took of that
-# machine's time over the modules that both had run; test_first_time waits as long on both.
-SECONDS = {"test_first_time": 413, "test_corpus_cases": 309, "test_facilitator_command": 294, "test_payment_record":
-           211, "test_check_admission": 155, "test_maintainer_client": 125, "test_testbed": 113, "test_cli_paths": 94,
-           "test_interdeps": 93, "test_mutation_matrix": 91, "test_interdeps_shipped_ranges": 85,
-           "test_buyer_example": 53, "test_examples_open_payment": 49, "test_adoption_kits": 43, "test_false_alarms":
-           41, "test_house": 41, "test_walks": 40, "test_model_checks": 39, "test_one_shape": 35, "test_f15_bodies":
-           34, "test_facilitator_solana": 31, "test_offline": 30, "test_ci_file": 29, "test_hostile_input": 28,
-           "test_advertised_both": 27, "test_auto_listing": 25, "test_discover_rows": 22, "test_client_terms_docs":
-           21, "test_compare": 20, "test_first_steps": 20, "test_maintainer_run": 20, "test_release_verify": 19,
-           "test_c4_real": 18, "test_client_lost_answer_docs": 18, "test_parity": 18, "test_maintainer_facilitator":
-           16, "test_first_look": 15, "test_money_stories": 15, "test_rows_together": 15, "test_source_commit": 15,
-           "test_adopt_resume": 14, "test_sound_projects": 14, "test_start_option": 14, "test_agent_e2e": 13,
-           "test_facilitator_testnets": 12, "test_pages_match_release": 12, "test_start_here": 9}
+# Seconds at GitHub, 26 Dec 2026, by the stamps of the first run of 2.2.0's pull request: the slowest of the three Pythons,
+# for the modules above 8 s. Taken there and nowhere else: a factor from another machine put two of eight parts over the
+# job's 15 minutes.
+SECONDS = {"test_facilitator_command": 537, "test_first_time": 459, "test_payment_record": 396, "test_corpus_cases":
+           356, "test_testbed": 295, "test_interdeps_shipped_ranges": 241, "test_examples_open_payment": 204,
+           "test_interdeps": 203, "test_cli_paths": 185, "test_mutation_matrix": 170, "test_buyer_example": 136,
+           "test_adoption_kits": 135, "test_maintainer_client": 125, "test_one_shape": 84, "test_house": 76,
+           "test_check_admission": 75, "test_walks": 75, "test_false_alarms": 74, "test_model_checks": 73,
+           "test_first_look": 67, "test_offline": 67, "test_hostile_input": 63, "test_f15_bodies": 60,
+           "test_facilitator_solana": 58, "test_parity": 57, "test_advertised_both": 56, "test_money_stories": 55,
+           "test_release_verify": 55, "test_ci_file": 53, "test_discover_rows": 45, "test_auto_listing": 39,
+           "test_first_steps": 38, "test_adopt_resume": 36, "test_compare": 36, "test_client_terms_docs": 33,
+           "test_maintainer_run": 32, "test_maintainer_facilitator": 30, "test_source_commit": 30, "test_agent_e2e":
+           28, "test_c4_real": 28, "test_rows_together": 28, "test_client_lost_answer_docs": 27, "test_sound_projects":
+           27, "test_start_option": 25, "test_facilitator_testnets": 24, "test_pages_match_release": 24,
+           "test_start_here": 19, "test_known_faults": 18, "test_nothing_to_grade": 18, "test_post_alone_hint": 14,
+           "test_keep_rows": 13, "test_matrix_rows": 11, "test_passing_only": 11, "test_report_robust": 11,
+           "test_warnings_seen": 11, "test_watch": 11, "test_advertised": 10, "test_pin_suite": 10}
 DEFAULT = 1.0
 
 
