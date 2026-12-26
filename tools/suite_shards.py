@@ -18,13 +18,20 @@ import unittest
 from pathlib import Path
 
 TESTS = Path(__file__).resolve().parent.parent / "tests"
-# Seconds on Python 3.13 in CI, 22 Dec 2026; only the modules above 10 s.
-SECONDS = {"test_first_time": 381, "test_corpus_cases": 203, "test_adoption_kits": 124, "test_mutation_matrix": 106,
-           "test_maintainer_client": 94, "test_interdeps": 77, "test_cli_paths": 69,
-           "test_interdeps_shipped_ranges": 63, "test_offline": 63, "test_hostile_input": 40, "test_discover_rows": 36,
-           "test_auto_listing": 31, "test_agent_e2e": 28, "test_parity": 27, "test_maintainer_facilitator": 27,
-           "test_facilitator_testnets": 24, "test_check_admission": 17, "test_source_commit": 16,
-           "test_maintainer_run": 14, "test_watch": 11}
+# Seconds in CI, 25 Dec 2026; only the modules above 8 s. Timed on another machine, times 0.55, which is what CI took of that
+# machine's time over the modules that both had run; test_first_time waits as long on both.
+SECONDS = {"test_first_time": 413, "test_corpus_cases": 309, "test_facilitator_command": 294, "test_payment_record":
+           211, "test_check_admission": 155, "test_maintainer_client": 125, "test_testbed": 113, "test_cli_paths": 94,
+           "test_interdeps": 93, "test_mutation_matrix": 91, "test_interdeps_shipped_ranges": 85,
+           "test_buyer_example": 53, "test_examples_open_payment": 49, "test_adoption_kits": 43, "test_false_alarms":
+           41, "test_house": 41, "test_walks": 40, "test_model_checks": 39, "test_one_shape": 35, "test_f15_bodies":
+           34, "test_facilitator_solana": 31, "test_offline": 30, "test_ci_file": 29, "test_hostile_input": 28,
+           "test_advertised_both": 27, "test_auto_listing": 25, "test_discover_rows": 22, "test_client_terms_docs":
+           21, "test_compare": 20, "test_first_steps": 20, "test_maintainer_run": 20, "test_release_verify": 19,
+           "test_c4_real": 18, "test_client_lost_answer_docs": 18, "test_parity": 18, "test_maintainer_facilitator":
+           16, "test_first_look": 15, "test_money_stories": 15, "test_rows_together": 15, "test_source_commit": 15,
+           "test_adopt_resume": 14, "test_sound_projects": 14, "test_start_option": 14, "test_agent_e2e": 13,
+           "test_facilitator_testnets": 12, "test_pages_match_release": 12, "test_start_here": 9}
 DEFAULT = 1.0
 
 

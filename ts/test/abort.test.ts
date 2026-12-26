@@ -1,6 +1,7 @@
 // R23, a client abort during settle: the client drops its connection while the server's /settle is in flight. Real
 // @x402/express servers behind the facilitator double on loopback, on Solana devnet and Base Sepolia. The control
 // passes; each faulty build is caught.
+import "./test-pay-to.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { startDouble } from "../src/double.js";

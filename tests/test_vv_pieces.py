@@ -229,7 +229,8 @@ class Partition(Case):
             for t in vv.CONTRACT["tasks"]:
                 got = [u for p in parts for u in p if u["id"] == t["id"]]
                 if t["id"] in pieces:
-                    self.assertEqual([[c["id"] for c in u["criteria"]] for u in sorted(got, key=vv.uid)], pieces[t["id"]])
+                    got.sort(key=lambda u: int(u["piece"].rpartition("/")[2]))   # by number: the tenth comes after the second
+                    self.assertEqual([[c["id"] for c in u["criteria"]] for u in got], pieces[t["id"]])
                 else:
                     self.assertEqual(got, [t], t["id"])
             self.assertEqual(parts, [vv.partition(vv.CONTRACT["tasks"], i, n, costs, pieces) for i in range(n)])
@@ -335,9 +336,9 @@ class Workflow(unittest.TestCase):
         steps = "\n".join(str(s) for s in self.jobs["vv-shard"]["steps"])
         self.assertNotIn("download-artifact", steps, "a shard uses nothing that another job made")
 
-    def test_the_matrix_has_18_shards_and_no_timeout_was_raised(self) -> None:
-        self.assertEqual(self.jobs["vv-shard"]["strategy"]["matrix"]["shard"], list(range(18)))
-        self.assertEqual(vv.ci_shard_count(), 18)
+    def test_the_matrix_has_48_shards_and_no_timeout_was_raised(self) -> None:
+        self.assertEqual(self.jobs["vv-shard"]["strategy"]["matrix"]["shard"], list(range(48)))
+        self.assertEqual(vv.ci_shard_count(), 48)
         for name, most in self.LIMITS.items():
             self.assertLessEqual(self.jobs[name]["timeout-minutes"], most, name)
         for name, job in self.jobs.items():

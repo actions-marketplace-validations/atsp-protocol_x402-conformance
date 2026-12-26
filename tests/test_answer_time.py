@@ -93,13 +93,13 @@ class Answer(unittest.TestCase):
             r24 = [c["ms"] for c in E.malformed_header(URLS[0], 402, opener=opener)["detail"]["cases"]]
         self.assertEqual((resource, live, advertised), ([500, 500], 500, [500, 500]))
         self.assertEqual(set(r24), {500})
-        self.assertEqual([r["waited_s"] for r in self.pacer.requests][:2], [0.0, 10.5])
+        self.assertEqual([r["waited_s"] for r in self.pacer.requests][:2], [0.0, 11.0])   # counted from the answer before it
 
     def test_the_pacers_record_still_says_how_long_it_waited(self) -> None:
         with self.seller(0.25, 0.25) as opener:
             for u in URLS[:2]:
                 H.run_resource(u, opener=opener)
-        self.assertEqual([r["waited_s"] for r in self.pacer.requests], [0.0, 10.75])
+        self.assertEqual([r["waited_s"] for r in self.pacer.requests], [0.0, 11.0])
 
     def test_an_opener_without_a_pacer_is_measured_as_before(self) -> None:
         with self.seller(0.25) as opener:   # a paced request earlier in this thread leaves nothing behind
