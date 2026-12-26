@@ -16,4 +16,5 @@ def serve(fault="", judge=None):
     if judge:
         sound = double.refusal
         double.refusal = lambda payment, offer: judge(sound, payment, offer)
+    ThreadingHTTPServer.request_queue_size = 128  # as lib/shop.py, which hands on what comes to it
     ThreadingHTTPServer(("127.0.0.1", int(os.environ["PORT"])), double.Handler).serve_forever()

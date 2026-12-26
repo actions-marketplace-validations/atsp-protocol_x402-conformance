@@ -164,6 +164,7 @@ class Shop(BaseHTTPRequestHandler):
 
 def start(method: str) -> None:
     Shop.method = method
+    ThreadingHTTPServer.request_queue_size = 128  # eight come at once; with its own 5 a Mac resets one now and then
     server = ThreadingHTTPServer(("127.0.0.1", PORT), Shop)
     server.daemon_threads = True
     server.serve_forever()
