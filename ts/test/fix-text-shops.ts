@@ -7,6 +7,7 @@ import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { findTransferOn } from "../example/find-transfer.js";
 import { httpShop, NETWORK, type Payment, type Said, type Seller, type Shop } from "./money-stories.js";
+import { behind } from "../src/upstream.js";
 
 export interface Does {
   strict?: true;                       // a yes is a status of 2xx, a body that parses, and `success: true`
@@ -187,7 +188,7 @@ async function between(service: string, fault: Fault) {
       if (n === 1 && fault === "the first /verify gets no answer") return void q.socket.destroy();
       if (n === 2 && fault === "/verify gives no verdict the second time") return json("<html>try later</html>", 503);
     }
-    const said = await fetch(service + q.url, { method: "POST", body: JSON.stringify(body) }).then((x) => x.text()).catch(() => null);
+    const said = await fetch(behind(q.url, service), { method: "POST", body: JSON.stringify(body) }).then((x) => x.text()).catch(() => null);
     if (said !== null) {
       const word = fault === "permit2_invalid_nonce" || (fault === "invalid_transaction_state" && q.url === "/settle") ? fault : null;
       return json(word ? said.replace("invalid_exact_evm_nonce_already_used", word) : said);

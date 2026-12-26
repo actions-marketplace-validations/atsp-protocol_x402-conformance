@@ -19,7 +19,7 @@ import { decodePaymentRequiredHeader } from "@x402/core/http";
 import type { Double } from "./double.js";
 import type { Result } from "./probe.js";
 import { fetchNoFollow, isRedirect, redirectDetail } from "./nofollow.js";
-import { handOn, originOf, upstreamFailed } from "./upstream.js";
+import { behind, handOn, originOf, upstreamFailed } from "./upstream.js";
 
 export const C6 = "C6 client: a client that reports the price of a 402 reports PAYMENT-REQUIRED's amount and network, not the body's";
 
@@ -122,7 +122,7 @@ export async function checkClientReportsPrice(client: PriceClient, url: string, 
     const headers: Record<string, string> = {};
     for (const [k, v] of Object.entries(rq.headers)) if (typeof v === "string" && k !== "host") headers[k] = v;
     try {
-      const up = await fetchNoFollow(new URL(rq.url ?? "/", target), { headers });
+      const up = await fetchNoFollow(behind(rq.url, target), { headers });
       if (up.ok && (headers["payment-signature"] ?? headers["x-payment"]) !== undefined) bought = true;
       if (isRedirect(up.status)) routeRedirect ??= { status: up.status, location: up.headers.get("location") };
       const { headers: out, ...answer } = await handOn(up, originOf(proxy));

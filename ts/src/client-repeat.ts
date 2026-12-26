@@ -12,7 +12,7 @@ import type { Result } from "./probe.js";
 import { notApplicable, type ClientSigningOptions } from "./client-offers.js";
 import { nameOfPayment } from "./payment-name.js";
 import { fetchNoFollow, isRedirect, redirectDetail } from "./nofollow.js";
-import { handOn, originOf, upstreamFailed } from "./upstream.js";
+import { behind, handOn, originOf, upstreamFailed } from "./upstream.js";
 
 export const C11 = "C11 client: it stops paying a seller that answers 402 to every paid request (at most two payments for one call)";
 /** A retry with a fresh payment after one refusal is common and reasonable; a third payment is not. */
@@ -61,7 +61,7 @@ async function call(client: RepeatClient, target: URL, answer: "unpaid" | "busy"
     try {
       // A GET, whatever the client sent, as in C6 to C8 and C10: every request this proxy passes on is unpaid, and an
       // unpaid request with another method goes to a host off loopback only with the operator's permission.
-      const up = await fetchNoFollow(new URL(rq.url ?? "/", target), { headers });
+      const up = await fetchNoFollow(behind(rq.url, target), { headers });
       if (isRedirect(up.status)) routeRedirect ??= { status: up.status, location: up.headers.get("location") };
       const passed = await handOn(up, originOf(proxy));
       rs.writeHead(passed.status, passed.headers);

@@ -12,6 +12,15 @@ export function trimTrailing(s: string, ch: string): string {
 /** The ID that a check's name begins with, without the colons behind it. */
 export const bareId = (check: string): string => trimTrailing(check.split(" ")[0], ":");
 
+/** Where a relay asks: the shop it stands before, by the path and the query of the request line `asked` alone. new URL(asked, shop)
+ * would go where the line says: "//elsewhere/x" and "http://elsewhere/x" name another host, and the payment would go with them. */
+export function behind(asked: string | undefined, shop: string | URL): URL {
+  const at = new URL(new URL(shop).origin), line = asked || "/", query = line.indexOf("?");
+  at.pathname = query < 0 ? line : line.slice(0, query);
+  at.search = query < 0 ? "" : line.slice(query);
+  return at;
+}
+
 /** The text a loopback proxy sends to the client under test when its upstream fetch fails. Fixed: the cause (which can
  * name the internal upstream URL) goes to the suite's own stderr, for whoever runs the suite, and not to the client. */
 export const UPSTREAM_ERROR = "502 upstream error";

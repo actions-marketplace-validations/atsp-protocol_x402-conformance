@@ -63,8 +63,8 @@ class SuiteShards(unittest.TestCase):
             out = [f"the matrix has '{k}'" for k in ("exclude", "include") if k in matrix]
             if matrix["part"] != list(range(1, n + 1)) or matrix["node"] != ["20", "22", "24"]:
                 out.append(f"parts {matrix['part']} on Node {matrix['node']}")
-            want = f"cd ts && node --test --test-shard=${{{{ matrix.part }}}}/{n} --test-reporter=spec dist/test/*.test.js"
-            if [s["run"] for s in job["steps"] if "node --test" in s.get("run", "") and "if" not in s] != [want]:
+            want = f"cd ts && node test-run.mjs --part ${{{{ matrix.part }}}}/{n}"
+            if [s["run"] for s in job["steps"] if "test-run.mjs" in s.get("run", "") and "if" not in s] != [want]:
                 out.append("the step doesn't run its own part of every test file")
             browser = [s for s in job["steps"] if "vitest run" in s.get("run", "")]
             if [s.get("if") for s in browser] != ["matrix.part == 1"]:

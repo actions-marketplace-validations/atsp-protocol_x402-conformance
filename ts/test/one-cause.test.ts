@@ -12,12 +12,13 @@ const DIST = new URL("../", import.meta.url), CLI = new URL("src/cli.js", DIST).
 const SECRET = "the shop's own words <b>";
 /** The stock express example behind a front: `sound` hands everything on, `cache` keeps the first 200 of a URL for everybody, `sells_nothing` answers a paid request 500. */
 writeFileSync(join(dir, "shop.mjs"), `import http from "node:http"; import { startStockExpress } from ${JSON.stringify(new URL("example/express-server.js", DIST).href)};
+import { behind } from ${JSON.stringify(new URL("src/upstream.js", DIST).href)};
 const shop = await startStockExpress(process.env.X402_FACILITATOR_URL, "eip155:84532"), kept = new Map(), HOW = process.env.HOW;
 http.createServer(async (q, r) => {
   if (HOW === "cache" && q.method === "GET" && kept.has(q.url)) { r.writeHead(200, { "content-type": "application/json", "x-note": ${JSON.stringify(SECRET)} }).end(kept.get(q.url)); return; }
   const h = {}; for (const [k, v] of Object.entries(q.headers)) if (typeof v === "string" && k !== "host" && k !== "connection") h[k] = v;
   if (HOW === "sells_nothing" && h["payment-signature"]) { r.writeHead(500).end("no"); return; }
-  const up = await fetch(new URL(q.url, shop.url), { method: q.method, headers: h, redirect: "manual" }), text = await up.text();
+  const up = await fetch(behind(q.url, shop.url), { method: q.method, headers: h, redirect: "manual" }), text = await up.text();
   if (HOW === "cache" && up.status === 200) kept.set(q.url, text);
   const out = {}; for (const [k, v] of up.headers) if (!/^(content-length|transfer-encoding|connection|content-encoding)$/.test(k)) out[k] = v;
   r.writeHead(up.status, out).end(q.method === "HEAD" ? undefined : text);

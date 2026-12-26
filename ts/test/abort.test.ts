@@ -11,6 +11,7 @@ import type { Result } from "../src/probe.js";
 import piHttp from "node:http";
 import type { AddressInfo as PiAddress } from "node:net";
 import * as piCodec from "@x402/core/http";
+import { behind as relayed } from "../src/upstream.js";
 
 const NETS = [["Solana devnet", DEVNET], ["Base Sepolia", BASE_SEPOLIA]] as const;
 const r23 = (rs: Result[]) => {
@@ -83,7 +84,7 @@ async function piProxy(upstream: string, opts: { rewrite?: boolean; strict?: boo
     const headers: Record<string, string> = {};
     for (const [k, v] of Object.entries(rq.headers)) if (typeof v === "string" && !["host", "connection"].includes(k)) headers[k] = v;
     let r: Response;
-    try { r = await fetch(new URL(rq.url ?? "/", target), { method: rq.method, headers, redirect: "manual" }); } catch {
+    try { r = await fetch(relayed(rq.url, target), { method: rq.method, headers, redirect: "manual" }); } catch {
       res.writeHead(502); return res.end();
     }
     const out: Record<string, string> = {};

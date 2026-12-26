@@ -34,7 +34,7 @@ signed tag `mcp-v1.6.1` (the `v1.6.0` commit plus the publish scripts), with its
 
 | release | published | tag commit | PyPI `x402-conformance` | npm `x402-conformance-svm` | npm `x402-conformance-mcp` | GHCR image |
 |---|---|---|---|---|---|---|
-| [2.2.0](#220) | 2026-12-26 | the `v2.2.0` tag | 2.2.0 | 2.2.0 | 2.2.0 | `2.2.0`, `2`, `latest` |
+| [2.2.0](#220) | 2026-12-27 | the `v2.2.0` tag | 2.2.0 | 2.2.0 | 2.2.0 | `2.2.0`, `2`, `latest` |
 | [2.1.0](#210) | 2026-12-24 | the `v2.1.0` tag | 2.1.0 | 2.1.0 | 2.1.0 | `2.1.0` |
 | [2.0.0](#200) | 2026-12-22 | the `v2.0.0` tag | 2.0.0 | 2.0.0 | 2.0.0 | `2.0.0` |
 | [1.8.0](#180) | 2026-12-19 | the `v1.8.0` tag | 1.8.0 | 1.8.0 | 1.8.0 | `1.8.0`, `1` |
@@ -60,7 +60,7 @@ runs the latest 1.x release.
 
 ## 2.2.0
 
-Published 2026-12-26. A minor release of the 2 line: no option is removed, and `v2` moves to it. The old `v2` tag keeps a name of its
+Published 2026-12-27. A minor release of the 2 line: no option is removed, and `v2` moves to it. The old `v2` tag keeps a name of its
 own, `kept-v2-at-2.1.0`; `v1` stays on 1.8.0. It closes the release task XC-459.
 
 - **New checks that widely used software does not pass, said first.** C14, for a buyer's program that is ended as its payment arrives and started again: the stock x402 client keeps nothing over a restart and

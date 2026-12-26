@@ -11,7 +11,7 @@ import { notApplicable, type ClientSigningOptions } from "./client-offers.js";
 import { headerCause, type HeaderCause } from "./client-header.js";
 
 import { fetchNoFollow, isRedirect, redirectDetail } from "./nofollow.js";
-import { handOn, originOf, upstreamFailed } from "./upstream.js";
+import { behind, handOn, originOf, upstreamFailed } from "./upstream.js";
 export const C3 = "C3 client: when a 402 offers V2 and V1, the client pays with V2 and never falls back to V1";
 
 /** V1 network names for the V2 networks the suite runs on (V1 used names, not CAIP-2). */
@@ -66,7 +66,7 @@ export async function checkClientKeepsV2(client: VersionClient, url: string, dou
       paid[paid.length - 1].forwarded = true;
     }
     try {
-      const up = await fetchNoFollow(new URL(rq.url ?? "/", target), { headers });
+      const up = await fetchNoFollow(behind(rq.url, target), { headers });
       const { headers: out, ...answer } = await handOn(up, originOf(proxy));
       let body = answer.body;
       const h = out["payment-required"];

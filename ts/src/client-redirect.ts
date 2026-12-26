@@ -17,7 +17,7 @@ import type { Double } from "./double.js";
 import type { Result } from "./probe.js";
 import { fetchNoFollow, isRedirect, redirectDetail } from "./nofollow.js";
 import type { ClientSigningOptions } from "./client-offers.js";
-import { handOn, originOf, upstreamFailed } from "./upstream.js";
+import { behind, handOn, originOf, upstreamFailed } from "./upstream.js";
 
 export const C7 = "C7 client: after a paid request, a redirect to another origin does not receive PAYMENT-SIGNATURE";
 
@@ -75,7 +75,7 @@ export async function checkClientRedirect(client: RedirectClient, url: string, d
     const headers: Record<string, string> = {};
     for (const [k, v] of Object.entries(rq.headers)) if (typeof v === "string" && k !== "host") headers[k] = v;
     try {
-      const up = await fetchNoFollow(new URL(rq.url ?? "/", target), { headers });
+      const up = await fetchNoFollow(behind(rq.url, target), { headers });
       if (isRedirect(up.status)) routeRedirect ??= { status: up.status, location: up.headers.get("location") };
       const answer = await handOn(up, originOf(proxy));
       rs.writeHead(answer.status, answer.headers);

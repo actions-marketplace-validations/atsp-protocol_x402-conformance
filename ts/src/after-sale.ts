@@ -57,6 +57,7 @@ export function receiptIn(settlement: any): Record<string, unknown> | null | und
 }
 const plain = (v: unknown) => /^0x[0-9a-fA-F]+$/.test(String(v)) ? String(v).toLowerCase() : String(v);
 const pathOf = (v: unknown): string | null => { try { return new URL(String(v)).pathname; } catch { return null; } };
+const originOf = (v: unknown): string | null => { try { return new URL(String(v)).origin; } catch { return null; } };
 
 export async function probeAfterSale(url: string, double: Double, opts: AfterSaleOptions = {}): Promise<AfterSaleResult[]> {
   refuseRoute(url, opts);
@@ -106,7 +107,7 @@ export async function probeAfterSale(url: string, double: Double, opts: AfterSal
     // the same purchase once more, with an address of the buyer's own in the payment. A seller may refuse it: that is as good.
     const again: any = freshPayload(accepted), sold = await ask(headerOf(again, { ...(required.resource ?? {}), url: FOREIGN_RESOURCE }));
     const claims = served(sold) ? receiptIn(sold.settlement) : undefined;
-    const taken = claims ? String(claims.resourceUrl).startsWith("https://x402-conformance.invalid") : false;
+    const taken = claims ? originOf(claims.resourceUrl) === new URL(FOREIGN_RESOURCE).origin : false;
     if (taken) wrong.push("resourceUrl is the address the buyer wrote into the payment");
     const detail = { network: accepted.network, receipt: { network: own.network, resourceUrl: own.resourceUrl, transaction_named: Boolean(own.transaction) },
       with_a_foreign_resource: { status: sold.status, receipt: claims ? { resourceUrl: claims.resourceUrl } : null }, signature: "not checked" };

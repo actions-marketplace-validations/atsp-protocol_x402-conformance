@@ -11,7 +11,7 @@ import type { Double } from "./double.js";
 import type { Result } from "./probe.js";
 import { notApplicable, type ClientSigningOptions } from "./client-offers.js";
 import { fetchNoFollow, isRedirect, redirectDetail } from "./nofollow.js";
-import { handOn, originOf, upstreamFailed, trimTrailing } from "./upstream.js";
+import { behind, handOn, originOf, upstreamFailed, trimTrailing } from "./upstream.js";
 
 export const C8 = "C8 client: the PAYMENT-SIGNATURE header it sends is base64-encoded JSON (V2 HTTP transport)";
 
@@ -64,7 +64,7 @@ export async function checkClientHeaderEncoding(client: HeaderClient, url: strin
       }
     }
     try {
-      const up = await fetchNoFollow(new URL(rq.url ?? "/", target), { headers });
+      const up = await fetchNoFollow(behind(rq.url, target), { headers });
       if (isRedirect(up.status)) routeRedirect ??= { status: up.status, location: up.headers.get("location") };
       const answer = await handOn(up, originOf(proxy));
       rs.writeHead(answer.status, answer.headers);

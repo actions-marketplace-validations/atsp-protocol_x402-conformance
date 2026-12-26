@@ -26,6 +26,7 @@ from collections.abc import Callable, Iterator
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 from tests.ports import free_port
 
@@ -142,7 +143,9 @@ class Shop:
             prepare(self.folder)
         env = {**os.environ, "PAY_TO_EVM": PAY_TO, "X402_FACILITATOR_URL": service.url, "PORT": str(self.port),
                "PAYMENTS_FILE": record,
-               **({"RPC_URL": service.url + "/rpc"} if node else {})}
+               **({"RPC_URL": service.url + "/rpc"} if node else {}),
+               # a python under such a limit would store a module cut in the middle, and no program after it could load that one
+               **({"PYTHONDONTWRITEBYTECODE": "1"} if most is not None else {})}
 
         def small_files() -> None:   # a disk that is full after `most` bytes: the write fails, and nothing ends the program
             signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
@@ -329,6 +332,15 @@ class Broken(Case):
                 self.assertNotEqual(s.process.wait(60), 0)
                 s.reader.join(5)
                 self.assertIn("line 2 is damaged", s.said.decode())
+
+    def test_a_python_on_a_full_disk_stores_no_module(self) -> None:   # 3.10 stores it cut in the middle, and says nothing
+        def asks(folder: str) -> None:
+            Path(folder, "asks.py").write_text("import sys\nsys.exit(0 if sys.dont_write_bytecode else 3)\n", "utf-8")
+        with mock.patch.dict(os.environ):
+            os.environ.pop("PYTHONDONTWRITEBYTECODE", None)
+            for most, says in ((1600, 0), (None, 3)):
+                with self.shop("fastapi", most=most, script="asks.py", prepare=asks) as s:
+                    self.assertEqual(s.process.wait(60), says, most)
 
     def test_a_full_disk_before_and_after_the_settlement(self) -> None:
         for kind in self.both():

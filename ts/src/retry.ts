@@ -31,7 +31,7 @@ import { encodePaymentSignatureHeader, exactOffer, facilitatorCallsSince, type O
 import { answered, noWord } from "./no-word.js";
 import { fetchNoFollow, isRedirect, redirectDetail } from "./nofollow.js";
 import { requestsOf } from "./request-lines.js";
-import { handOn, originOf, upstreamFailed } from "./upstream.js";
+import { behind, handOn, originOf, upstreamFailed } from "./upstream.js";
 export const PAYMENT_IDENTIFIER = "payment-identifier";
 /** XC-136: the reason R12, R13, R20a and R20c give when the route's 402 does not declare payment-identifier. */
 export const NOT_DECLARED = "the route's 402 does not declare the payment-identifier extension, so this check was not graded";
@@ -330,7 +330,7 @@ export async function checkClientRetry(client: RetryingClient, url: string, doub
       for await (const c of rq) chunks.push(c as Buffer);
       const bare = rq.method === "GET" || rq.method === "HEAD";
       if (!bare) delete headers["content-length"];
-      const up = await fetchNoFollow(new URL(rq.url ?? "/", target), { headers,
+      const up = await fetchNoFollow(behind(rq.url, target), { headers,
         ...(bare ? {} : { method: rq.method, ...(chunks.length ? { body: Buffer.concat(chunks) } : {}) }) });
       const answer = await handOn(up, originOf(proxy));
       rs.writeHead(answer.status, answer.headers);

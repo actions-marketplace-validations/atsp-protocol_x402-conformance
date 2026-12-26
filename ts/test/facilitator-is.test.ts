@@ -163,7 +163,7 @@ test("a named host and port is let out and the payment service's never", async (
     const way = "net.connect";
     const r = await tried(way, o.port, { hook: true, out: `${ELSEWHERE}:${o.port}` });
     assert.match(r.out, /DONE/, r.err);
-    assert.match(r.err, new RegExp(`let out: ${ELSEWHERE.replace(/\./g, "\\.")}:${o.port}`));
+    assert.ok(r.err.includes(`let out: ${ELSEWHERE}:${o.port}`), r.err);
     const other = await tried(way, o.port, { hook: true, out: `${ELSEWHERE}:1` });
     assert.match(other.err, /stopped: a connection to 0\.0\.0\.0:\d+, on another machine\. --let-out 0\.0\.0\.0:\d+ lets it through/);
     // let out is the connection, never a payment: a request with one is stopped there too

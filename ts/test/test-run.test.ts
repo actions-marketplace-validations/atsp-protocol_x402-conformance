@@ -24,3 +24,14 @@ test("npm test runs the named file alone, everything without a name, and refuses
     assert.deepEqual([r.code, r.out, r.err], [2, "", `npm test: no such test file: ${wrong}\n`]);
   }
 });
+test("npm test in parts: every file in exactly one, none left empty, the two longest never together, and a part that is none is refused", () => {
+  const files = npmTest("--list").out.trim().split("\n").filter((f) => f !== "vitest");
+  for (const n of [1, 4, 10]) {
+    const parts = Array.from({ length: n }, (_, i) => npmTest("--list", "--part", `${i + 1}/${n}`).out.trim().split("\n"));
+    assert.deepEqual(parts.flat().sort(), files, `${n} parts`);
+    assert.ok(parts.every((p) => p.length > 0));
+    if (n > 1) assert.ok(!parts.some((p) => p.includes("dist/test/cli-client.test.js") && p.includes("dist/test/buyer-example.test.js")), `${n} parts`);
+  }
+  for (const wrong of ["0/4", "5/4", "1", "a/b", ""]) assert.deepEqual([npmTest("--list", "--part", wrong).code, npmTest("--list", "--part", wrong).out], [2, ""], wrong);
+  assert.equal(npmTest("--part", "1/4", "--run", "test/pay-to-form.test.ts").code, 2);
+});

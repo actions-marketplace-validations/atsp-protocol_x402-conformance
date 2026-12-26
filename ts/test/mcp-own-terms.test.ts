@@ -9,6 +9,7 @@ import { probeAfterSale } from "../src/after-sale.js";
 import { startAfterSaleServer } from "../example/after-sale-server.js";
 import { probeMcpOwnTerms, probeOwnTerms, X4 } from "../src/own-terms.js";
 import "./test-pay-to.js";
+import { behind } from "../src/upstream.js";
 
 const EVM = "eip155:84532", SVM = "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1", NETS = [EVM, SVM] as const;
 const read = (rs: any[]) => { assert.equal(rs.length, 1); return { ...rs[0], said: JSON.stringify(rs[0], null, 1) }; };
@@ -91,7 +92,7 @@ async function mute(to: string, pass: number, paid: (h: http.IncomingHttpHeaders
       return;
     }
     const { host: _h, connection: _c, "content-length": _l, ...headers } = rq.headers;
-    const r = await fetch(new URL(rq.url!, to), { method: rq.method, headers: headers as any, ...(raw ? { body: raw } : {}) });
+    const r = await fetch(behind(rq.url, to), { method: rq.method, headers: headers as any, ...(raw ? { body: raw } : {}) });
     const body = Buffer.from(await r.arrayBuffer()), h = Object.fromEntries([...r.headers].filter(([k]) => !["content-length", "content-encoding", "transfer-encoding", "connection"].includes(k)));
     rs.writeHead(r.status, h); rs.end(body);
   });

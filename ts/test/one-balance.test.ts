@@ -15,6 +15,7 @@ import { BASE_SEPOLIA, DEVNET, startDouble, type Network } from "../src/double.j
 import { probe } from "../src/probe.js";
 import { NO_WORD, SHUT, shutShop, speechless } from "./shut-shop.js";
 import "./test-pay-to.js";
+import { behind as relayed } from "../src/upstream.js";
 
 const NETS: Network[] = [BASE_SEPOLIA, DEVNET];
 type Shop = { url: string; close(): unknown };
@@ -55,7 +56,7 @@ async function limited(behind: Shop): Promise<Shop> {
   const front = http.createServer(async (rq, rs) => {
     const h = rq.headers["payment-signature"] as string | undefined;
     if (h && rest) { rest = false; return void rs.writeHead(429, { "content-type": "application/json" }).end('{"error":"one at a time"}'); }
-    const r = await fetch(new URL(rq.url ?? "/", behind.url), { headers: h ? { "payment-signature": h } : {} }).catch(() => null);   // it was closed meanwhile
+    const r = await fetch(relayed(rq.url, behind.url), { headers: h ? { "payment-signature": h } : {} }).catch(() => null);   // it was closed meanwhile
     if (!r) return void rq.socket.destroy();
     const headers = Object.fromEntries(r.headers);
     for (const k of ["content-length", "transfer-encoding", "connection"]) delete headers[k];
@@ -79,7 +80,7 @@ async function naming(flow: string, behind: Shop): Promise<Shop> {
   const front = http.createServer(async (rq, rs) => {
     const h = rq.headers["payment-signature"] as string | undefined, payment = h ? read(h) : null;
     if (payment) delete payment.accepted.extra.paymentFlow;
-    const r = await fetch(new URL(rq.url ?? "/", behind.url), { headers: payment ? { "payment-signature": b64(payment) } : {} }).catch(() => null);   // it was closed meanwhile
+    const r = await fetch(relayed(rq.url, behind.url), { headers: payment ? { "payment-signature": b64(payment) } : {} }).catch(() => null);   // it was closed meanwhile
     if (!r) return void rq.socket.destroy();
     const headers = Object.fromEntries(r.headers);
     for (const k of ["content-length", "transfer-encoding", "connection"]) delete headers[k];

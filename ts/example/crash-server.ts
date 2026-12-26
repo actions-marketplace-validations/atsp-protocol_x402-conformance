@@ -268,7 +268,8 @@ export async function startCrashServer(facilitatorUrl: string, opts: { fault?: C
       res.on("finish", () => { if (key && !id) { try { store.put(key, { ...done, delivered: true }); } catch { /* best effort */ } } });
       return send(200, s.headers, body);
     } catch (e) {
-      send(500, {}, { error: String(e).slice(0, 200) });
+      console.error(e);   // for the shop's own log: what went wrong inside is no word for a buyer
+      send(500, {}, { error: "internal error" });
     } finally {
       // The answer is out, or nobody is there to take it; the record says so by now (the "finish" above): the next request may look.
       await answered;

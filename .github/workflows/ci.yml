@@ -242,21 +242,21 @@ jobs:
       - run: cd lean && lake build
       - run: python3 tools/lean_axioms.py | tee axioms.json && python3 -c "import json,sys;d=json.load(open('axioms.json'));sys.exit(0 if d['unexpected_axioms']==0 and d['theorems']>=6 else 1)"
   ts:
-    # `npm test` in nine parts: node's own --test-shard deals the test files out by their order, each to exactly one part. In one
-    # job they would take longer than its 10 minutes. The browser's tests, which vitest runs, go with the first part.
+    # `npm test` in ten parts: ts/test-run.mjs deals the test files out by the seconds they take at GitHub, each to exactly one part. In
+    # one job they would take longer than its 10 minutes. The browser's tests, which vitest runs, go with the first part.
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
         node: ["20", "22", "24"]
-        part: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: "${{ matrix.node }}" }
       - run: cd ts && npm ci --no-audit --no-fund && npm run build
-      - run: cd ts && node --test --test-shard=${{ matrix.part }}/9 --test-reporter=spec dist/test/*.test.js
+      - run: cd ts && node test-run.mjs --part ${{ matrix.part }}/10
       - if: matrix.part == 1
         run: cd ts && npx --no-install vitest run --config vitest.config.mjs --passWithNoTests
   mcp:

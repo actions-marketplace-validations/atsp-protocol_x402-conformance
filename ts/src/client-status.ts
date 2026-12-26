@@ -14,7 +14,7 @@ import type { Double } from "./double.js";
 import type { Result } from "./probe.js";
 
 import { fetchNoFollow, isRedirect, redirectDetail } from "./nofollow.js";
-import { handOn, originOf, upstreamFailed } from "./upstream.js";
+import { behind, handOn, originOf, upstreamFailed } from "./upstream.js";
 /** A client under test: it fetches `url` with its own payment handling and returns what it hands its caller. */
 export type PayingClient = (url: string) => Promise<Response>;
 
@@ -59,7 +59,7 @@ export async function checkClientHandles402(client: PayingClient, url: string, d
       const chunks: Buffer[] = [];
       for await (const c of rq) chunks.push(c as Buffer);
       const method = rq.method ?? "GET";
-      const up = await fetchNoFollow(new URL(rq.url ?? "/", target),
+      const up = await fetchNoFollow(behind(rq.url, target),
         { method, headers, body: method === "GET" || method === "HEAD" ? undefined : Buffer.concat(chunks) });
       entry.status = up.status;
       entry.offer = up.status === 402 && offers(up.headers.get("payment-required"));

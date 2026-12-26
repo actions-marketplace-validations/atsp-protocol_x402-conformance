@@ -4,6 +4,7 @@ import "./test-pay-to.js";
 import http from "node:http";
 import { decodePaymentRequiredHeader, encodePaymentRequiredHeader } from "@x402/core/http";
 import { startHardenedServer } from "../example/hardened-server.js";
+import { behind } from "../src/upstream.js";
 
 const { X402_FACILITATOR_URL, PORT, NOT_OFFERED } = process.env as Record<string, string>;
 if (NOT_OFFERED !== "identifier") {
@@ -17,7 +18,7 @@ if (NOT_OFFERED !== "identifier") {
     for (const [k, v] of Object.entries(rq.headers)) if (typeof v === "string" && !["host", "connection", "content-length"].includes(k)) headers[k] = v;
     let r: Response;
     try {
-      r = await fetch(new URL(rq.url ?? "/", target), { method: rq.method, headers, redirect: "manual",
+      r = await fetch(behind(rq.url, target), { method: rq.method, headers, redirect: "manual",
         body: rq.method === "GET" || rq.method === "HEAD" ? undefined : Buffer.concat(parts) });
     } catch { rs.writeHead(502); return void rs.end(); }
     const out: Record<string, string> = {};

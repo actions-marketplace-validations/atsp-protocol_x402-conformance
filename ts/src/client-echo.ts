@@ -14,7 +14,7 @@ import type { Double } from "./double.js";
 import type { Result } from "./probe.js";
 import { notApplicable, type ClientSigningOptions } from "./client-offers.js";
 import { fetchNoFollow, isRedirect, redirectDetail } from "./nofollow.js";
-import { handOn, originOf, upstreamFailed } from "./upstream.js";
+import { behind, handOn, originOf, upstreamFailed } from "./upstream.js";
 
 export const C10 = "C10 client: the extensions it was offered are in its payment, with the info it received unchanged (V2, extensions)";
 
@@ -61,7 +61,7 @@ export async function checkClientEchoesExtensions(client: EchoClient, url: strin
       payments.push({ extensions: obj(sent) ? Object.keys(sent) : [], problems: echoProblems(offered, sent) });
     }
     try {
-      const up = await fetchNoFollow(new URL(rq.url ?? "/", target), { headers });
+      const up = await fetchNoFollow(behind(rq.url, target), { headers });
       if (isRedirect(up.status)) routeRedirect ??= { status: up.status, location: up.headers.get("location") };
       const h = up.headers.get("payment-required");
       if (up.status === 402 && h && !offered) {

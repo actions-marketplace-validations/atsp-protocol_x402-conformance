@@ -34,7 +34,7 @@ export async function startStockBatchShop(facilitatorUrl: string, freshForMs?: n
       if (r.type === "no-payment-required") return send(404, {}, {});
       const s: any = await app.processSettlement(r.paymentPayload, r.paymentRequirements, r.declaredExtensions, undefined, undefined, r.beforeHandlerSettlement);
       return s?.success ? send(200, s.headers ?? {}, { content: "paid content" }) : send(402, {}, { error: String(s?.errorReason) });
-    } catch (e) { send(500, {}, { error: String(e).slice(0, 200) }); }
+    } catch (e) { console.error(e); send(500, {}, { error: "internal error" }); }
   });
   await new Promise<void>((ok) => server.listen(0, "127.0.0.1", ok));
   const manager = scheme.createChannelManager(client, BASE_SEPOLIA, USDC);

@@ -2,7 +2,7 @@
 
 Generated from [known-faults.json](known-faults.json) by `python3 tools/known_faults.py`; do not edit.
 
-Version 1 of the list, 2026-12-26. It holds the suite's own faults that were found after a
+Version 1 of the list, 2026-12-27. It holds the suite's own faults that were found after a
 release was out: a check that fails sound software, a check that lets something pass, advice that was wrong. A
 fault in somebody else's software is never in it. [LESSONS.md](LESSONS.md) says how faults of ours were found and
 what holds them now.
@@ -249,6 +249,8 @@ No fault of 2.2.0 is known that is not mended in it.
   - In 1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0; our stand-in of the payment service since 1.0.0, 1.0.1 included; the examples mcp-server and post-server since 1.7.0, gap-server since 1.8.0. XC-590, shown by `ts/test/cut-off.test.ts`: a client of the user's own that hangs up in the middle leaves the checks of clients standing; `ts/mcp/test/cut-off.test.ts`: a caller that hangs up in the middle leaves the hosted server with a paid tier standing; `ts/test/cut-off.test.ts`: no program of ours reads a request without a thought for a caller that hangs up
 - **K95**, `x402conf parity`: other, mended in 2.2.0. The Python environment that the command makes had a copy of the interpreter. A copy of an interpreter that finds its library by its own place never starts: the one that uv installs on macOS, and its 3.10 on Linux when it is started from a virtual environment. The run ended there without a parity result. No verdict was wrong by it.
   - In 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0. XC-520, shown by `tests/test_parity.py`: test_the_interpreter_of_a_kept_venv_is_linked_and_not_copied
+- **K96**, `x402conf-svm client`, `x402conf-svm probe --retry`, `x402conf-svm probe --full`: other, mended in 2.2.0. The suite stands between a buyer's program and a shop on your own machine, and takes each request on to the shop. While a run lasted, a program on your own machine could have such a request sent to another host, with the test payment in its headers. No verdict was wrong by it.
+  - In 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0. XC-520, shown by `ts/test/upstream.test.ts`: a relay asks the shop it stands before, and no other host that the request line names
 
 ## 2.0.0
 
@@ -315,6 +317,8 @@ No fault of 2.2.0 is known that is not mended in it.
   - In 1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0; our stand-in of the payment service since 1.0.0, 1.0.1 included; the examples mcp-server and post-server since 1.7.0, gap-server since 1.8.0. XC-590, shown by `ts/test/cut-off.test.ts`: a client of the user's own that hangs up in the middle leaves the checks of clients standing; `ts/mcp/test/cut-off.test.ts`: a caller that hangs up in the middle leaves the hosted server with a paid tier standing; `ts/test/cut-off.test.ts`: no program of ours reads a request without a thought for a caller that hangs up
 - **K95**, `x402conf parity`: other, mended in 2.2.0. The Python environment that the command makes had a copy of the interpreter. A copy of an interpreter that finds its library by its own place never starts: the one that uv installs on macOS, and its 3.10 on Linux when it is started from a virtual environment. The run ended there without a parity result. No verdict was wrong by it.
   - In 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0. XC-520, shown by `tests/test_parity.py`: test_the_interpreter_of_a_kept_venv_is_linked_and_not_copied
+- **K96**, `x402conf-svm client`, `x402conf-svm probe --retry`, `x402conf-svm probe --full`: other, mended in 2.2.0. The suite stands between a buyer's program and a shop on your own machine, and takes each request on to the shop. While a run lasted, a program on your own machine could have such a request sent to another host, with the test payment in its headers. No verdict was wrong by it.
+  - In 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0. XC-520, shown by `ts/test/upstream.test.ts`: a relay asks the shop it stands before, and no other host that the request line names
 
 ## 1.8.0
 
@@ -348,6 +352,8 @@ No fault of 2.2.0 is known that is not mended in it.
   - In 1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0; our stand-in of the payment service since 1.0.0, 1.0.1 included; the examples mcp-server and post-server since 1.7.0, gap-server since 1.8.0. XC-590, shown by `ts/test/cut-off.test.ts`: a client of the user's own that hangs up in the middle leaves the checks of clients standing; `ts/mcp/test/cut-off.test.ts`: a caller that hangs up in the middle leaves the hosted server with a paid tier standing; `ts/test/cut-off.test.ts`: no program of ours reads a request without a thought for a caller that hangs up
 - **K95**, `x402conf parity`: other, mended in 2.2.0. The Python environment that the command makes had a copy of the interpreter. A copy of an interpreter that finds its library by its own place never starts: the one that uv installs on macOS, and its 3.10 on Linux when it is started from a virtual environment. The run ended there without a parity result. No verdict was wrong by it.
   - In 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0. XC-520, shown by `tests/test_parity.py`: test_the_interpreter_of_a_kept_venv_is_linked_and_not_copied
+- **K96**, `x402conf-svm client`, `x402conf-svm probe --retry`, `x402conf-svm probe --full`: other, mended in 2.2.0. The suite stands between a buyer's program and a shop on your own machine, and takes each request on to the shop. While a run lasted, a program on your own machine could have such a request sent to another host, with the test payment in its headers. No verdict was wrong by it.
+  - In 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0. XC-520, shown by `ts/test/upstream.test.ts`: a relay asks the shop it stands before, and no other host that the request line names
 
 ## 1.7.2
 
@@ -370,6 +376,8 @@ No fault of 2.2.0 is known that is not mended in it.
   - In 1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0; our stand-in of the payment service since 1.0.0, 1.0.1 included; the examples mcp-server and post-server since 1.7.0, gap-server since 1.8.0. XC-590, shown by `ts/test/cut-off.test.ts`: a client of the user's own that hangs up in the middle leaves the checks of clients standing; `ts/mcp/test/cut-off.test.ts`: a caller that hangs up in the middle leaves the hosted server with a paid tier standing; `ts/test/cut-off.test.ts`: no program of ours reads a request without a thought for a caller that hangs up
 - **K95**, `x402conf parity`: other, mended in 2.2.0. The Python environment that the command makes had a copy of the interpreter. A copy of an interpreter that finds its library by its own place never starts: the one that uv installs on macOS, and its 3.10 on Linux when it is started from a virtual environment. The run ended there without a parity result. No verdict was wrong by it.
   - In 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0. XC-520, shown by `tests/test_parity.py`: test_the_interpreter_of_a_kept_venv_is_linked_and_not_copied
+- **K96**, `x402conf-svm client`, `x402conf-svm probe --retry`, `x402conf-svm probe --full`: other, mended in 2.2.0. The suite stands between a buyer's program and a shop on your own machine, and takes each request on to the shop. While a run lasted, a program on your own machine could have such a request sent to another host, with the test payment in its headers. No verdict was wrong by it.
+  - In 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0. XC-520, shown by `ts/test/upstream.test.ts`: a relay asks the shop it stands before, and no other host that the request line names
 
 ## 1.7.1
 
@@ -386,6 +394,8 @@ No fault of 2.2.0 is known that is not mended in it.
   - In 1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0; our stand-in of the payment service since 1.0.0, 1.0.1 included; the examples mcp-server and post-server since 1.7.0, gap-server since 1.8.0. XC-590, shown by `ts/test/cut-off.test.ts`: a client of the user's own that hangs up in the middle leaves the checks of clients standing; `ts/mcp/test/cut-off.test.ts`: a caller that hangs up in the middle leaves the hosted server with a paid tier standing; `ts/test/cut-off.test.ts`: no program of ours reads a request without a thought for a caller that hangs up
 - **K95**, `x402conf parity`: other, mended in 2.2.0. The Python environment that the command makes had a copy of the interpreter. A copy of an interpreter that finds its library by its own place never starts: the one that uv installs on macOS, and its 3.10 on Linux when it is started from a virtual environment. The run ended there without a parity result. No verdict was wrong by it.
   - In 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0. XC-520, shown by `tests/test_parity.py`: test_the_interpreter_of_a_kept_venv_is_linked_and_not_copied
+- **K96**, `x402conf-svm client`, `x402conf-svm probe --retry`, `x402conf-svm probe --full`: other, mended in 2.2.0. The suite stands between a buyer's program and a shop on your own machine, and takes each request on to the shop. While a run lasted, a program on your own machine could have such a request sent to another host, with the test payment in its headers. No verdict was wrong by it.
+  - In 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0. XC-520, shown by `ts/test/upstream.test.ts`: a relay asks the shop it stands before, and no other host that the request line names
 
 ## 1.7.0
 
@@ -402,6 +412,8 @@ No fault of 2.2.0 is known that is not mended in it.
   - In 1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0; our stand-in of the payment service since 1.0.0, 1.0.1 included; the examples mcp-server and post-server since 1.7.0, gap-server since 1.8.0. XC-590, shown by `ts/test/cut-off.test.ts`: a client of the user's own that hangs up in the middle leaves the checks of clients standing; `ts/mcp/test/cut-off.test.ts`: a caller that hangs up in the middle leaves the hosted server with a paid tier standing; `ts/test/cut-off.test.ts`: no program of ours reads a request without a thought for a caller that hangs up
 - **K95**, `x402conf parity`: other, mended in 2.2.0. The Python environment that the command makes had a copy of the interpreter. A copy of an interpreter that finds its library by its own place never starts: the one that uv installs on macOS, and its 3.10 on Linux when it is started from a virtual environment. The run ended there without a parity result. No verdict was wrong by it.
   - In 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0. XC-520, shown by `tests/test_parity.py`: test_the_interpreter_of_a_kept_venv_is_linked_and_not_copied
+- **K96**, `x402conf-svm client`, `x402conf-svm probe --retry`, `x402conf-svm probe --full`: other, mended in 2.2.0. The suite stands between a buyer's program and a shop on your own machine, and takes each request on to the shop. While a run lasted, a program on your own machine could have such a request sent to another host, with the test payment in its headers. No verdict was wrong by it.
+  - In 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0. XC-520, shown by `ts/test/upstream.test.ts`: a relay asks the shop it stands before, and no other host that the request line names
 
 ## 1.6.0
 
@@ -422,6 +434,8 @@ No fault of 2.2.0 is known that is not mended in it.
   - In 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0. XC-566, shown by `tests/test_traceability.py`: test_r22_rests_on_no_rule_of_x402
 - **K94**, `ts/example/mcp-server.ts`, `ts/example/post-server.ts`, `ts/example/gap-server.ts`, `ts/src/double.ts`: other, mended in 2.2.0. A caller that hung up in the middle of its request ended the whole program. A shop copied from one of these three examples can be ended by any caller: take the new file, or put the loop that reads the request into a try. Our own stand-in of the payment service had it too: where your server died while it asked, the run could end without a report. No verdict was wrong by it.
   - In 1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0; our stand-in of the payment service since 1.0.0, 1.0.1 included; the examples mcp-server and post-server since 1.7.0, gap-server since 1.8.0. XC-590, shown by `ts/test/cut-off.test.ts`: a client of the user's own that hangs up in the middle leaves the checks of clients standing; `ts/mcp/test/cut-off.test.ts`: a caller that hangs up in the middle leaves the hosted server with a paid tier standing; `ts/test/cut-off.test.ts`: no program of ours reads a request without a thought for a caller that hangs up
+- **K96**, `x402conf-svm client`, `x402conf-svm probe --retry`, `x402conf-svm probe --full`: other, mended in 2.2.0. The suite stands between a buyer's program and a shop on your own machine, and takes each request on to the shop. While a run lasted, a program on your own machine could have such a request sent to another host, with the test payment in its headers. No verdict was wrong by it.
+  - In 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0. XC-520, shown by `ts/test/upstream.test.ts`: a relay asks the shop it stands before, and no other host that the request line names
 
 ## 1.5.0
 
@@ -439,6 +453,8 @@ No fault of 2.2.0 is known that is not mended in it.
   - In 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0. XC-566, shown by `tests/test_traceability.py`: test_r22_rests_on_no_rule_of_x402
 - **K94**, `ts/example/mcp-server.ts`, `ts/example/post-server.ts`, `ts/example/gap-server.ts`, `ts/src/double.ts`: other, mended in 2.2.0. A caller that hung up in the middle of its request ended the whole program. A shop copied from one of these three examples can be ended by any caller: take the new file, or put the loop that reads the request into a try. Our own stand-in of the payment service had it too: where your server died while it asked, the run could end without a report. No verdict was wrong by it.
   - In 1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0; our stand-in of the payment service since 1.0.0, 1.0.1 included; the examples mcp-server and post-server since 1.7.0, gap-server since 1.8.0. XC-590, shown by `ts/test/cut-off.test.ts`: a client of the user's own that hangs up in the middle leaves the checks of clients standing; `ts/mcp/test/cut-off.test.ts`: a caller that hangs up in the middle leaves the hosted server with a paid tier standing; `ts/test/cut-off.test.ts`: no program of ours reads a request without a thought for a caller that hangs up
+- **K96**, `x402conf-svm client`, `x402conf-svm probe --retry`, `x402conf-svm probe --full`: other, mended in 2.2.0. The suite stands between a buyer's program and a shop on your own machine, and takes each request on to the shop. While a run lasted, a program on your own machine could have such a request sent to another host, with the test payment in its headers. No verdict was wrong by it.
+  - In 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0. XC-520, shown by `ts/test/upstream.test.ts`: a relay asks the shop it stands before, and no other host that the request line names
 
 ## 1.4.0
 
@@ -447,6 +463,8 @@ No fault of 2.2.0 is known that is not mended in it.
   - In 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.2, 1.8.0, 2.0.0, 2.1.0; the releases between the ones named were not looked at, nor were those before them. XC-588, shown by `ts/test/no-word-checks.test.ts`: R2, both of them: the sound shop passes, and one that says nothing at the request that decides is not graded; `ts/test/no-word-checks.test.ts`: R2, the second one: the sound shop passes, and one that says nothing at the request that decides is not graded
 - **K94**, `ts/example/mcp-server.ts`, `ts/example/post-server.ts`, `ts/example/gap-server.ts`, `ts/src/double.ts`: other, mended in 2.2.0. A caller that hung up in the middle of its request ended the whole program. A shop copied from one of these three examples can be ended by any caller: take the new file, or put the loop that reads the request into a try. Our own stand-in of the payment service had it too: where your server died while it asked, the run could end without a report. No verdict was wrong by it.
   - In 1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0; our stand-in of the payment service since 1.0.0, 1.0.1 included; the examples mcp-server and post-server since 1.7.0, gap-server since 1.8.0. XC-590, shown by `ts/test/cut-off.test.ts`: a client of the user's own that hangs up in the middle leaves the checks of clients standing; `ts/mcp/test/cut-off.test.ts`: a caller that hangs up in the middle leaves the hosted server with a paid tier standing; `ts/test/cut-off.test.ts`: no program of ours reads a request without a thought for a caller that hangs up
+- **K96**, `x402conf-svm client`, `x402conf-svm probe --retry`, `x402conf-svm probe --full`: other, mended in 2.2.0. The suite stands between a buyer's program and a shop on your own machine, and takes each request on to the shop. While a run lasted, a program on your own machine could have such a request sent to another host, with the test payment in its headers. No verdict was wrong by it.
+  - In 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0. XC-520, shown by `ts/test/upstream.test.ts`: a relay asks the shop it stands before, and no other host that the request line names
 
 ## 1.3.1
 

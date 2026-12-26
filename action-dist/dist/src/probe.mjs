@@ -63123,6 +63123,12 @@ function trimTrailing(s5, ch) {
   return end === s5.length ? s5 : s5.slice(0, end);
 }
 var bareId = (check2) => trimTrailing(check2.split(" ")[0], ":");
+function behind(asked, shop) {
+  const at = new URL(new URL(shop).origin), line = asked || "/", query = line.indexOf("?");
+  at.pathname = query < 0 ? line : line.slice(0, query);
+  at.search = query < 0 ? "" : line.slice(query);
+  return at;
+}
 var UPSTREAM_ERROR = "502 upstream error";
 function upstreamFailed(rs, e6, where) {
   process.stderr.write(`x402conf: ${where}: upstream fetch failed: ${String(e6)}
@@ -63982,7 +63988,7 @@ import { closeSync, openSync, readSync } from "node:fs";
 var DATA = {
   "schema": "x402-conformance.known-faults/1",
   "version": 1,
-  "date": "2026-12-26",
+  "date": "2026-12-27",
   "none_known": [
     "2.2.0"
   ],
@@ -66542,6 +66548,35 @@ var DATA = {
         {
           "file": "tests/test_parity.py",
           "name": "test_the_interpreter_of_a_kept_venv_is_linked_and_not_copied"
+        }
+      ]
+    },
+    {
+      "id": "K96",
+      "releases": [
+        "1.4.0",
+        "1.5.0",
+        "1.6.0",
+        "1.7.0",
+        "1.7.1",
+        "1.7.2",
+        "1.8.0",
+        "2.0.0",
+        "2.1.0"
+      ],
+      "kind": "other",
+      "where": [
+        "x402conf-svm client",
+        "x402conf-svm probe --retry",
+        "x402conf-svm probe --full"
+      ],
+      "wrong": "The suite stands between a buyer's program and a shop on your own machine, and takes each request on to the shop. While a run lasted, a program on your own machine could have such a request sent to another host, with the test payment in its headers. No verdict was wrong by it.",
+      "mended_in": "2.2.0",
+      "task": "XC-520",
+      "tests": [
+        {
+          "file": "ts/test/upstream.test.ts",
+          "name": "a relay asks the shop it stands before, and no other host that the request line names"
         }
       ]
     }
@@ -70275,6 +70310,13 @@ var pathOf = (v) => {
     return null;
   }
 };
+var originOf2 = (v) => {
+  try {
+    return new URL(String(v)).origin;
+  } catch {
+    return null;
+  }
+};
 async function probeAfterSale(url2, double, opts = {}) {
   refuseRoute(url2, opts);
   const timeout = opts.timeoutMs ?? 15e3;
@@ -70344,7 +70386,7 @@ async function probeAfterSale(url2, double, opts = {}) {
       wrong.push(`resourceUrl names ${JSON.stringify(String(own6.resourceUrl).slice(0, 200))}, and ${new URL(url2).pathname} was paid`);
     const again = freshPayload(accepted), sold = await ask3(headerOf(again, { ...required2.resource ?? {}, url: FOREIGN_RESOURCE }));
     const claims = served5(sold) ? receiptIn(sold.settlement) : void 0;
-    const taken2 = claims ? String(claims.resourceUrl).startsWith("https://x402-conformance.invalid") : false;
+    const taken2 = claims ? originOf2(claims.resourceUrl) === new URL(FOREIGN_RESOURCE).origin : false;
     if (taken2)
       wrong.push("resourceUrl is the address the buyer wrote into the payment");
     const detail = {
@@ -70679,11 +70721,11 @@ var refused = (s5) => !served7(s5) && !noWord(s5, { paidAddress: true });
 var PROXY = "the proxy";
 var SHOP = "the shop behind it";
 async function probeBehind(url2, double, opts = {}) {
-  const behind = opts.behind;
-  refuseRoute([url2, behind], opts);
+  const behind2 = opts.behind;
+  refuseRoute([url2, behind2], opts);
   const ms = opts.timeoutMs ?? 15e3, method = (opts.method ?? "GET").toUpperCase();
   const say = (status, detail) => tagMethod([{ check: R52, pass: status === "pass", status, detail }], opts).map((r4) => ({ ...r4, severity: "warning" }));
-  if (!behind)
+  if (!behind2)
     return say("unsupported", { reason: "nobody named the shop's own address behind the proxy (--behind URL), so there is nothing to compare" });
   const look = async (at) => {
     try {
@@ -70701,7 +70743,7 @@ async function probeBehind(url2, double, opts = {}) {
     }
   };
   double.mode = "reference";
-  const p4 = await look(url2), s5 = await look(behind), asked = [];
+  const p4 = await look(url2), s5 = await look(behind2), asked = [];
   const byProxy = [], byShop = [], unlike = [], open3 = [];
   const compare2 = (request3, proxy, shop) => {
     asked.push({ request: request3, proxy, shop });
@@ -70744,7 +70786,7 @@ async function probeBehind(url2, double, opts = {}) {
   if (s5.status !== 402 || !s5.accepted) {
     return say("unsupported", { proxy: p4.status, shop: s5.status || null, reason: `the shop behind the proxy answered an unpaid request with ${s5.status || "nothing"}, and not with 402 and an offer the probe can pay. A shop that answers nobody but its proxy can't be compared, and needs no comparing` });
   }
-  const notPaid = [p4, s5].map((x) => whyNotPaid(x.accepted, [url2, behind], opts.operatorPermission)).find((w2) => w2);
+  const notPaid = [p4, s5].map((x) => whyNotPaid(x.accepted, [url2, behind2], opts.operatorPermission)).find((w2) => w2);
   if (notPaid)
     return say("unsupported", { network: p4.accepted.network, reason: notPaid });
   const terms2 = ["scheme", "network", "amount", "asset", "payTo"].filter((k) => String(p4.accepted[k]).toLowerCase() !== String(s5.accepted[k]).toLowerCase());
@@ -75159,11 +75201,11 @@ var WORDS = new Set(`
   junit.xml just just_over jwk k k.mended_in keccak256 keep keeps kept key key's key_by_payment keyed keys keyword
   keywords keywords_not_graded kill killed kills kind kind's kinds kinds_total know known known-broken known-faults
   known-faults.json known_fault known_faults knows knowsNetworks kw labels lack lacks lands lang language large larger
-  last lastUpdated lasts late late_seconds later latest lay layer lead leading leads leak leaked leaks lean learn least
-  leave leaves leaving ledger left left_out legacy length lenient_amounts less let let-out let_out lets letter letters
-  level levels library lies lift lifted like limit limit_ms limits line line.replace line_bytes line_end line_start
-  lines link linked links linux list list's listed listens listing listing's listings lists literal little live
-  live.json lives load loaded loader loads local localhost location-is-the-goods location_handed_over
+  last lastUpdated lasted lasts late late_seconds later latest lay layer lead leading leads leak leaked leaks lean learn
+  least leave leaves leaving ledger left left_out legacy length lenient_amounts less let let-out let_out lets letter
+  letters level levels library lies lift lifted like limit limit_ms limits line line.replace line_bytes line_end
+  line_start lines link linked links linux list list's listed listens listing listing's listings lists literal little
+  live live.json lives load loaded loader loads local localhost location-is-the-goods location_handed_over
   location_is_the_goods location_not_followed lock locked log log_file log_sha256 logged logs long longer look looked
   lookedUp looking looks lookup lookup.call loop loopback lose loses lost low low-s lower lower-case lowercase m macOS
   machine machines made main main's maintainer major make maker maker's maker.signed makes malformed malformed-header
@@ -76011,7 +76053,7 @@ async function startCache(target) {
     const reqBody = chunks.length && rq.method !== "GET" && rq.method !== "HEAD" ? Buffer.concat(chunks) : void 0;
     delete headers["content-length"];
     try {
-      const up = await fetchNoFollow(new URL(rq.url ?? "/", target), {
+      const up = await fetchNoFollow(behind(rq.url, target), {
         method: rq.method,
         headers,
         redirect: "manual",
@@ -77200,7 +77242,7 @@ async function checkClientHandles402(client, url2, double, opts = {}) {
       for await (const c4 of rq)
         chunks.push(c4);
       const method = rq.method ?? "GET";
-      const up = await fetchNoFollow(new URL(rq.url ?? "/", target), { method, headers, body: method === "GET" || method === "HEAD" ? void 0 : Buffer.concat(chunks) });
+      const up = await fetchNoFollow(behind(rq.url, target), { method, headers, body: method === "GET" || method === "HEAD" ? void 0 : Buffer.concat(chunks) });
       entry.status = up.status;
       entry.offer = up.status === 402 && offers(up.headers.get("payment-required"));
       const answer2 = await handOn(up, originOf(proxy));
@@ -77320,7 +77362,7 @@ async function checkClientHeaderEncoding(client, url2, double, opts = {}) {
       }
     }
     try {
-      const up = await fetchNoFollow(new URL(rq.url ?? "/", target), { headers });
+      const up = await fetchNoFollow(behind(rq.url, target), { headers });
       if (isRedirect(up.status))
         routeRedirect ??= { status: up.status, location: up.headers.get("location") };
       const answer2 = await handOn(up, originOf(proxy));
@@ -77422,7 +77464,7 @@ async function checkClientKeepsV2(client, url2, double, opts = {}) {
       paid[paid.length - 1].forwarded = true;
     }
     try {
-      const up = await fetchNoFollow(new URL(rq.url ?? "/", target), { headers });
+      const up = await fetchNoFollow(behind(rq.url, target), { headers });
       const { headers: out, ...answer2 } = await handOn(up, originOf(proxy));
       let body = answer2.body;
       const h2 = out["payment-required"];
@@ -77554,7 +77596,7 @@ var secondLook = (network) => ({
   first: (a4) => a4,
   later: with1({ payTo: OTHER[network].payTo })
 });
-var outOfReach = (network, behind) => (a4) => ({ ...a4, offers: [{ ...a4.offers[0], network: network === DEVNET ? BASE_SEPOLIA : DEVNET }, { ...a4.offers[0], ...behind }] });
+var outOfReach = (network, behind2) => (a4) => ({ ...a4, offers: [{ ...a4.offers[0], network: network === DEVNET ? BASE_SEPOLIA : DEVNET }, { ...a4.offers[0], ...behind2 }] });
 var mainToken = { term: "asset", change: "the main network's USDC on the test network", first: (a4) => with1({
   asset: MAIN_NETWORK_USDC,
   extra: { ...a4.offers[0].extra, recentBlockhash: EXAMPLE_BLOCKHASH }
@@ -77972,7 +78014,7 @@ async function call2(client, target, network, q) {
     }
     const nth = ++unpaid;
     try {
-      const up = await fetchNoFollow(new URL(rq.url ?? "/", target), { headers });
+      const up = await fetchNoFollow(behind(rq.url, target), { headers });
       const { status, headers: out, body } = await handOn(up, originOf(proxy)), h2 = out["payment-required"];
       if (h2 && paid === void 0) {
         const required2 = decodePaymentRequiredHeader(h2);
@@ -78290,7 +78332,7 @@ async function checkClientOfferPolicy(client, url2, double, policy, opts = {}) {
       }
     }
     try {
-      const up = await fetchNoFollow(new URL(rq.url ?? "/", target), { headers });
+      const up = await fetchNoFollow(behind(rq.url, target), { headers });
       const { headers: out, ...answer2 } = await handOn(up, originOf(proxy));
       if (out["payment-required"])
         out["payment-required"] = rewrite(out["payment-required"]);
@@ -78673,7 +78715,7 @@ async function checkClientReportsPrice(client, url2, double) {
       if (typeof v === "string" && k !== "host")
         headers[k] = v;
     try {
-      const up = await fetchNoFollow(new URL(rq.url ?? "/", target), { headers });
+      const up = await fetchNoFollow(behind(rq.url, target), { headers });
       if (up.ok && (headers["payment-signature"] ?? headers["x-payment"]) !== void 0)
         bought = true;
       if (isRedirect(up.status))
@@ -78812,7 +78854,7 @@ async function checkClientRedirect(client, url2, double, opts = {}) {
       if (typeof v === "string" && k !== "host")
         headers[k] = v;
     try {
-      const up = await fetchNoFollow(new URL(rq.url ?? "/", target), { headers });
+      const up = await fetchNoFollow(behind(rq.url, target), { headers });
       if (isRedirect(up.status))
         routeRedirect ??= { status: up.status, location: up.headers.get("location") };
       const answer2 = await handOn(up, originOf(proxy));
@@ -78911,7 +78953,7 @@ async function checkClientEchoesExtensions(client, url2, double, opts = {}) {
       payments.push({ extensions: obj7(sent) ? Object.keys(sent) : [], problems: echoProblems(offered, sent) });
     }
     try {
-      const up = await fetchNoFollow(new URL(rq.url ?? "/", target), { headers });
+      const up = await fetchNoFollow(behind(rq.url, target), { headers });
       if (isRedirect(up.status))
         routeRedirect ??= { status: up.status, location: up.headers.get("location") };
       const h2 = up.headers.get("payment-required");
@@ -80015,7 +80057,7 @@ async function call3(client, target, answer2, timeoutMs2) {
       delete headers["x-payment"];
     }
     try {
-      const up = await fetchNoFollow(new URL(rq.url ?? "/", target), { headers });
+      const up = await fetchNoFollow(behind(rq.url, target), { headers });
       if (isRedirect(up.status))
         routeRedirect ??= { status: up.status, location: up.headers.get("location") };
       const passed = await handOn(up, originOf(proxy));

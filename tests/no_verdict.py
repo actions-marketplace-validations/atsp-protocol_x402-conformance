@@ -88,7 +88,7 @@ def reasons(text: str) -> list[str]:
     for m in KEY.finditer(text):
         rest = text[m.end():]
         while True:
-            t = re.match(r'(?:[^"`,{}]*?\?\s*)?(["`])((?:\\.|(?!\1).)*)\1\s*(:?)\s*', rest)
+            t = re.match(r'(?:[^"`,{}]*?\?\s*)?(["`])((?:\\.|(?!\1)[^\\\n])*)\1\s*(:?)\s*', rest)
             if not t:
                 break
             out.append(t.group(2))

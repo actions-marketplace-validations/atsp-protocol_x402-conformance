@@ -2,7 +2,7 @@
 export const DATA: unknown = {
  "schema": "x402-conformance.known-faults/1",
  "version": 1,
- "date": "2026-12-26",
+ "date": "2026-12-27",
  "none_known": [
   "2.2.0"
  ],
@@ -2562,6 +2562,35 @@ export const DATA: unknown = {
     {
      "file": "tests/test_parity.py",
      "name": "test_the_interpreter_of_a_kept_venv_is_linked_and_not_copied"
+    }
+   ]
+  },
+  {
+   "id": "K96",
+   "releases": [
+    "1.4.0",
+    "1.5.0",
+    "1.6.0",
+    "1.7.0",
+    "1.7.1",
+    "1.7.2",
+    "1.8.0",
+    "2.0.0",
+    "2.1.0"
+   ],
+   "kind": "other",
+   "where": [
+    "x402conf-svm client",
+    "x402conf-svm probe --retry",
+    "x402conf-svm probe --full"
+   ],
+   "wrong": "The suite stands between a buyer's program and a shop on your own machine, and takes each request on to the shop. While a run lasted, a program on your own machine could have such a request sent to another host, with the test payment in its headers. No verdict was wrong by it.",
+   "mended_in": "2.2.0",
+   "task": "XC-520",
+   "tests": [
+    {
+     "file": "ts/test/upstream.test.ts",
+     "name": "a relay asks the shop it stands before, and no other host that the request line names"
     }
    ]
   }

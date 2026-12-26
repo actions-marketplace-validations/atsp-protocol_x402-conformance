@@ -9,7 +9,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { AddressInfo } from "node:net";
-import { trimTrailing, upstreamFailed, UPSTREAM_ERROR } from "../src/upstream.js";
+import { behind, trimTrailing, upstreamFailed, UPSTREAM_ERROR } from "../src/upstream.js";
+import { checkClientEchoesExtensions } from "../src/client-echo.js";
+import { startDouble } from "../src/double.js";
 import { parseProof } from "../src/chain-proof.js";
 import { waysIn } from "../src/free-way-in.js";
 import { credentialOf } from "../src/wallet-tool.js";
@@ -91,4 +93,32 @@ test("the two trims CodeQL flagged no longer use a backtracking regex", () => {
   const di = fs.readFileSync(path.join(SRC, "discovery.ts"), "utf8");
   assert.ok(!ch.includes('replace(/=+$/'), "client-header.ts still trims with /=+$/");
   assert.ok(!di.includes("replace(/\\/+$/"), "discovery.ts still trims with /\\/+$/");
+});
+
+const heard = async () => {
+  const lines: string[] = [], s = http.createServer((rq, rs) => { lines.push(String(rq.url)); rs.end("{}"); });
+  await new Promise<void>((ok) => s.listen(0, "127.0.0.1", ok));
+  return { lines, port: (s.address() as AddressInfo).port, close: () => new Promise((ok) => { s.closeAllConnections(); s.close(ok); }) };
+};
+test("a relay asks the shop it stands before, and no other host that the request line names", async () => {
+  const shop = await heard(), other = await heard(), double = await startDouble();
+  try {
+    const ask = (relay: string, line: string) => new Promise<void>((ok) => {
+      http.request({ host: "127.0.0.1", port: new URL(relay).port, path: line, headers: { "payment-signature": "e30=" } }, (r) => { r.resume(); r.on("end", () => ok()); }).on("error", () => ok()).end();
+    });
+    await checkClientEchoesExtensions(async (url: string) => {
+      for (const line of [`//127.0.0.1:${other.port}/x`, `http://127.0.0.1:${other.port}/x`, `/\\127.0.0.1:${other.port}/x`, "/paid?a=1"]) await ask(url, line);
+      return new Response("{}");
+    }, `http://127.0.0.1:${shop.port}/paid`, double);
+    assert.deepEqual(other.lines, [], "nothing leaves for another host");
+    assert.ok(shop.lines.length >= 4 && shop.lines.includes("/paid?a=1"), shop.lines.join(" "));
+  } finally { await shop.close(); await other.close(); await double.close(); }
+});
+test("a relay's address for every ordinary request line is the one it was", () => {
+  const shop = new URL("http://127.0.0.1:4021/paid?old=1"), bare = (u: URL) => u.href.replace(/\?$/, "");
+  for (const line of [undefined, "/", "/paid", "/paid?a=1&b=%2F", "/a/../b", "/a%20b?c=d?e", "/?", "/x?u=http://y/z", "/%7Bid%7D", "/a//b"]) assert.equal(bare(behind(line, shop)), bare(new URL(line ?? "/", shop)), String(line));
+});
+test("no relay in src/ makes an address out of a whole request line", () => {
+  const found = fs.readdirSync(SRC).filter((f) => f.endsWith(".ts") && /new URL\(rq\.url[^)]*, *target\)/.test(fs.readFileSync(path.join(SRC, f), "utf8")));
+  assert.deepEqual(found, []);
 });

@@ -14,7 +14,7 @@ import { ASKS_OF_GET, seenByGet, type GetLook } from "./head.js";
 import { answered, noWord, NO_WORD } from "./no-word.js";
 import { fetchNoFollow, isRedirect, redirectDetail } from "./nofollow.js";
 import { encodePaymentSignatureHeader, exactOffer, facilitatorCallsSince, type OperatorPermission, REFUSED, refusedBeforeFacilitator, whyNotPaid } from "./signer.js";
-import { upstreamFailed } from "./upstream.js";
+import { behind, upstreamFailed } from "./upstream.js";
 export const R17 = "R17 an unpaid request for a paid URL through a shared cache gets 402: paid responses are private or "
   + "no-store, or vary on the payment header";
 
@@ -59,7 +59,7 @@ async function startCache(target: URL) {
     const reqBody = chunks.length && rq.method !== "GET" && rq.method !== "HEAD" ? Buffer.concat(chunks) : undefined;
     delete headers["content-length"];
     try {
-      const up = await fetchNoFollow(new URL(rq.url ?? "/", target), { method: rq.method, headers, redirect: "manual",
+      const up = await fetchNoFollow(behind(rq.url, target), { method: rq.method, headers, redirect: "manual",
         ...(reqBody ? { body: reqBody } : {}) });
       const body = Buffer.from(await up.arrayBuffer());
       const out: Record<string, string> = {};

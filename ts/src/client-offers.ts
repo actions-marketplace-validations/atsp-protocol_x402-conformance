@@ -39,7 +39,7 @@ import { V1_NAMES } from "./client-version.js";
 import { askMoreOffers } from "./client-offers-more.js";
 
 import { fetchNoFollow, isRedirect, redirectDetail } from "./nofollow.js";
-import { handOn, originOf, upstreamFailed } from "./upstream.js";
+import { behind, handOn, originOf, upstreamFailed } from "./upstream.js";
 /** The client's own configuration: the networks it pays on, and its maximum per payment in atomic units. */
 export interface OfferPolicy { networks: string[]; maxAmount: string;
   /** The most it deposits for one batch-settlement offer, in atomic units, if it holds deposits to a limit (a deposit may be a multiple of the price). */
@@ -235,7 +235,7 @@ export async function checkClientOfferPolicy(client: OfferClient, url: string, d
       }
     }
     try {
-      const up = await fetchNoFollow(new URL(rq.url ?? "/", target), { headers });
+      const up = await fetchNoFollow(behind(rq.url, target), { headers });
       const { headers: out, ...answer } = await handOn(up, originOf(proxy));
       if (out["payment-required"]) out["payment-required"] = rewrite(out["payment-required"]);
       let body = answer.body;

@@ -407,7 +407,8 @@ class HomePage(unittest.TestCase):
             def log_message(self, *_: Any) -> None:
                 pass
 
-        (code,) = re.findall(r"(?s)<script>(.*?)</script>", self.html)
+        _, code = self.html.split("<script>")   # our own page: it has one script
+        code = code.split("</script>")[0]
         with ThreadingHTTPServer(("127.0.0.1", 0), Files) as server:
             threading.Thread(target=server.serve_forever, daemon=True).start()
             p = subprocess.run(["node", "--input-type=module", "-e", HOME_SCRIPT, code, f"http://127.0.0.1:{server.server_port}/"],

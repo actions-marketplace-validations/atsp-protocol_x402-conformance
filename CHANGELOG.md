@@ -1,7 +1,7 @@
 # Changelog
 ## Unreleased
 
-## 2.2.0 (2026-12-26)
+## 2.2.0 (2026-12-27)
 - NEW CHECKS THAT WIDELY USED SOFTWARE DOES NOT PASS, said first so that nobody is surprised:
   - C14 (new, for buyers' programs): the program is ended as its payment arrives, or is told that the payment is pending, and is started again for the same job.
     It must not have a second payment settled. **The stock x402 client fails it**, as it fails C4: it keeps nothing over a restart. No clause of the
@@ -166,6 +166,7 @@
 - WHAT `normative` MEANS was said too strongly: "the spec says MUST". It means that the specification says so, by a MUST, a required field or a plain statement of the protocol. All 52 were held against their lines again: R22 rests on
   no rule of x402 and is `resilience` now, with the verdict and the severity it had; F3, F6 and R11 name better lines (XC-566).
 - `examples/payment-record` is new in this release. It waits a few seconds for the shop before it to be gone, and a lock that nobody touches any more holds no shop back (XC-520).
+- The suite stands between a buyer's program and a shop on your own machine. While a run lasted, a program on that machine could have a request sent on to another host, with a test payment in its headers. It goes to the shop alone now (XC-520).
 - `x402conf parity`: a Python environment whose installation broke off once, for want of a network, was kept as good for ever, and each later run ended without its packages. It is made again now (XC-520).
 - MENDED: `x402conf parity` ended without a result with the Python that uv installs, on a Mac, and on Linux with its 3.10 started from a virtual environment: the environment it makes had a copy of the
   interpreter, and that copy never starts. It is linked now,

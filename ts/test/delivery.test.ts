@@ -16,6 +16,7 @@ import piHttp from "node:http";
 import type { AddressInfo as PiAddress } from "node:net";
 import * as piCodec from "@x402/core/http";
 import { fixUrl } from "../src/fix-page.js";
+import { behind as relayed } from "../src/upstream.js";
 
 const CLI = new URL("../src/cli.js", import.meta.url).pathname;
 const SERVER = new URL("../example/crash-server.js", import.meta.url).pathname;
@@ -218,7 +219,7 @@ async function piProxy(upstream: string, opts: { rewrite?: boolean; strict?: boo
     const headers: Record<string, string> = {};
     for (const [k, v] of Object.entries(rq.headers)) if (typeof v === "string" && !["host", "connection"].includes(k)) headers[k] = v;
     let r: Response;
-    try { r = await fetch(new URL(rq.url ?? "/", target), { method: rq.method, headers, redirect: "manual" }); } catch {
+    try { r = await fetch(relayed(rq.url, target), { method: rq.method, headers, redirect: "manual" }); } catch {
       res.writeHead(502); return res.end();
     }
     const out: Record<string, string> = {};

@@ -26,7 +26,7 @@ import { decodePaymentRequiredHeader, decodePaymentSignatureHeader, encodePaymen
 import { fetchNoFollow } from "./nofollow.js";
 import { UNKNOWN_SCHEME } from "./client-scheme.js";
 import { domainOf, signedBy } from "./signer.js";
-import { handOn, originOf, trimTrailing, upstreamFailed } from "./upstream.js";
+import { behind, handOn, originOf, trimTrailing, upstreamFailed } from "./upstream.js";
 
 const DECIMALS = "an offer over the maximum that names extra.decimals 30";
 const TEN_MINUTES = 600n;
@@ -88,7 +88,7 @@ async function call(client: (url: string) => Promise<Response>, target: URL, net
     }
     const nth = ++unpaid;
     try {
-      const up = await fetchNoFollow(new URL(rq.url ?? "/", target), { headers });
+      const up = await fetchNoFollow(behind(rq.url, target), { headers });
       const { status, headers: out, body } = await handOn(up, originOf(proxy)), h = out["payment-required"];
       if (h && paid === undefined) {
         const required: any = decodePaymentRequiredHeader(h);
