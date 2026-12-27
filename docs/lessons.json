@@ -1574,6 +1574,32 @@
     }
    ],
    "lesson": "The right way to wait stood in the same file, with the reason in its own words, and the other place was never asked. Ready is a server that answers, not a port that is open."
+  },
+  {
+   "id": "L60",
+   "day": "2026-12-27",
+   "where": [
+    "ts/src/client-offers.ts",
+    "ts/example/client-offers-clients.ts"
+   ],
+   "releases": "1.7.1 to 2.2.0",
+   "wrong": "C2 puts offers with a broken price beside a good one, and failed the stock x402 client for signing nothing: that client ends the whole call at such a list, unless its spend controls name the token. No clause asks a client to pay from it. Our own control had that one setting, so it paid, and the check looked right.",
+   "who_could_lose": "The maker of a careful client, who was told that it ignores good offers and might have made it less careful.",
+   "found": {
+    "how": "A user ran C2 against the stock client, didn't believe the red line and asked.",
+    "kind": "a report from outside"
+   },
+   "mend": {
+    "state": "mended",
+    "task": "XC-154"
+   },
+   "tests": [
+    {
+     "file": "ts/test/client-offers.test.ts",
+     "name": "C2 beside a broken price: the stock client out of the box signs nothing, pays when asked again without it, and passes"
+    }
+   ],
+   "lesson": "A control has to be the thing as people get it, with no setting that they would have to know of. A comment in our own example for buyers said what the stock client does at such a list, and nobody held it against the check."
   }
  ]
 }

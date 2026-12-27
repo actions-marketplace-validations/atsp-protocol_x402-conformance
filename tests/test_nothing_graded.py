@@ -179,7 +179,7 @@ class Pages(unittest.TestCase):
         said = ("A run in which no check ended as pass or fail ends with 2 and says NOTHING WAS GRADED, and its report is "
                 "written")
         self.assertIn(said + " all the same; " + order, node)
-        note = re.search(r"(?ms)^## [0-9.]+ [^\n]*\n(.*?)(?=^## |\Z)", self.read("CHANGELOG.md"))
+        note = re.search(r"(?ms)^## 2\.2\.0 [^\n]*\n(.*?)(?=^## |\Z)", self.read("CHANGELOG.md"))
         assert note is not None
         stricter = [flat(x) for x in re.findall(r"(?ms)^- Stricter:.*?(?=^- |\Z)", note.group(1))]
         self.assertEqual(len(stricter), 1)
