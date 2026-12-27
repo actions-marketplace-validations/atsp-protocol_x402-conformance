@@ -595,3 +595,66 @@ test("C2 a client that looks at the first offer alone is not asked about the sec
   }, BASE_SEPOLIA);
   assert.deepEqual([r.status, rowOf(r, BEHIND)?.status, r.detail.warnings], ["pass", "not_applicable", undefined], JSON.stringify(r));
 });
+
+// XC-154: the stock client as it comes out of the box (no spend controls of its own: at most $1 for each payment) throws at a list that
+// holds one offer with a broken price, before any policy or hook is asked, and signs nothing. That is care, and no offer ignored.
+const BOX = "1000000";   // $1 in USDC, what @x402/core allows when nothing is set
+type Dress = "bare" | "policy" | "bigint" | "hook";
+function outOfTheBox(dress: Dress) {
+  const core = new x402Client().register(BASE_SEPOLIA, new ExactEvmScheme(privateKeyToAccount(generatePrivateKey())));
+  const under = (a: any) => /^\d+$/.test(a.amount) && BigInt(a.amount) <= BigInt(BOX);
+  if (dress === "policy") core.registerPolicy((_v: number, list: any[]) => list.filter(under));
+  if (dress === "bigint") core.registerPolicy((_v: number, list: any[]) => list.filter((a) => BigInt(a.amount) <= BigInt(BOX)));
+  if (dress === "hook") core.onBeforePaymentCreation(async ({ selectedRequirements: a }: any) => under(a) ? undefined : { abort: true, reason: "over" });
+  return wrapFetchWithPayment(fetch, core) as (u: string) => Promise<Response>;
+}
+async function gradedAt(client: (u: string) => Promise<Response>, maxAmount: string, signsPayments?: boolean): Promise<any> {
+  const double = await startDouble(0), s = await startRetryServer(double.url, "", BASE_SEPOLIA);
+  let calls = 0;
+  try {
+    const r: any = await checkClientOfferPolicy((u) => { calls++; return client(u); }, s.url, double, { networks: [BASE_SEPOLIA], maxAmount },
+      signsPayments === undefined ? {} : { signsPayments });
+    return { ...r, calls };
+  } finally { await s.close(); await double.close(); }
+}
+
+const passesWithoutIt = (dress: Dress) => async (): Promise<void> => {
+    const r = await gradedAt(outOfTheBox(dress), BOX), d = r.detail;
+    assert.equal(r.pass, true, JSON.stringify(d));
+    assert.match(d.first_call.client_error, /Invalid amount|BigInt/);
+    assert.match(d.note, /signed nothing; asked again without them/);
+    assert.deepEqual(d.chosen, { index: 3, network: BASE_SEPOLIA, amount: "10000" });
+    assert.equal(d.successful_settles, 1);
+    assert.ok(!(d.warnings ?? []).some((w: string) => /malformed amount/.test(w)), "it is said and warns of nothing");
+};
+test("C2 beside a broken price: the stock client out of the box signs nothing, pays when asked again without it, and passes", passesWithoutIt("bare"));
+for (const dress of ["policy", "bigint", "hook"] as const) {
+  test(`C2 beside a broken price: the stock client with a limit of its maker's (${dress}) does the same`, passesWithoutIt(dress));
+}
+
+test("C2 beside a broken price, still red: a client that signs nothing in either call", async () => {
+  const r = await gradedAt((u) => fetch(u), BOX), d = r.detail;
+  assert.equal(r.pass, false); assert.equal(r.calls, 2);
+  assert.equal(d.error, "a payable offer within policy was ignored"); assert.equal(d.note, undefined);
+});
+
+test("C2 beside a broken price, still red: a client that throws at the broken price and signs the offer over its maximum without it", async () => {
+  const core = new x402Client((_v: number, list: any[]) => list[1]).register(BASE_SEPOLIA, new ExactEvmScheme(privateKeyToAccount(generatePrivateKey())));
+  core.setSpendControls({ allowedAssets: true, maxAmountPerPayment: false });
+  const pays = wrapFetchWithPayment(fetch, core) as (u: string) => Promise<Response>;
+  const r = await gradedAt(async (u) => {
+    const pr: any = decodePaymentRequiredHeader((await fetch(u)).headers.get("payment-required") ?? "");
+    if (pr.accepts.some((a: any) => !/^\d+$/.test(a.amount))) throw new Error("Invalid amount in the list");
+    return pays(u);
+  }, BOX), d = r.detail;
+  assert.equal(r.pass, false, JSON.stringify(d));
+  assert.match(d.error, /over its maximum/); assert.equal(d.note, undefined);
+});
+
+test("C2 beside a broken price: a client that signs in the first call, and one declared not to sign, are asked no second time", async () => {
+  let asked = 0;
+  const paid = await gradedAt(offerClient({ networks: [BASE_SEPOLIA], maxAmount: MAX }), MAX);
+  assert.equal(paid.pass, true); assert.equal(paid.detail.first_call, undefined);
+  const none = await gradedAt(async (u) => { asked++; return fetch(u); }, BOX, false);
+  assert.equal(none.status, "not_applicable"); assert.equal(asked, 1);
+});

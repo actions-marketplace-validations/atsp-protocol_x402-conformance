@@ -705,6 +705,21 @@
      "name": "a limit in the place of a refusal is no word for R24, R27 and R31, and a payment that went to /settle fails behind it"
     }
    ]
+  },
+  {
+   "checks": [
+    "C2"
+   ],
+   "task": "XC-154",
+   "in": "1.7.1 to 2.2.0",
+   "mended": "2.2.1",
+   "was": "A client that signs nothing because one offer in the list has a broken price was failed for ignoring an offer that it could pay.",
+   "tests": [
+    {
+     "file": "ts/test/client-offers.test.ts",
+     "name": "C2 beside a broken price: the stock client out of the box signs nothing, pays when asked again without it, and passes"
+    }
+   ]
   }
  ]
 }

@@ -1,6 +1,13 @@
 # Changelog
 ## Unreleased
 
+## 2.2.1 (2026-12-28)
+- XC-154: C2 failed a sound client. One offer with a broken price in the list, such as the amount `abc`, and the stock x402 client with no spend controls, or with a limit in dollars alone, ends the whole call and signs
+  nothing. C2 puts such offers beside the route's own, and called that "a payable offer within policy was ignored". That is care, and no clause asks a client to pay from such a list. A client that signs nothing is
+  asked once more now, without the broken prices, and is judged by that call; the detail says so in `note`. A client that signs a broken price, or a decoy, or nothing at all, fails as before.
+  In 1.7.1 to 2.2.0, reported by a user.
+- XC-520: docs/KNOWN-FAULTS.md named `probe --retry` as a place of K96. That command starts no relay in any release; `client` and `probe --full` do.
+
 ## 2.2.0 (2026-12-27)
 - NEW CHECKS THAT WIDELY USED SOFTWARE DOES NOT PASS, said first so that nobody is surprised:
   - C14 (new, for buyers' programs): the program is ended as its payment arrives, or is told that the payment is pending, and is started again for the same job.

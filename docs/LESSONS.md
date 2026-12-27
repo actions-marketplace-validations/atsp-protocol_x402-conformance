@@ -7,6 +7,17 @@ the catch teaches something. An entry is never taken away. False alarms that oth
 their own: [FALSE-POSITIVES.md](FALSE-POSITIVES.md). If you copied an example or followed a text that is named
 here, look at its entry.
 
+## L60: `ts/src/client-offers.ts`, `ts/example/client-offers-clients.ts`
+
+**What was wrong.** C2 puts offers with a broken price beside a good one, and failed the stock x402 client for signing nothing: that client ends the whole call at such a list, unless its spend controls name the token. No clause asks a client to pay from it. Our own control had that one setting, so it paid, and the check looked right.
+
+- Who could lose: The maker of a careful client, who was told that it ignores good offers and might have made it less careful.
+- In: 1.7.1 to 2.2.0
+- Found on 2026-12-27 by a report from outside. A user ran C2 against the stock client, didn't believe the red line and asked.
+- Mend: XC-154. Held by `ts/test/client-offers.test.ts`: C2 beside a broken price: the stock client out of the box signs nothing, pays when asked again without it, and passes
+
+**The lesson.** A control has to be the thing as people get it, with no setting that they would have to know of. A comment in our own example for buyers said what the stock client does at such a list, and nobody held it against the check.
+
 ## L59: `tools/maintainer_run.py`
 
 **What was wrong.** A maintainer run took an open port for a server that is up. Docker takes connections on a published port before the server in the container listens, so a sound package that needs more than about half a second to start was told that it had not passed.

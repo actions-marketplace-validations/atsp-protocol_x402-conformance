@@ -316,6 +316,12 @@
   {
    "lesson": "L59",
    "no_case": "The fault is in how a maintainer run waits for a container: tests/test_maintainer_run.py plays docker's port in front of a slow server."
+  },
+  {
+   "lesson": "L60",
+   "projects": [
+    "buyer-refuses-a-list-with-a-broken-price"
+   ]
   }
  ],
  "known_faults_without_a_project": {

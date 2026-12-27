@@ -6,7 +6,7 @@
   "ci_file": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/USING.md#from-a-run-to-your-own-ci",
   "contribute": "https://github.com/atsp-protocol/x402-conformance/issues/new?template=corpus-case.yml",
   "corpus": "https://github.com/atsp-protocol/x402-conformance/tree/main/corpus",
-  "fixes": "https://atsp-protocol.github.io/x402-conformance/fixes/2.2.0/",
+  "fixes": "https://atsp-protocol.github.io/x402-conformance/fixes/2.2.1/",
   "repo": "https://github.com/atsp-protocol/x402-conformance",
   "using": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/USING.md"
  },
@@ -189,7 +189,7 @@
     "ci_file": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/USING.md#from-a-run-to-your-own-ci",
     "contribute": "https://github.com/atsp-protocol/x402-conformance/issues/new?template=corpus-case.yml",
     "corpus": "https://github.com/atsp-protocol/x402-conformance/tree/main/corpus",
-    "fixes": "https://atsp-protocol.github.io/x402-conformance/fixes/2.2.0/",
+    "fixes": "https://atsp-protocol.github.io/x402-conformance/fixes/2.2.1/",
     "repo": "https://github.com/atsp-protocol/x402-conformance",
     "using": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/USING.md"
    },
@@ -244,7 +244,7 @@
       "line_bytes": 9822,
       "warn_above": 8192
      },
-     "fix": "Offer fewer `accepts` entries per route, keep `description` and extension `info` short, and move large schemas (Bazaar `outputSchema` and the like) out of the header into the response body or a linked document. https://atsp-protocol.github.io/x402-conformance/fixes/2.2.0/#p6",
+     "fix": "Offer fewer `accepts` entries per route, keep `description` and extension `info` short, and move large schemas (Bazaar `outputSchema` and the like) out of the header into the response body or a linked document. https://atsp-protocol.github.io/x402-conformance/fixes/2.2.1/#p6",
      "id": "P6",
      "pass": false,
      "profile": "resilience",
@@ -295,7 +295,7 @@
        }
       ]
      },
-     "fix": "Let your x402 SDK build the requirements from a route config rather than writing them by hand. https://atsp-protocol.github.io/x402-conformance/fixes/2.2.0/#p4",
+     "fix": "Let your x402 SDK build the requirements from a route config rather than writing them by hand. https://atsp-protocol.github.io/x402-conformance/fixes/2.2.1/#p4",
      "id": "P4",
      "pass": false,
      "profile": "normative",
@@ -319,7 +319,7 @@
        }
       ]
      },
-     "fix": "For USDC on Base Sepolia, `\"extra\": {\"name\": \"USDC\", \"version\": \"2\"}`. For Solana, take the fee payer from your facilitator's `GET /supported`. https://atsp-protocol.github.io/x402-conformance/fixes/2.2.0/#p5",
+     "fix": "For USDC on Base Sepolia, `\"extra\": {\"name\": \"USDC\", \"version\": \"2\"}`. For Solana, take the fee payer from your facilitator's `GET /supported`. https://atsp-protocol.github.io/x402-conformance/fixes/2.2.1/#p5",
      "id": "P5",
      "pass": false,
      "profile": "normative",

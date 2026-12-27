@@ -34,7 +34,8 @@ signed tag `mcp-v1.6.1` (the `v1.6.0` commit plus the publish scripts), with its
 
 | release | published | tag commit | PyPI `x402-conformance` | npm `x402-conformance-svm` | npm `x402-conformance-mcp` | GHCR image |
 |---|---|---|---|---|---|---|
-| [2.2.0](#220) | 2026-12-27 | the `v2.2.0` tag | 2.2.0 | 2.2.0 | 2.2.0 | `2.2.0`, `2`, `latest` |
+| [2.2.1](#221) | 2026-12-28 | the `v2.2.1` tag | 2.2.1 | 2.2.1 | 2.2.1 | `2.2.1`, `2`, `latest` |
+| [2.2.0](#220) | 2026-12-27 | the `v2.2.0` tag | 2.2.0 | 2.2.0 | 2.2.0 | `2.2.0` |
 | [2.1.0](#210) | 2026-12-24 | the `v2.1.0` tag | 2.1.0 | 2.1.0 | 2.1.0 | `2.1.0` |
 | [2.0.0](#200) | 2026-12-22 | the `v2.0.0` tag | 2.0.0 | 2.0.0 | 2.0.0 | `2.0.0` |
 | [1.8.0](#180) | 2026-12-19 | the `v1.8.0` tag | 1.8.0 | 1.8.0 | 1.8.0 | `1.8.0`, `1` |
@@ -57,6 +58,20 @@ Releases before 1.2.1 were GitHub releases only; 1.2.1 was the first on PyPI and
 package and the container image. The GitHub Action is listed on the Marketplace as
 [x402 Conformance](https://github.com/marketplace/actions/x402-conformance); the floating `v1` tag of that action
 runs the latest 1.x release.
+
+## 2.2.1
+
+Published 2026-12-28. A patch release of the 2 line with no new check (the 161 check ids of 2.2.0). `v2` moves to it; the old `v2` tag keeps a name of its own,
+`kept-v2-at-2.2.0`; `v1` stays on 1.8.0. It closes the release task XC-591.
+
+- **C2 failed a sound client.** With one broken price in a seller's list, the stock x402 client ends the whole call and signs nothing, unless its spend controls name the token. C2 puts such offers
+  beside the route's own on purpose, and called that an offer ignored. A client that signs nothing is asked once more without them now, and that call decides; the result says so in `note` (XC-154). If
+  1.7.1 to 2.2.0 gave your client a red C2 with "a payable offer within policy was ignored" and an invalid amount in `client_error`, run it again.
+- It still fails a client that signs a broken price, another network or a price over its maximum, and one that signs nothing in either call.
+- [KNOWN-FAULTS.md](KNOWN-FAULTS.md) has this fault, and no longer names `probe --retry` as a place of K96.
+
+CHANGELOG.md's 2.2.1 section lists every change.
+[Lessons](LESSONS.md): L60 to L60: a control has to be the thing as people get it.
 
 ## 2.2.0
 

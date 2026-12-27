@@ -6,7 +6,7 @@
   "ci_file": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/USING.md#from-a-run-to-your-own-ci",
   "contribute": "https://github.com/atsp-protocol/x402-conformance/issues/new?template=corpus-case.yml",
   "corpus": "https://github.com/atsp-protocol/x402-conformance/tree/main/corpus",
-  "fixes": "https://atsp-protocol.github.io/x402-conformance/fixes/2.2.0/",
+  "fixes": "https://atsp-protocol.github.io/x402-conformance/fixes/2.2.1/",
   "repo": "https://github.com/atsp-protocol/x402-conformance",
   "using": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/USING.md"
  },
@@ -77,7 +77,7 @@
     "ci_file": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/USING.md#from-a-run-to-your-own-ci",
     "contribute": "https://github.com/atsp-protocol/x402-conformance/issues/new?template=corpus-case.yml",
     "corpus": "https://github.com/atsp-protocol/x402-conformance/tree/main/corpus",
-    "fixes": "https://atsp-protocol.github.io/x402-conformance/fixes/2.2.0/",
+    "fixes": "https://atsp-protocol.github.io/x402-conformance/fixes/2.2.1/",
     "repo": "https://github.com/atsp-protocol/x402-conformance",
     "using": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/USING.md"
    },

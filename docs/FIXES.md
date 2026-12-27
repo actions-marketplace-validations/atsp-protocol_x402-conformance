@@ -1341,7 +1341,9 @@ If your client has no payment path by design (it hands a 402 back to its caller 
 ## C2
 **What failed.** Given several offers, the client signed one outside its own policy: an offer on a network outside
 its configured set, or one for more than its maximum amount, listed before an offer it could pay. Or it paid nothing,
-although an offer within its policy was there.
+although an offer within its policy was there and none beside it had a broken price. (A client that signs nothing
+because an amount like `abc` stands in the list is careful: it is asked once more without such offers, and that call decides. The result says so in `note`.)
+A hook that stops a payment after the offer is chosen doesn't choose: `x402Client` takes the first offer its own limits allow, the hook refuses it, and nothing is signed. Give the client the limit itself.
 **Why it matters.** The server decides what goes in `accepts` and in what order. A client that signs the first offer
 pays on whatever network and for whatever amount is listed first, not what it was configured to pay. V2 leaves
 spending controls to the implementation (§12.1), so the client has to enforce its own.

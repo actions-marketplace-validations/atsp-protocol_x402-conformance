@@ -1,2 +1,2 @@
 // Written by tools/source_commit.py --catalogue: the sha256 of agent/catalog.json.
-export const CATALOGUE_SHA256 = "7915f288b13ce37fd8d0f76d4bec56cb896b354eb98dc5e377284c9b9845ddc4";
+export const CATALOGUE_SHA256 = "c3ed571c51ff36a42b1338bd38813c56fde638557406db6244d85256381d7033";

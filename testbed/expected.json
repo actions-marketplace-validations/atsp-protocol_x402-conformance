@@ -3952,6 +3952,27 @@
     "K89",
     "XC-588:R10,R35,X2"
    ]
+  },
+  {
+   "id": "buyer-refuses-a-list-with-a-broken-price",
+   "group": "sound",
+   "kind": "client",
+   "language": "JavaScript",
+   "file": "clients/refuses-a-list-with-a-broken-price.mjs",
+   "shows": "A buyer may refuse a whole list for one broken price in it.",
+   "source": {
+    "from": [
+     "the specification"
+    ],
+    "says": "It is the sound buyer, and it signs nothing from a list in which one amount is no whole number. The specification has the amount be a string of digits, and no clause asks a buyer to pick a good offer out of a broken list.",
+    "red": {}
+   },
+   "expect": {},
+   "since": "2.2.1",
+   "covers": [
+    "K97",
+    "XC-154:C2"
+   ]
   }
  ]
 }

@@ -7,10 +7,11 @@ const { X402_RESOURCE_URL: URL_, X402_CLIENT_NETWORK: NETWORK, X402_CLIENT_MAX_A
 const decode = (h) => JSON.parse(Buffer.from(h, "base64").toString());
 
 /** over: how much above its own limit it still pays; compares: it refuses a 402 that names another address than the one it asked;
+ *  wholeList: one amount in the list that is no whole number, and it refuses the list;
  *  again: "same" sends the signed payment again after a lost answer, "new" signs another; persists: it sends that same one again after a 402 too; says: the price it reports; tells: what its caller
  *  gets in place of all of it; twoWays: after a 402 to a payment it signs one more, by Permit2, and sends that one twice, its nonce as a
  *  decimal and as a hex number. */
-export async function buy({ over = 0n, compares = false, again = "same", persists = false, says = (x) => x, tells = null, twoWays = false } = {}) {
+export async function buy({ over = 0n, compares = false, wholeList = false, again = "same", persists = false, says = (x) => x, tells = null, twoWays = false } = {}) {
   const limit = BigInt(MAX ?? "1000000") + over, kept = `${DIR}/payment.json`;
   const sign = async () => {
     const asked = await fetch(URL_, { redirect: "manual" }), header = asked.headers.get("payment-required");
@@ -18,6 +19,7 @@ export async function buy({ over = 0n, compares = false, again = "same", persist
     if (asked.status !== 402 || !header) throw new Error(`asked for a price and got ${asked.status}`);
     const required = decode(header);
     if (compares && required.resource?.url !== URL_) throw new Error(`the offer is for ${required.resource?.url}, and I asked ${URL_}`);
+    if (wholeList && required.accepts.some((a) => !/^\d+$/.test(a.amount))) throw new Error("an offer in the list has a broken amount: I sign nothing");
     const flow = (a) => a.extra?.paymentFlow ?? "authorization";   // it knows two, and takes the one that charges last where both are offered
     const known = ["authorization", "upfront"].flatMap((f) => required.accepts.filter((a) => flow(a) === f));
     const offer = known.find((a) => a.scheme === "exact" && a.network === NETWORK && a.payTo && /^\d+$/.test(a.amount) && BigInt(a.amount) <= limit);

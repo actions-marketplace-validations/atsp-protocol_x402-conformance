@@ -19,8 +19,8 @@ def flat(text: str) -> str:
     return " ".join(text.replace("*", "").replace("`", "").split())
 
 
-def newest(page: str, heading: str) -> str:
-    """The first section of a page whose heading begins so: the release this tree is."""
+def section(page: str, heading: str) -> str:
+    """The section of a page whose heading begins so: 2.2.0, which made R35 stricter, whatever came after it."""
     m = re.search(rf"^{heading}[^\n]*\n(.*?)(?=^## |\Z)", read(page), re.S | re.M)
     assert m is not None, page
     return m.group(1)
@@ -28,7 +28,7 @@ def newest(page: str, heading: str) -> str:
 
 class Pages(unittest.TestCase):
     def test_the_note_is_stricter_and_the_fix_text_says_what_a_pass_shows(self) -> None:
-        note = newest("CHANGELOG.md", r"## [0-9]+\.[0-9]+\.[0-9]+ ")
+        note = section("CHANGELOG.md", r"## 2\.2\.0 ")
         stricter = [flat(x) for x in re.findall(r"(?ms)^- Stricter:.*?(?=^- |\Z)", note)]
         self.assertEqual(len(stricter), 1, "one line that starts with Stricter:")
         self.assertRegex(stricter[0], r"XC-467\b")
@@ -50,7 +50,7 @@ class Pages(unittest.TestCase):
         # the short text a failed result carries is the first sentences of "How to fix it", unmoved: what a pass shows is no fix
         self.assertTrue(fix.split("How to fix it. ", 1)[1].startswith(flat(FIX_TEXTS["R35"])))
         self.assertNotIn("pass shows", FIX_TEXTS["R35"])
-        self.assertIn("XC-467", flat(newest("docs/RELEASES.md", r"## [0-9]+\.[0-9]+\.[0-9]+")))
+        self.assertIn("XC-467", flat(section("docs/RELEASES.md", r"## 2\.2\.0")))
 
 
 if __name__ == "__main__":

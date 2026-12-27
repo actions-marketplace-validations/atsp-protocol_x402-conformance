@@ -630,7 +630,8 @@ hold a run any more, and the row form asks for url mode's consent. 1.8.0 (2026-1
 without a form, and adds ten checks and the agent adoption surface. 2.0.0 changes one default (a run with only unsupported
 checks left exits 0) and adds the hosted MCP server and the Range. 2.1.0 (2026-12-24) mends seven false alarms of ours, adds five
 checks, and ends a run that reached no address with exit code 2. 2.2.0 (2026-12-27) adds 48 checks, corrects some of our own
-advice, and mends the checks that failed sound software.
+advice, and mends the checks that failed sound software. 2.2.1 (2026-12-28) mends C2, which failed a client that signs
+nothing because one offer in the list has a broken price.
 Next: the release gate for dropping the experimental label (XC-32). Every check is labelled normative, security profile or resilience, and every check ships with a
 passing control and a faulty build it catches. The plan and the release gate for dropping the experimental label are in
 [docs/ROADMAP.md](https://github.com/atsp-protocol/x402-conformance/blob/main/docs/ROADMAP.md); every release and what it added is in [docs/RELEASES.md](https://github.com/atsp-protocol/x402-conformance/blob/main/docs/RELEASES.md).

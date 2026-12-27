@@ -43,7 +43,7 @@ A run in which no check ended as pass or fail ends with `2` and says NOTHING WAS
 | Hosted, nothing to install | MCP server <!-- hosted:mcp -->`https://mcp.x402conformance.dev/mcp`<!-- /hosted:mcp -->; the Range, cases that each trip one check: <!-- hosted:range -->`https://range.x402conformance.dev/range`<!-- /hosted:range -->; [how it behaves under load](https://github.com/atsp-protocol/x402-conformance/blob/main/docs/LOAD.md) |
 
 <!-- docs-aligned:pins -->
-Pin `x402-conformance==2.2.0`, `x402-conformance-svm@2.2.0` or the Action at `@v2.2.0` if you want a fixed version; `@v2` follows the latest 2.x release.
+Pin `x402-conformance==2.2.1`, `x402-conformance-svm@2.2.1` or the Action at `@v2.2.1` if you want a fixed version; `@v2` follows the latest 2.x release.
 <!-- /docs-aligned:pins -->
 
 ## What it checks
@@ -66,7 +66,7 @@ Pin `x402-conformance==2.2.0`, `x402-conformance-svm@2.2.0` or the Action at `@v
 A program that buys: [examples/buyer](https://github.com/atsp-protocol/x402-conformance/tree/main/examples/buyer) has a whole one to copy, in JavaScript and in Python.
 
 <!-- docs-aligned:counts -->
-The catalogue has 161 checks in 11 families: 54 normative, 67 security profile and 40 resilience ([docs/COVERAGE.md](https://github.com/atsp-protocol/x402-conformance/blob/main/docs/COVERAGE.md)); 3 cells of the coverage are open ([the list](https://github.com/atsp-protocol/x402-conformance/blob/main/docs/COVERAGE.md#open-cells)). The contract, `proofline.json`, has 523 tasks and 3057 acceptance criteria; 439 tasks are claimed done, and CI holds each of them to every criterion ([docs/VV.md](https://github.com/atsp-protocol/x402-conformance/blob/main/docs/VV.md)).
+The catalogue has 161 checks in 11 families: 54 normative, 67 security profile and 40 resilience ([docs/COVERAGE.md](https://github.com/atsp-protocol/x402-conformance/blob/main/docs/COVERAGE.md)); 3 cells of the coverage are open ([the list](https://github.com/atsp-protocol/x402-conformance/blob/main/docs/COVERAGE.md#open-cells)). The contract, `proofline.json`, has 524 tasks and 3068 acceptance criteria; 439 tasks are claimed done, and CI holds each of them to every criterion ([docs/VV.md](https://github.com/atsp-protocol/x402-conformance/blob/main/docs/VV.md)).
 <!-- /docs-aligned:counts -->
 
 Every check, its spec text and its fix: [docs/COVERAGE.md](https://github.com/atsp-protocol/x402-conformance/blob/main/docs/COVERAGE.md) and

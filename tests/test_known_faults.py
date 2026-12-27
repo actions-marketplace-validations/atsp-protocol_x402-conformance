@@ -133,7 +133,8 @@ class File(unittest.TestCase):
         for e in data["entries"]:
             self.assertEqual("2.1.0" in e["releases"], f"**{e['id']}**" in said, e["id"])
         self.assertIn(f"version {data['version']} of {data['date']}", said)
-        self.assertIn("No fault of 2.2.0 is known", known_faults.notice(data, "2.2.0"))
+        for release in data["none_known"]:
+            self.assertIn(f"No fault of {release} is known", known_faults.notice(data, release))
         self.assertIn("says nothing of 9.9.9", known_faults.notice(data, "9.9.9"))
 
 

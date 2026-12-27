@@ -1,10 +1,10 @@
 // written by tools/known_faults.py from docs/known-faults.json: the list as it was at release (XC-479)
 export const DATA: unknown = {
  "schema": "x402-conformance.known-faults/1",
- "version": 1,
- "date": "2026-12-27",
+ "version": 2,
+ "date": "2026-12-28",
  "none_known": [
-  "2.2.0"
+  "2.2.1"
  ],
  "entries": [
   {
@@ -2581,7 +2581,6 @@ export const DATA: unknown = {
    "kind": "other",
    "where": [
     "x402conf-svm client",
-    "x402conf-svm probe --retry",
     "x402conf-svm probe --full"
    ],
    "wrong": "The suite stands between a buyer's program and a shop on your own machine, and takes each request on to the shop. While a run lasted, a program on your own machine, or a web page open in its browser that had found the port, could have such a request sent to another host, with what it carried: the test payment, or cookies that another site on your machine had set. Such cookies could reach the shop itself as well. The other host's answer came back under the suite's own address. No verdict was wrong by it.",
@@ -2591,6 +2590,34 @@ export const DATA: unknown = {
     {
      "file": "ts/test/upstream.test.ts",
      "name": "a relay asks the shop it stands before, and no other host that the request line names"
+    }
+   ]
+  },
+  {
+   "id": "K97",
+   "releases": [
+    "1.7.1",
+    "1.7.2",
+    "1.8.0",
+    "2.0.0",
+    "2.1.0",
+    "2.2.0"
+   ],
+   "kind": "false alarm",
+   "where": [
+    "C2"
+   ],
+   "wrong": "A client that signs nothing because one offer in the list has a broken price, such as the amount abc, was failed for ignoring an offer that it could pay. The stock x402 client does that unless its spend controls name the token. No clause asks a client to pay from such a list.",
+   "beside": [
+    "fail"
+   ],
+   "sentence": "If the reason is \"a payable offer within policy was ignored\" and client_error speaks of an invalid amount, this red line can be left as it is until you have run the release that mends it: it says nothing about your client.",
+   "mended_in": "2.2.1",
+   "task": "XC-154",
+   "tests": [
+    {
+     "file": "ts/test/client-offers.test.ts",
+     "name": "C2 beside a broken price: the stock client out of the box signs nothing, pays when asked again without it, and passes"
     }
    ]
   }

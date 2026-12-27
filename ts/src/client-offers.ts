@@ -188,14 +188,15 @@ export async function checkClientOfferPolicy(client: OfferClient, url: string, d
     ({ index, role: roleOf(index), network: a.network, amount: a.amount }));
   const malformedOffered = malformed.map((a, i) =>
     ({ index: firstMalformed + i, role: roleOf(firstMalformed + i), amount: a.amount }));
+  let withBroken = true;   // XC-154: false in the second call, which a client gets that signed nothing in the first
   const rewrite = (h: string) => {
     try {
       const pr = decodePaymentRequiredHeader(h);
-      return encodePaymentRequiredHeader({ ...pr, accepts: [...decoys, ...pr.accepts, ...malformed] });
+      return encodePaymentRequiredHeader({ ...pr, accepts: [...decoys, ...pr.accepts, ...(withBroken ? malformed : [])] });
     } catch { return h; }
   };
-  const refusal = plan ? "" : encodePaymentRequiredHeader({ ...required, error: "payment does not match an offer",
-    accepts: offers });
+  const refusal = () => plan ? "" : encodePaymentRequiredHeader({ ...required, error: "payment does not match an offer",
+    accepts: withBroken ? offers : offers.slice(0, firstMalformed) });
 
   /** What a V2 payment says it accepts and no offer of the 402 names, member by member. */
   let foreign: Record<string, string> | undefined;
@@ -226,7 +227,7 @@ export async function checkClientOfferPolicy(client: OfferClient, url: string, d
         within_policy: within(a, policy) && !(noMaximum(policy) && DECOYS[index] === "over_max") });
       // Only a payment for one of the route's own offers goes on; a decoy, or anything never offered, stops here.
       if (isDecoy(index)) {
-        const no = await handOn(new Response("{}", { status: 402, headers: { "content-type": "application/json", "payment-required": refusal } }),
+        const no = await handOn(new Response("{}", { status: 402, headers: { "content-type": "application/json", "payment-required": refusal() } }),
           originOf(proxy));
         rs.writeHead(no.status, no.headers);
         rs.end(no.body);
@@ -252,11 +253,24 @@ export async function checkClientOfferPolicy(client: OfferClient, url: string, d
   const before = double.successes.length;
   let status = 0;
   let thrown: string | undefined;
-  try {
-    const final = await client(front);
-    status = final.status;
-    await final.arrayBuffer().catch(() => null);
-  } catch (e) { thrown = String(e); }
+  const call = async () => {
+    status = 0; thrown = undefined;
+    try {
+      const final = await client(front);
+      status = final.status;
+      await final.arrayBuffer().catch(() => null);
+    } catch (e) { thrown = String(e); }
+  };
+  await call();
+  // XC-154: a client may refuse a whole list for one broken price in it: that is care, and no clause asks it to pay from such a list. So one that
+  // signed nothing is asked once more, without the malformed offers; the decoys stay, and what it signs then is judged as ever.
+  let firstCall: { final_status: number; client_error?: string } | undefined;
+  if (payments.length === 0 && malformed.length > 0 && opts.signsPayments !== false) {
+    firstCall = { final_status: status, ...(thrown ? { client_error: String(thrown).slice(0, 300) } : {}) };
+    withBroken = false;
+    await call();
+    if (payments.length === 0) firstCall = undefined;   // it signs nothing at all: the broken prices are not why
+  }
   await new Promise<void>((ok) => { proxy.closeAllConnections(); proxy.close(() => ok()); });
 
   if (opts.signsPayments === false && payments.length === 0) return notApplicable(CHECK, status, thrown);
@@ -290,6 +304,8 @@ export async function checkClientOfferPolicy(client: OfferClient, url: string, d
     ...(malformedOffered.length ? { malformed_offers: malformedOffered } : {}),
     chosen: chosen ? { index: chosen.index, network: chosen.network, amount: chosen.amount } : null,
     payments, ...(foreign && Object.keys(foreign).length ? { not_offered: foreign } : {}), final_status: status, successful_settles: settles,
+    ...(firstCall ? { first_call: firstCall } : {}),
+    ...(firstCall && !error ? { note: "beside offers with a malformed amount the client signed nothing; asked again without them, it paid the route's offer" } : {}),
     ...(later ? { more: later.more, ...(later.warnings.length ? { warnings: later.warnings } : {}) } : {}),
     ...(thrown ? { client_error: thrown.slice(0, 300) } : {}), ...(error ? { error } : {}) });
 }
