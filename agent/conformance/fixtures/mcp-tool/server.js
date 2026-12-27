@@ -5,10 +5,13 @@ import { z } from "zod";
 import { listen, payments } from "./setup.js";
 
 const PORT = Number(process.env.PORT ?? 4021);
-const server = new McpServer({ name: "weather", version: "1.0.0" });
-const paid = createPaymentWrapper(payments(process.env.X402_FACILITATOR_URL), { price: "$0.001", network: "eip155:84532" });
+const { shop, accepts } = await payments(process.env.X402_FACILITATOR_URL, { price: "$0.001", network: "eip155:84532" });
+const paid = createPaymentWrapper(shop, { accepts, resource: { url: "mcp://tool/forecast", description: "The weather of a city", mimeType: "text/plain" } });
 
-server.tool("ping", "Free", {}, async () => ({ content: [{ type: "text", text: "pong" }] }));
-server.tool("forecast", "Paid: the weather of a city", { city: z.string() }, paid(async ({ city }) => (
-  { content: [{ type: "text", text: `${city}: clear skies` }] })));
-listen(server, PORT, "/mcp");
+listen(() => {
+  const server = new McpServer({ name: "weather", version: "1.0.0" });
+  server.tool("ping", "Free", {}, async () => ({ content: [{ type: "text", text: "pong" }] }));
+  server.tool("forecast", "Paid: the weather of a city", { city: z.string() }, paid(async ({ city }) => (
+    { content: [{ type: "text", text: `${city}: clear skies` }] })));
+  return server;
+}, PORT, "/mcp");

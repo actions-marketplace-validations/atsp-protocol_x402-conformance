@@ -40,7 +40,8 @@ LINE = re.compile(r"pay-to: (\S+), a new address made for this run\. Its key is 
 
 
 def example_files() -> list[Path]:
-    out = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "ts/example", "examples"], cwd=ROOT, check=True,
+    shops = ("ts/example", "examples", "agent/conformance/fixtures")
+    out = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", *shops], cwd=ROOT, check=True,
                          capture_output=True, text=True).stdout.split()
     return [ROOT / p for p in out if not p.startswith(HARNESSES) and not p.endswith(("package-lock.json", "go.sum"))]
 
