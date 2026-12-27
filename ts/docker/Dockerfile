@@ -17,7 +17,8 @@ RUN apt-get update \
 WORKDIR /opt/x402-conformance
 COPY pyproject.toml README.md LICENSE NOTICE ./
 COPY src ./src
-RUN python3 -m venv /opt/venv && /opt/venv/bin/pip install --no-cache-dir . && rm -rf build src/*.egg-info
+RUN python3 -m venv /opt/venv && /opt/venv/bin/pip install --no-cache-dir . && /opt/venv/bin/pip uninstall -y setuptools \
+ && rm -rf build src/*.egg-info
 
 COPY ts/package.json ts/package-lock.json ts/tsconfig.json ./ts/
 COPY ts/src ./ts/src

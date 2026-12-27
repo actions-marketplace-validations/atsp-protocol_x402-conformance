@@ -168,6 +168,7 @@
 - `examples/payment-record` is new in this release. It waits a few seconds for the shop before it to be gone, and a lock that nobody touches any more holds no shop back (XC-520).
 - The suite stands between a buyer's program and a shop on your own machine. While a run lasted, a program on that machine, or a web page open in its browser that had found the port, could have a request sent on to another host, with what it carried: a test payment, or cookies that another site on that machine had set. It goes to the shop alone now (XC-520).
 - And the shop itself could get cookies that a browser on your machine held for `127.0.0.1`, when a web page that had found the port sent the browser there while a run lasted. The cookies of a browser that sends Sec-Fetch-Site go no further than the suite now; a client that is no browser keeps its own (XC-520).
+- The Go examples carry newer `golang.org/x/net`, `x/text` and `x/crypto`, without the advisories against the older ones, and the container image holds no `setuptools` any more (XC-520).
 - `x402conf parity`: a Python environment whose installation broke off once, for want of a network, was kept as good for ever, and each later run ended without its packages. It is made again now (XC-520).
 - MENDED: `x402conf parity` ended without a result with the Python that uv installs, on a Mac, and on Linux with its 3.10 started from a virtual environment: the environment it makes had a copy of the
   interpreter, and that copy never starts. It is linked now,

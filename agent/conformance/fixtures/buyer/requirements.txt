@@ -1,2 +1,2 @@
-eth-account
-x402[evm,requests]
+eth-account==0.14.0
+x402[evm,requests]==2.32.0

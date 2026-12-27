@@ -6,6 +6,7 @@ from __future__ import annotations
 import copy
 import json
 import re
+import subprocess
 import unittest
 from pathlib import Path
 from typing import Any
@@ -14,6 +15,41 @@ ROOT = Path(__file__).resolve().parent.parent
 PACKAGES = ("ts", "ts/mcp")
 FILES = [f"{p}/{f}" for p in PACKAGES for f in ("package.json", "package-lock.json")]
 LEAST = (2, 34, 0)
+# A package.json that names a range, and why. Any other names one exact version for each package.
+RANGES = {"kits/fetch/package.json": "a start for a client's own project, installed there beside the versions that project has"}
+
+
+def manifests() -> dict[str, dict[str, Any]]:
+    named = subprocess.run(["git", "ls-files", "-z", "--", "package.json", "*/package.json"], cwd=ROOT, capture_output=True,
+                           text=True, check=True).stdout.split("\0")
+    return {f: json.loads((ROOT / f).read_text("utf-8")) for f in named if f}
+
+
+def requirements() -> dict[str, str]:
+    named = subprocess.run(["git", "ls-files", "-z", "--", "requirements*.txt", "*/requirements*.txt"], cwd=ROOT,
+                           capture_output=True, text=True, check=True).stdout.split("\0")
+    return {f: (ROOT / f).read_text("utf-8") for f in named if f}
+
+
+def unpinned(files: dict[str, str]) -> list[str]:
+    return [f"{name}: {line.strip()}" for name, text in sorted(files.items()) for line in text.splitlines()
+            if line.strip() and not line.startswith("#") and not re.fullmatch(r"[\w.-]+(\[[\w,.-]+\])?==[\w.]+", line.strip())]
+
+
+def loose(files: dict[str, dict[str, Any]]) -> list[str]:
+    """What an installation could take otherwise than we tested it: a range, a second zod, and a viem of ours without its ws."""
+    out: list[str] = []
+    zod = files["ts/mcp/package.json"]["dependencies"]["zod"]
+    for name, doc in sorted(files.items()):
+        asks = {**doc.get("dependencies", {}), **doc.get("devDependencies", {}), **doc.get("optionalDependencies", {})}
+        fixed = doc.get("overrides", {})
+        if name not in RANGES:
+            out += [f"{name}: {k} {v} is no exact version" for k, v in sorted([*asks.items(), *fixed.items()], key=str)
+                    if isinstance(v, str) and not v.startswith("file:") and not re.fullmatch(r"\d+\.\d+\.\d+", v)]
+        out += [f"{name}: zod {v}, not {zod}" for v in (asks.get("zod"), fixed.get("zod")) if v not in (None, zod)]
+        if re.fullmatch(r"\d+\.\d+\.\d+", asks.get("viem", "")) and "ws" not in fixed:   # an exact viem brings one ws, for ever
+            out.append(f"{name}: viem {asks['viem']} without an override for ws")
+    return out
 
 
 def load() -> dict[str, dict[str, Any]]:
@@ -86,6 +122,32 @@ class SdkVersions(unittest.TestCase):
                 plant(files)
                 with self.assertRaises(AssertionError):
                     self.assert_one_version(files)
+
+    def test_every_package_json_names_exact_versions(self) -> None:
+        files = manifests()
+        self.assertGreater(len(files), 15)
+        self.assertEqual(loose(files), [])
+        self.assertEqual(sorted(set(RANGES) - set(files)), [], "an exception for a file that is gone")
+
+    def test_every_requirements_file_names_exact_versions(self) -> None:
+        files = requirements()
+        self.assertGreater(len(files), 5)
+        self.assertEqual(unpinned(files), [])
+        for line in ("eth-account", "x402[evm,requests]", "httpx>=0.28", "uvicorn==0.38.*"):
+            self.assertEqual(unpinned({"r.txt": f"# a word\n{line}\nhttpx==0.28.1\n"}), [f"r.txt: {line}"])
+
+    def test_a_range_a_second_zod_and_a_viem_without_its_ws_are_found(self) -> None:
+        good, fixture, buyer = manifests(), "agent/conformance/fixtures/mcp-tool/package.json", "examples/buyer/package.json"
+        plants: list[tuple[str, Any, str]] = [
+            ("a range", lambda f: f[fixture]["dependencies"].update(zod="^3.0.0"), f"{fixture}: zod ^3.0.0 is no exact"),
+            ("a second zod", lambda f: f[fixture]["dependencies"].update(zod="4.6.5"), f"{fixture}: zod 4.6.5, not "),
+            ("the buyer's ws", lambda f: f[buyer].pop("overrides"), f"{buyer}: viem "),
+        ]
+        for what, plant, says in plants:
+            with self.subTest(what):
+                files = copy.deepcopy(good)
+                plant(files)
+                self.assertTrue(any(line.startswith(says) for line in loose(files)), loose(files))
 
 
 if __name__ == "__main__":
