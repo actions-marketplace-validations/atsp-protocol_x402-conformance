@@ -66,7 +66,7 @@ Pin `x402-conformance==2.2.0`, `x402-conformance-svm@2.2.0` or the Action at `@v
 A program that buys: [examples/buyer](https://github.com/atsp-protocol/x402-conformance/tree/main/examples/buyer) has a whole one to copy, in JavaScript and in Python.
 
 <!-- docs-aligned:counts -->
-The catalogue has 161 checks in 11 families: 54 normative, 67 security profile and 40 resilience ([docs/COVERAGE.md](https://github.com/atsp-protocol/x402-conformance/blob/main/docs/COVERAGE.md)); 3 cells of the coverage are open ([the list](https://github.com/atsp-protocol/x402-conformance/blob/main/docs/COVERAGE.md#open-cells)). The contract, `proofline.json`, has 523 tasks and 3057 acceptance criteria; 438 tasks are claimed done, and CI holds each of them to every criterion ([docs/VV.md](https://github.com/atsp-protocol/x402-conformance/blob/main/docs/VV.md)).
+The catalogue has 161 checks in 11 families: 54 normative, 67 security profile and 40 resilience ([docs/COVERAGE.md](https://github.com/atsp-protocol/x402-conformance/blob/main/docs/COVERAGE.md)); 3 cells of the coverage are open ([the list](https://github.com/atsp-protocol/x402-conformance/blob/main/docs/COVERAGE.md#open-cells)). The contract, `proofline.json`, has 523 tasks and 3057 acceptance criteria; 439 tasks are claimed done, and CI holds each of them to every criterion ([docs/VV.md](https://github.com/atsp-protocol/x402-conformance/blob/main/docs/VV.md)).
 <!-- /docs-aligned:counts -->
 
 Every check, its spec text and its fix: [docs/COVERAGE.md](https://github.com/atsp-protocol/x402-conformance/blob/main/docs/COVERAGE.md) and
@@ -76,7 +76,7 @@ Every check, its spec text and its fix: [docs/COVERAGE.md](https://github.com/at
 <p><strong>You never need CI to run the checks.</strong> An agent runs every check straight from the command line (the quickstart above, <code>npx</code> or <code>pipx</code>, nothing to install) and gets a full report — no CI, no account, no keys, no chain. You add CI <em>only</em> if you want the checks to <strong>re-run automatically when you ship a new release</strong>; getting listed on the <a href="https://atsp-protocol.github.io/x402-conformance/matrix/">conformance matrix</a> is a further, optional step on top of that. In the flow below, the conformance run is the <code>test</code> step alone — everything to its right (the pull request, your CI) only sets up those automatic re-runs; stop after <code>test</code> and you still have your report.</p>
 <p align="center"><img src="https://atsp-protocol.github.io/x402-conformance/readme/flow.svg" width="100%" alt="Your agent sets it up, you decide: you say one line, the agent looks, tests and opens a pull request, you merge, CI runs, the agent reports."></p>
 <p>The diagram above is the full set-up, end to end. But the <strong>conformance run</strong> is only the agent's part, and it needs no CI. Here are the two pieces, pulled apart:</p>
-<p align="center"><img src="https://atsp-protocol.github.io/x402-conformance/readme/apart.svg" width="100%" alt="Runs now, no CI: you say one line, the agent looks and tests, and the report is there. Optional, set up once and then automatic: the agent opens a pull request, you merge, your CI runs the checks again on each release, and you can be listed on the matrix."><br><sub>Custom runs and advisory <a href="https://atsp-protocol.github.io/x402-conformance/legal/support/">by arrangement</a>.</sub></p>
+<p align="center"><img src="https://atsp-protocol.github.io/x402-conformance/main/readme/apart.svg" width="100%" alt="Runs now, no CI: you say one line, the agent looks and tests, and the report is there. Optional, set up once and then automatic: the agent opens a pull request, you merge, your CI runs the checks again on each release, and you can be listed on the matrix."><br><sub>Custom runs and advisory <a href="https://atsp-protocol.github.io/x402-conformance/legal/support/">by arrangement</a>.</sub></p>
 
 **The adoption workflow is machine-readable: [`agent/adopt.json`](https://github.com/atsp-protocol/x402-conformance/blob/main/agent/adopt.json).** Give your agent this line:
 
@@ -90,7 +90,7 @@ argv arrays, and consents and stop rules are in the file ([schema](https://githu
 
 <!-- matrix:start -->
 
-Categories: Facilitators (1), Service providers (8), SDKs and libraries (0), Clients and wallets (0), MCP tools (0). 1 of them waits for its first run and is not in the table below. The category tabs on the Pages matrix and rows.json use the CATEGORIES table in tools/matrix_rows.py.
+Categories: Facilitators (3), Service providers (8), SDKs and libraries (0), Clients and wallets (0), MCP tools (0). 3 of them wait for their first run and are not in the table below. The category tabs on the Pages matrix and rows.json use the CATEGORIES table in tools/matrix_rows.py.
 
 Projects listed with their consent. A listing means the checks its run exercised passed; checks are mappings to spec text, and a listing is not a certification of x402 conformance. A row shows the latest version whose run passed every check it ran. Generated by `python3 tools/matrix_rows.py --write`; the full table is on the [Pages matrix](https://atsp-protocol.github.io/x402-conformance/matrix/) and in [docs/MATRIX.md](https://github.com/atsp-protocol/x402-conformance/blob/main/docs/MATRIX.md).
 

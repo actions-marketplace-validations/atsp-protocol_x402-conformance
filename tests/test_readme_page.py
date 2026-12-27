@@ -65,8 +65,9 @@ class ReadmePage(unittest.TestCase):
             self.assertEqual(used & {"script", "image", "foreignObject", "use", "a"}, set(), name)
             bare = svg.replace("http://www.w3.org/2000/svg", "")
             self.assertNotRegex(bare, r"https?:|url\((?!#)|@import|\son\w+=", name)
-            self.assertIn(f"{P.SITE}readme/{name}", readme)
-        asked = re.findall(rf"{re.escape(P.SITE)}(readme/[\w./-]+)", readme)
+            # a picture that the latest release does not have answers below main/ alone: the site in front is that release's
+            self.assertIn(f"{P.SITE}{'main/' if name == 'apart.svg' else ''}readme/{name}", readme)
+        asked = re.findall(rf"{re.escape(P.SITE)}(?:main/)?(readme/[\w./-]+)", readme)
         self.assertEqual(sorted(set(asked)), sorted(f"readme/{n}" for n in files))
         for rel in asked:
             self.assertTrue(os.path.isfile(os.path.join(ROOT, "docs", "site", rel)), f"{rel} is asked for and not on the site")
@@ -74,6 +75,23 @@ class ReadmePage(unittest.TestCase):
             self.assertIn(f'alt="{words}"', readme)
         for name in ("402.svg", "receipt.svg", "flow.svg", "apart.svg"):
             self.assertIn("@media (prefers-reduced-motion:reduce){*{animation:none!important}}", files[name])
+
+    def missing_in_front(self, readme: str) -> list[str]:
+        """The site's pictures that a page asks for in front and that the latest release's site does not have (pages.yml)."""
+        with open(os.path.join(ROOT, "matrix", "queue", "suite.json"), encoding="utf-8") as f:
+            tag = json.load(f)["tag"]
+        has = subprocess.run(["git", "ls-tree", "-r", "--name-only", tag, "docs/site/"], cwd=ROOT, capture_output=True,
+                             text=True, check=True).stdout.split()
+        self.assertIn("docs/site/readme/402.svg", has)
+        return sorted({p for p in re.findall(rf"{re.escape(P.SITE)}(?!main/)([\w./-]+\.(?:svg|png))", readme)
+                       if not p.startswith("badge/") and f"docs/site/{p}" not in has})
+
+    def test_a_picture_that_the_latest_release_does_not_have_is_asked_for_below_main(self) -> None:
+        readme = P.read(ROOT, "README.md")
+        self.assertEqual(self.missing_in_front(readme), [])
+        # as readme/apart.svg stood on 27 December 2026, with a hole in the page; the name is one that no release has
+        planted = f'{readme}<img src="{P.SITE}readme/none-has-it.svg">'
+        self.assertEqual(self.missing_in_front(planted), ["readme/none-has-it.svg"])
 
     def test_the_two_pictures_say_different_faults_in_turn_each_with_a_check_of_ours(self) -> None:
         with open(os.path.join(ROOT, "agent", "catalog.json"), encoding="utf-8") as f:

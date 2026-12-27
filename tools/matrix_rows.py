@@ -866,12 +866,14 @@ def page(rows: list[dict[str, object]], root: str) -> tuple[str, str]:
         badge = (f'<img src="../badge/{esc(v["slug"])}.svg" alt="{ALT}">' if v.get("tier") else "-")
         run_link = (f'<a href="{esc(v["evidence"])}">run {esc(v["last_run"])}</a>' if v.get("evidence") else "-")
         att_link = (f'<a href="{esc(v["attestation"])}">attestation</a>' if v.get("attestation") else "-")
+        count = (f'{esc(v["checks_passed"])} of {esc(v["checks_applicable"])}{esc(count_note(v))}'
+                 if v.get("checks_applicable") else "-")   # no run yet
         checks = "".join(f'<li>{esc(c["id"])}: {esc(c["status"])}</li>' for c in v.get("checks") or [])
         body.append(
             f'<tr id="{esc(v["slug"])}" class="data-row" data-cat="{esc(v["category"])}" '
             f'data-net="{esc(" ".join(v.get("networks") or []))}" data-lang="{esc(" ".join(v.get("languages") or []))}" '
             f'data-how="{esc(v["how"])}"><td>{name}</td><td>{chips or "-"}</td><td>{esc(v["how"])}</td>'
-            f'<td>{esc(v.get("checks_passed"))} of {esc(v.get("checks_applicable"))}{esc(count_note(v))}</td>'
+            f'<td>{count}</td>'
             f'<td>{esc(v["tested_with"])}</td><td>{esc(v.get("last_run") or "-")}</td><td>{badge}</td></tr>')
         body.append(
             f'<tr class="drawer-row" data-cat="{esc(v["category"])}"><td colspan="7">'
