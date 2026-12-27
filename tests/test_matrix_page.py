@@ -89,6 +89,14 @@ class Columns(unittest.TestCase):
         self.assertIn("run-link", html)
         self.assertRegex(html, r'<ul class="checks"><li>S0:')
 
+    def test_a_row_that_waits_for_its_first_run_shows_a_dash_and_no_count(self):
+        with open(os.path.join(ROOT, "docs", "site", "matrix", "index.html"), encoding="utf-8") as f:
+            rows = re.findall(r'<tr id="[^"]+" class="data-row".*?</tr>', f.read(), re.S)
+        counts = [re.findall(r"<td>(.*?)</td>", r, re.S)[3] for r in rows]
+        self.assertGreater(len(counts), 5)
+        for c in counts:
+            self.assertRegex(c, r"^(-|\d+ of \d+( \(.*\))?)$")
+
     def test_search_and_the_three_filters_exist(self):
         html = page_html()
         self.assertIn('id="q"', html)

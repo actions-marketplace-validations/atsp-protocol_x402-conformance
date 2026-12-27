@@ -327,6 +327,9 @@ def page(old: str, alt: dict[str, str], version: str) -> str:
         raise ValueError("README.md lacks its badges, the line under them or the heading 'What it checks' or 'For agents'")
     flat = " ".join(badges)
     img = SITE + os.path.basename(PICTURES) + "/"
+    # The site in front is the latest release's (pages.yml); what came in since stands below main/. This picture is newer
+    # than 2.2.0, so the front has none yet, and below main/ it answers now and after each release.
+    since = SITE + "main/" + os.path.basename(PICTURES) + "/"
     top = (f'<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="{img}title-dark.svg">'
            f'<img src="{img}title-light.svg" width="560" alt="x402 Conformance"></picture></h1>'
            '<p align="center"><strong>Find out what your paid API does when a payment goes wrong, before a buyer does.'
@@ -349,7 +352,7 @@ def page(old: str, alt: dict[str, str], version: str) -> str:
            f'<p align="center"><img src="{img}flow.svg" width="100%" alt="{html.escape(alt["flow"])}"></p>\n'
            "<p>The diagram above is the full set-up, end to end. But the <strong>conformance run</strong> is only the agent's "
            "part, and it needs no CI. Here are the two pieces, pulled apart:</p>\n"
-           f'<p align="center"><img src="{img}apart.svg" width="100%" alt="{html.escape(alt["apart"])}"><br>'
+           f'<p align="center"><img src="{since}apart.svg" width="100%" alt="{html.escape(alt["apart"])}"><br>'
            f'<sub>Custom runs and advisory <a href="{SITE}legal/support/">by arrangement</a>.</sub></p>\n\n')
     for heading, first, new in ((FAMILIES, "receipt", slip), (AGENTS, "flow", way)):
         # what stands there already: the block up to the first empty line, when it holds this picture

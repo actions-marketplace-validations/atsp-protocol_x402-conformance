@@ -215,12 +215,12 @@ Listed projects display the badge in their README with the line "Conformance tes
 
 | by | accepted projects |
 |---|---|
-| total | 9 accepted, 8 with results |
+| total | 11 accepted, 8 with results |
 | tier | Live unpaid (project CI) 4, Maintainer-verified (facilitator) 1, Maintainer-verified (live unpaid) 2, Maintainer-verified (live) 1 |
-| type | facilitator-hosted 1, merchant-paid-api 8 |
-| chain | Base 2, EVM 2, Nano 1, Stellar 1, Sui 1, none 2 |
-| language | JavaScript 4, Python 1, TypeScript 5, none 2 |
-| environment | live-not-run 6, testnet 3 |
+| type | facilitator-hosted 3, merchant-paid-api 8 |
+| chain | Base 2, EVM 4, Nano 1, SVM 1, Stellar 1, Sui 1, none 2 |
+| language | JavaScript 4, Python 2, TypeScript 6, none 2 |
+| environment | live-not-run 6, testnet 5 |
 
 **Accepted projects with evidence**
 
