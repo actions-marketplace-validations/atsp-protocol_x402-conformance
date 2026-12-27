@@ -347,7 +347,7 @@
   "K93": "it takes a payment service that reads the payer's own terms; the build with this fault is run by tests/test_facilitator_command.py",
   "K94": "It takes a caller that hangs up in the middle of its request, and then the program ends: there is no result of a run to compare. ts/test/cut-off.test.ts hangs up on each server, as a program of its own.",
   "K95": "No project is asked by it: it is how the parity command makes its own Python environment. tests/test_parity.py looks at that environment.",
-  "K96": "It takes a program beside the run that speaks to the suite's own relay, and no project's result differs by it. ts/test/upstream.test.ts asks such a relay for another host."
+  "K96": "It takes a program, or a web page, beside the run that speaks to the suite's own relay, and no project's result differs by it. ts/test/upstream.test.ts asks such a relay for another host."
  },
  "known_faults_that_no_row_differs_by": {
   "K36": "The fault was in our advice. The shop that follows it is the same shop on every release, and the book shows it on each.",

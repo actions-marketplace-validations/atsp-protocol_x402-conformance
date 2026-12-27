@@ -31,7 +31,7 @@ import { encodePaymentSignatureHeader, exactOffer, facilitatorCallsSince, type O
 import { answered, noWord } from "./no-word.js";
 import { fetchNoFollow, isRedirect, redirectDetail } from "./nofollow.js";
 import { requestsOf } from "./request-lines.js";
-import { behind, handOn, originOf, upstreamFailed } from "./upstream.js";
+import { behind, handOn, headersOf, originOf, upstreamFailed } from "./upstream.js";
 export const PAYMENT_IDENTIFIER = "payment-identifier";
 /** XC-136: the reason R12, R13, R20a and R20c give when the route's 402 does not declare payment-identifier. */
 export const NOT_DECLARED = "the route's 402 does not declare the payment-identifier extension, so this check was not graded";
@@ -314,8 +314,7 @@ export async function checkClientRetry(client: RetryingClient, url: string, doub
   const answersBefore = double.settleAnswers;
   const proxy = http.createServer(async (rq, rs) => {
     const sig = rq.headers["payment-signature"];
-    const headers: Record<string, string> = {};
-    for (const [k, v] of Object.entries(rq.headers)) if (typeof v === "string" && k !== "host") headers[k] = v;
+    const headers = headersOf(rq);
     if (typeof sig === "string") {
       let p: any = null;
       try { p = decodePaymentSignatureHeader(sig); } catch { p = null; }

@@ -14,7 +14,7 @@ import type { Double } from "./double.js";
 import type { Result } from "./probe.js";
 import { notApplicable, type ClientSigningOptions } from "./client-offers.js";
 import { fetchNoFollow, isRedirect, redirectDetail } from "./nofollow.js";
-import { behind, handOn, originOf, upstreamFailed } from "./upstream.js";
+import { behind, handOn, headersOf, originOf, upstreamFailed } from "./upstream.js";
 
 export const C10 = "C10 client: the extensions it was offered are in its payment, with the info it received unchanged (V2, extensions)";
 
@@ -52,8 +52,7 @@ export async function checkClientEchoesExtensions(client: EchoClient, url: strin
   const payments: { extensions: string[]; problems: string[] }[] = [];
   let routeRedirect: { status: number; location: string | null } | null = null;
   const proxy = http.createServer(async (rq, rs) => {
-    const headers: Record<string, string> = {};
-    for (const [k, v] of Object.entries(rq.headers)) if (typeof v === "string" && k !== "host") headers[k] = v;
+    const headers = headersOf(rq);
     const sig = headers["payment-signature"];
     if (sig !== undefined && offered) {
       let sent: unknown;

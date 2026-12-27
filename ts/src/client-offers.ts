@@ -39,7 +39,7 @@ import { V1_NAMES } from "./client-version.js";
 import { askMoreOffers } from "./client-offers-more.js";
 
 import { fetchNoFollow, isRedirect, redirectDetail } from "./nofollow.js";
-import { behind, handOn, originOf, upstreamFailed } from "./upstream.js";
+import { behind, handOn, headersOf, originOf, upstreamFailed } from "./upstream.js";
 /** The client's own configuration: the networks it pays on, and its maximum per payment in atomic units. */
 export interface OfferPolicy { networks: string[]; maxAmount: string;
   /** The most it deposits for one batch-settlement offer, in atomic units, if it holds deposits to a limit (a deposit may be a multiple of the price). */
@@ -201,8 +201,7 @@ export async function checkClientOfferPolicy(client: OfferClient, url: string, d
   let foreign: Record<string, string> | undefined;
   const payments: { index: number; network: string; amount: string; within_policy: boolean }[] = [];
   const proxy = http.createServer(async (rq, rs) => {
-    const headers: Record<string, string> = {};
-    for (const [k, v] of Object.entries(rq.headers)) if (typeof v === "string" && k !== "host") headers[k] = v;
+    const headers = headersOf(rq);
     // XC-144: a V1 payment comes in X-PAYMENT (V1 5.2) and names no offer, so its signed value says which it pays.
     const sig = plan ? rq.headers["x-payment"] ?? rq.headers["payment-signature"] : rq.headers["payment-signature"];
     if (plan && typeof sig === "string") {

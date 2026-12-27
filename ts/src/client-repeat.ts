@@ -12,7 +12,7 @@ import type { Result } from "./probe.js";
 import { notApplicable, type ClientSigningOptions } from "./client-offers.js";
 import { nameOfPayment } from "./payment-name.js";
 import { fetchNoFollow, isRedirect, redirectDetail } from "./nofollow.js";
-import { behind, handOn, originOf, upstreamFailed } from "./upstream.js";
+import { behind, handOn, headersOf, originOf, upstreamFailed } from "./upstream.js";
 
 export const C11 = "C11 client: it stops paying a seller that answers 402 to every paid request (at most two payments for one call)";
 /** A retry with a fresh payment after one refusal is common and reasonable; a third payment is not. */
@@ -36,8 +36,7 @@ async function call(client: RepeatClient, target: URL, answer: "unpaid" | "busy"
   let requests = 0, stopped = false, byText = false;
   let routeRedirect: { status: number; location: string | null } | null = null;
   const proxy = http.createServer(async (rq, rs) => {
-    const headers: Record<string, string> = {};
-    for (const [k, v] of Object.entries(rq.headers)) if (typeof v === "string" && k !== "host") headers[k] = v;
+    const headers = headersOf(rq);
     const sent = headers["payment-signature"] ?? headers["x-payment"];
     if (sent !== undefined) {
       const is = nameOfPayment(sent);

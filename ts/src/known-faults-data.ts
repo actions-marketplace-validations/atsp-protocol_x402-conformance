@@ -2584,7 +2584,7 @@ export const DATA: unknown = {
     "x402conf-svm probe --retry",
     "x402conf-svm probe --full"
    ],
-   "wrong": "The suite stands between a buyer's program and a shop on your own machine, and takes each request on to the shop. While a run lasted, a program on your own machine could have such a request sent to another host, with the test payment in its headers. No verdict was wrong by it.",
+   "wrong": "The suite stands between a buyer's program and a shop on your own machine, and takes each request on to the shop. While a run lasted, a program on your own machine, or a web page open in its browser that had found the port, could have such a request sent to another host, with what it carried: the test payment, or cookies that another site on your machine had set. Such cookies could reach the shop itself as well. The other host's answer came back under the suite's own address. No verdict was wrong by it.",
    "mended_in": "2.2.0",
    "task": "XC-520",
    "tests": [

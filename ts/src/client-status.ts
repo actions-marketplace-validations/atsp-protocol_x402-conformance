@@ -14,7 +14,7 @@ import type { Double } from "./double.js";
 import type { Result } from "./probe.js";
 
 import { fetchNoFollow, isRedirect, redirectDetail } from "./nofollow.js";
-import { behind, handOn, originOf, upstreamFailed } from "./upstream.js";
+import { behind, handOn, headersOf, originOf, upstreamFailed } from "./upstream.js";
 /** A client under test: it fetches `url` with its own payment handling and returns what it hands its caller. */
 export type PayingClient = (url: string) => Promise<Response>;
 
@@ -51,10 +51,8 @@ export async function checkClientHandles402(client: PayingClient, url: string, d
   const proxy = http.createServer(async (rq, rs) => {
     const entry = { paid: typeof rq.headers["payment-signature"] === "string", status: 0, offer: false };
     seen.push(entry);
-    const headers: Record<string, string> = {};
-    for (const [k, v] of Object.entries(rq.headers)) {
-      if (typeof v === "string" && !["host", "connection", "content-length", "transfer-encoding"].includes(k)) headers[k] = v;
-    }
+    const headers = headersOf(rq);
+    for (const k of ["connection", "content-length", "transfer-encoding"]) delete headers[k];
     try {
       const chunks: Buffer[] = [];
       for await (const c of rq) chunks.push(c as Buffer);

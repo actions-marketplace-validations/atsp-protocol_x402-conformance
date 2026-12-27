@@ -1,4 +1,4 @@
-import type { Server } from "node:http";
+import type { IncomingMessage, Server } from "node:http";
 import type { AddressInfo } from "node:net";
 // Small helpers for the suite's own loopback proxies and argument handling (CodeQL first run on main, 17 Dec 2026).
 
@@ -19,6 +19,15 @@ export function behind(asked: string | undefined, shop: string | URL): URL {
   at.pathname = query < 0 ? line : line.slice(0, query);
   at.search = query < 0 ? "" : line.slice(query);
   return at;
+}
+
+/** The headers a relay takes on to the shop: those of the request but host, and of a browser's request (it alone has Sec-Fetch-Site, and no page
+ * can take that away) no cookie. A web page can send the user's browser to a relay, and the browser adds every cookie it holds for 127.0.0.1,
+ * whichever program there set it. A program that is no browser sends the cookies its maker gave it, and they go on. */
+export function headersOf(rq: IncomingMessage): Record<string, string> {
+  const headers: Record<string, string> = {}, browser = rq.headers["sec-fetch-site"] !== undefined;
+  for (const [k, v] of Object.entries(rq.headers)) if (typeof v === "string" && k !== "host" && !(browser && k === "cookie")) headers[k] = v;
+  return headers;
 }
 
 /** The text a loopback proxy sends to the client under test when its upstream fetch fails. Fixed: the cause (which can

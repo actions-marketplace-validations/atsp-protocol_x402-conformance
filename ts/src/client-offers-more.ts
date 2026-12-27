@@ -26,7 +26,7 @@ import { decodePaymentRequiredHeader, decodePaymentSignatureHeader, encodePaymen
 import { fetchNoFollow } from "./nofollow.js";
 import { UNKNOWN_SCHEME } from "./client-scheme.js";
 import { domainOf, signedBy } from "./signer.js";
-import { behind, handOn, originOf, trimTrailing, upstreamFailed } from "./upstream.js";
+import { behind, handOn, headersOf, originOf, trimTrailing, upstreamFailed } from "./upstream.js";
 
 const DECIMALS = "an offer over the maximum that names extra.decimals 30";
 const TEN_MINUTES = 600n;
@@ -75,8 +75,7 @@ function headerFor(required: any, unpadded = false): string {
 async function call(client: (url: string) => Promise<Response>, target: URL, network: string, q: Question) {
   let unpaid = 0, paid: string | undefined, signed: string | undefined;
   const proxy = http.createServer(async (rq, rs) => {
-    const headers: Record<string, string> = {};
-    for (const [k, v] of Object.entries(rq.headers)) if (typeof v === "string" && k !== "host") headers[k] = v;
+    const headers = headersOf(rq);
     const sent = headers["payment-signature"];
     if (sent !== undefined) {
       const p = read(sent), what = q.outside(p), over = what !== null;

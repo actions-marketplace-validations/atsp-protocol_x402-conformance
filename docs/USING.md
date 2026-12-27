@@ -360,6 +360,11 @@ one paid call with your client, to the address in `X402_RESOURCE_URL`, and may p
 | `{"value": ...}` | resolved with anything else |
 | `{"error": "..."}`, or a code other than 0 | rejected |
 
+While a run lasts, the suite listens on a port of your own machine. Any program there, or a web page in your browser that knows the port,
+can ask it too, and what it sends counts as your client's. Run it where nothing else asks.
+Cookies that a browser adds are not handed on to the shop, so a browser that is your client comes to it without any; a client that is no
+browser keeps its own. A browser is known by its Sec-Fetch-Site header, which those from before 2023 may not send.
+
 Two whole programs to copy make that one call: [`examples/buyer/pay-once.mjs`](../examples/buyer/pay-once.mjs) in JavaScript and
 [`examples/buyer/pay_once.py`](../examples/buyer/pay_once.py) in Python. Each keeps its signed payment on disk before it sends it, pays
 on one network, in one token and up to one amount, and makes a key that holds nothing unless you give it one. Both pass every check that

@@ -108,7 +108,9 @@ settled once and the retry must get the earlier result or a `PAYMENT-RESPONSE` n
 ([example/retry-server.ts](https://github.com/atsp-protocol/x402-conformance/blob/main/ts/example/retry-server.ts); shown by `ts/test/retry.test.ts`);
 with no record it pays twice. R20d sends a payment again whose first try died in the verification, before anything was
 settled: it must be served and charged once (a warning). `checkClientRetry(client, url, double)` grades a client's own retry the same way: it must
-resend the payment or keep the payment id.
+resend the payment or keep the payment id. While a run lasts, the suite listens on a port of your own
+machine. Any program there, or a web page in your browser that knows the port, can ask it
+too, and what it sends counts as your client's. Run it where nothing else asks.
 
 **From code only: R12, R13, R15, R16, R16a, R22, R23, R24 and C1 to C3 (1.5.0), and R21 (1.7.0).** These checks are exports of the
 package, not commands: the CLI, the Action, `runConformance`, the pytest plugin and the MCP server don't run them. Each

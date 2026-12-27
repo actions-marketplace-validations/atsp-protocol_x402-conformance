@@ -122,3 +122,28 @@ test("no relay in src/ makes an address out of a whole request line", () => {
   const found = fs.readdirSync(SRC).filter((f) => f.endsWith(".ts") && /new URL\(rq\.url[^)]*, *target\)/.test(fs.readFileSync(path.join(SRC, f), "utf8")));
   assert.deepEqual(found, []);
 });
+
+// 27 Dec 2026, by a browser: a page that knew the relay's port sent the user's browser there, and a cookie of another program on 127.0.0.1 reached the shop.
+test("a relay takes no cookie of a browser to the shop, and a program's own cookie as it came", async () => {
+  const got: Record<string, unknown>[] = [], double = await startDouble(0);
+  const shop = http.createServer((q, r) => { got.push({ cookie: q.headers.cookie, site: q.headers["sec-fetch-site"], mode: q.headers["sec-fetch-mode"], mine: q.headers["x-mine"] }); r.end("{}"); });
+  await new Promise<void>((ok) => shop.listen(0, "127.0.0.1", ok));
+  try {
+    await checkClientEchoesExtensions(async (url) => {
+      const ask = (headers: Record<string, string>) => new Promise<void>((ok, no) => http.get(url, { headers }, (r) => { r.resume(); r.on("end", () => ok()); }).on("error", no));
+      for (const site of ["cross-site", "same-site", "none"]) await ask({ "sec-fetch-site": site, "x-mine": "1", cookie: "other_app=secret" });
+      await ask({ cookie: "login=mine" });
+      return fetch(url, { headers: { cookie: "login=mine" } });   // Node's own fetch has a Sec-Fetch-Mode, and no Sec-Fetch-Site
+    }, `http://127.0.0.1:${(shop.address() as AddressInfo).port}/paid`, double);
+    assert.deepEqual(got.slice(0, 3).map((g) => [g.cookie, g.site, g.mine]), ["cross-site", "same-site", "none"].map((site) => [undefined, site, "1"]));
+    assert.deepEqual(got.slice(3).map((g) => [g.cookie, g.site]), [["login=mine", undefined], ["login=mine", undefined]]);
+    assert.equal(got[4].mode, "cors");
+  } finally { shop.closeAllConnections(); shop.close(); await double.close(); }
+});
+
+test("every relay in src/ takes its headers from the one function", () => {
+  const read = (f: string) => fs.readFileSync(path.join(SRC, f), "utf8");
+  const relays = fs.readdirSync(SRC).filter((f) => /await fetchNoFollow\(behind\(rq\.url/.test(read(f)));
+  assert.equal(relays.length, 11, relays.join());
+  assert.deepEqual(relays.filter((f) => !read(f).includes("headersOf(rq)") || read(f).includes("Object.entries(rq.headers)")), []);
+});

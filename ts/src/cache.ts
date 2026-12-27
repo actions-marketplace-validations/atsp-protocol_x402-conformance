@@ -14,7 +14,7 @@ import { ASKS_OF_GET, seenByGet, type GetLook } from "./head.js";
 import { answered, noWord, NO_WORD } from "./no-word.js";
 import { fetchNoFollow, isRedirect, redirectDetail } from "./nofollow.js";
 import { encodePaymentSignatureHeader, exactOffer, facilitatorCallsSince, type OperatorPermission, REFUSED, refusedBeforeFacilitator, whyNotPaid } from "./signer.js";
-import { behind, upstreamFailed } from "./upstream.js";
+import { behind, headersOf, upstreamFailed } from "./upstream.js";
 export const R17 = "R17 an unpaid request for a paid URL through a shared cache gets 402: paid responses are private or "
   + "no-store, or vary on the payment header";
 
@@ -51,8 +51,8 @@ async function startCache(target: URL) {
       rs.writeHead(hit.status, { ...hit.headers, "x-cache": "HIT" });
       return rs.end(hit.body);
     }
-    const headers: Record<string, string> = {};
-    for (const [k, v] of Object.entries(rq.headers)) if (typeof v === "string" && k !== "host" && k !== "connection") headers[k] = v;
+    const headers = headersOf(rq);
+    delete headers.connection;
     // The request's own body goes on to the route (a POST route's JSON body, XC-145); GET and HEAD carry none.
     const chunks: Buffer[] = [];
     try { for await (const c of rq) chunks.push(c as Buffer); } catch { return; }   // its sender is gone, and there is nobody to answer
