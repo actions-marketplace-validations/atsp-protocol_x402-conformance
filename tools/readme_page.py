@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""The head of README.md and its three pictures (XC-530).
+"""The head of README.md, the words on top of its part for agents, and its four pictures (XC-530).
 
-    python3 tools/readme_page.py --write [--root DIR]   puts the head, the line for machines and the three pictures into
-                                                        README.md, and draws the pictures
+    python3 tools/readme_page.py --write [--root DIR]   puts the head, the line for machines, the words for
+                                                        agents and the pictures into README.md, and draws them
     python3 tools/readme_page.py --check [--root DIR]   exit 1 when README.md or a picture is not what --write makes
 
 Everything from "Open conformance and safety checks" down stays word for word; run twice, it changes nothing. The badges and the
 line below them are taken from the page as it stands, so another tool may still change them; the badges share one line, because
 the page has a limit of 120 (XC-292).
 Two of the pictures are drawn from two recorded runs of the demo, evidence/readme-demo/: a verdict, the count and the exit code
-in them come from there and are never typed. The third shows who does what when an agent adds the suite. They stand on the
+in them come from there and are never typed. The third shows who does what when an agent adds the suite, the fourth which
+part of that is the run itself and needs no CI. They stand on the
 site at fixed addresses, since the same text is the page on PyPI.
 No script and no outside font in them; nothing moves for a reader who asks for reduced motion."""
 from __future__ import annotations
@@ -29,7 +30,7 @@ BODY = "Open conformance and safety checks"
 FAMILIES, AGENTS = "## What it checks\n", "## For agents\n"   # a picture stands right under each: the page has a limit of lines
 MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace"
 SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif"
-# One set of colours for all three pictures: paper, its edge, black, grey, the red of a fault and the green of its mend.
+# One set of colours for all pictures: paper, its edge, black, grey, the red of a fault and the green of its mend.
 PAPER, EDGE, INK, GREY, RED, GREEN = "#f7f5f0", "#ddd8cc", "#1b1c1e", "#77756d", "#d24a3a", "#1f7a4d"
 # What each of the demo's checks looks at, in words that fit a receipt.
 WORDS = {"R0": "asks for payment", "R1": "serves when paid", "R2": "same payment again", "R3": "payment never answers",
@@ -245,6 +246,49 @@ def flow() -> str:
             f"<title>{FLOW}</title><style>{css}</style>" + "".join(out) + "</svg>\n")
 
 
+APART = ("Runs now, no CI: you say one line, the agent looks and tests, and the report is there. Optional, set up once "
+         "and then automatic: the agent opens a pull request, you merge, your CI runs the checks again on each release, "
+         "and you can be listed on the matrix.")
+
+
+def apart() -> str:
+    """The two pieces of the way above, pulled apart: the run, which is whole without CI, and what makes it come again."""
+    out = [f'<rect x="1" y="1" width="998" height="462" rx="15" fill="{PAPER}" stroke="{EDGE}" stroke-width="2"/>']
+
+    def lane(y: int, height: int, tag: str, steps: tuple[str, ...], extra: str = "") -> None:
+        out.append(f'<rect x="22" y="{y}" width="956" height="{height}" rx="10" fill="#ffffff" stroke="{EDGE}" '
+                   f'stroke-width="2" {extra}/>' + text(46, y + 34, tag, 15, GREY, SANS, 600, extra='letter-spacing=".6"'))
+        x = 46.0
+        for i, name in enumerate(steps):
+            mine, last = name.startswith("you:"), name.startswith("report")
+            wide = round(len(name) * 9.3 + (54 if mine else 36), 1)
+            if i:
+                out.append(text(x - 17, y + 78, "\u2192", 19, GREY, SANS, 400, "middle"))
+            if x + wide > 954:   # the lane is full: on the next line
+                x, y = 46.0, y + 56
+            out.append(f'<rect x="{x}" y="{y + 50}" width="{wide}" height="42" rx="21" fill="#ffffff" stroke="{EDGE}" '
+                       'stroke-width="2"/>'
+                       + (f'<circle cx="{x + 22}" cy="{y + 71}" r="6" fill="{RED}"/>' if mine else "")
+                       + text(x + wide / 2 + (9 if mine else 0), y + 77, name, 18, INK, SANS, 700 if mine or last else 400,
+                              "middle"))
+            x = round(x + wide + 34, 1)
+
+    lane(22, 172, "RUNS NOW \u00b7 NO CI", ("you: one line", "agent: look", "agent: test", "report \u2713"))
+    out.append(f'<rect x="46" y="130" width="908" height="4" rx="2" fill="{EDGE}"/><clipPath id="tr"><rect x="46" y="130" '
+               f'width="908" height="4" rx="2"/></clipPath><g clip-path="url(#tr)"><rect class="s" x="46" y="130" width="908" '
+               f'height="4" fill="{RED}"/></g>'
+               + text(46, 170, "Complete here: no CI, no account, no keys, no chain. "
+                      "Stop after test and you still have your report.", 17, GREY))
+    out.append(text(500, 228, "\u2193 optional \u00b7 only if you want the checks to re-run by themselves", 17, GREY, SANS, 400,
+                    "middle"))
+    lane(250, 188, "SET UP ONCE, THEN AUTOMATIC", ("agent: pull request", "you: merge", "your CI re-runs on each release",
+                                                   "optional: listed on the matrix"), 'stroke-dasharray="7 5"')
+    css = ("@keyframes s{0%{transform:translateX(-908px)}100%{transform:translateX(908px)}}"
+           ".s{animation:s 3.2s linear infinite}@media (prefers-reduced-motion:reduce){*{animation:none!important}}")
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 464" role="img" aria-label="{APART}">'
+            f"<title>{APART}</title><style>{css}</style>" + "".join(out) + "</svg>\n")
+
+
 def title(red: str, ink: str, green: str) -> str:
     """The name: a red x, 402 on its way, and a green Conformance. The colours stand still."""
     stops = "".join(f'<stop offset="{at}" stop-color="{c}"/>'
@@ -267,14 +311,14 @@ def pictures(root: str) -> tuple[dict[str, str], dict[str, str], str]:
     if bug.version != sound.version:
         raise ValueError(f"the two recorded runs are of {bug.version} and {sound.version}")
     drawn = {"402": big_402(bug, sound), "receipt": receipt(bug, sound)}
-    files = {**{f"{k}.svg": v.svg() for k, v in drawn.items()}, "flow.svg": flow(),
+    files = {**{f"{k}.svg": v.svg() for k, v in drawn.items()}, "flow.svg": flow(), "apart.svg": apart(),
              "title-light.svg": title(RED, INK, GREEN),   # on black the same three, lighter
              "title-dark.svg": title("#e8695a", "#e4e8ec", "#4fae7d")}
-    return files, {**{k: v.title for k, v in drawn.items()}, "flow": FLOW}, bug.version
+    return files, {**{k: v.title for k, v in drawn.items()}, "flow": FLOW, "apart": APART}, bug.version
 
 
 def page(old: str, alt: dict[str, str], version: str) -> str:
-    """README.md with the head and the three pictures in; `old` may have them already."""
+    """README.md with the head, the words for agents and the pictures in; `old` may have them already."""
     cut = old.index(BODY)
     head, body = old[:cut], old[cut:]
     badges = [ln for ln in head.split("\n") if ln.startswith("[![")]
@@ -294,11 +338,24 @@ def page(old: str, alt: dict[str, str], version: str) -> str:
     slip = (f'<p align="center"><img src="{img}receipt.svg" width="100%" alt="{html.escape(alt["receipt"])}"><br>'
             f"<sub>Two recorded runs of version {version} on one receipt: our test shop with the bug, and without it."
             "</sub></p>\n\n")
-    way = (f'<p align="center"><img src="{img}flow.svg" width="100%" alt="{html.escape(alt["flow"])}"><br>'
+    way = ("<p><strong>You never need CI to run the checks.</strong> An agent runs every check straight from the command"
+           " line (the quickstart above, <code>npx</code> or <code>pipx</code>, nothing to install) and gets a full "
+           "report \u2014 no CI, no account, no keys, no chain. You add CI <em>only</em> if you want the checks to "
+           "<strong>re-run automatically when you ship a new release</strong>; getting listed on the <a "
+           f'href="{SITE}matrix/">conformance matrix</a> is a further, optional step on top of that. In the flow below, '
+           "the conformance run is the <code>test</code> step alone \u2014 everything to its right (the pull request, "
+           "your CI) only sets up those automatic re-runs; stop after <code>test</code> and you still have your "
+           "report.</p>\n"
+           f'<p align="center"><img src="{img}flow.svg" width="100%" alt="{html.escape(alt["flow"])}"></p>\n'
+           "<p>The diagram above is the full set-up, end to end. But the <strong>conformance run</strong> is only the agent's "
+           "part, and it needs no CI. Here are the two pieces, pulled apart:</p>\n"
+           f'<p align="center"><img src="{img}apart.svg" width="100%" alt="{html.escape(alt["apart"])}"><br>'
            f'<sub>Custom runs and advisory <a href="{SITE}legal/support/">by arrangement</a>.</sub></p>\n\n')
-    for heading, name, new in ((FAMILIES, "receipt", slip), (AGENTS, "flow", way)):
-        body = re.sub(re.escape(heading) + rf'\n?(<p align="center"><img src="{re.escape(img)}{name}\.svg".*?</p>\n\n)?',
-                      lambda _, h=heading, n=new: h + n, body, count=1, flags=re.S)
+    for heading, first, new in ((FAMILIES, "receipt", slip), (AGENTS, "flow", way)):
+        # what stands there already: the block up to the first empty line, when it holds this picture
+        body = re.sub(re.escape(heading) + rf'\n?((?:<p[ >].*\n)*?<p align="center"><img src="{re.escape(img)}{first}\.svg".*\n'
+                      r'(?:<p[ >].*\n)*\n)?',
+                      lambda _, h=heading, n=new: h + n, body, count=1)
     big = f'<p align="center"><img src="{img}402.svg" width="100%" alt="{html.escape(alt["402"])}"></p>'
     return "\n".join([top, '<div align="center">', "", flat, "", links[0], "", "</div>", big, "", machines, "", body])
 

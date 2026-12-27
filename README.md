@@ -46,17 +46,6 @@ A run in which no check ended as pass or fail ends with `2` and says NOTHING WAS
 Pin `x402-conformance==2.2.0`, `x402-conformance-svm@2.2.0` or the Action at `@v2.2.0` if you want a fixed version; `@v2` follows the latest 2.x release.
 <!-- /docs-aligned:pins -->
 
-## For agents
-<p align="center"><img src="https://atsp-protocol.github.io/x402-conformance/readme/flow.svg" width="100%" alt="Your agent sets it up, you decide: you say one line, the agent looks, tests and opens a pull request, you merge, CI runs, the agent reports."><br><sub>Custom runs and advisory <a href="https://atsp-protocol.github.io/x402-conformance/legal/support/">by arrangement</a>.</sub></p>
-
-**The adoption workflow is machine-readable: [`agent/adopt.json`](https://github.com/atsp-protocol/x402-conformance/blob/main/agent/adopt.json).** Give your agent this line:
-
-> Follow https://atsp-protocol.github.io/x402-conformance/agent/adopt.json to add x402-conformance to this project.
-
-It runs the checks, then opens one pull request that adds them to your CI and lists nothing. You merge; the agent never does. Commands are
-argv arrays, and consents and stop rules are in the file ([schema](https://github.com/atsp-protocol/x402-conformance/blob/main/agent/schemas/adopt.schema.json)). A public listing is a second pull request, only if you ask.
-[`agent/index.json`](https://github.com/atsp-protocol/x402-conformance/blob/main/agent/index.json) names the rest, such as the check catalogue; see also [AGENTS.md](https://github.com/atsp-protocol/x402-conformance/blob/main/AGENTS.md) and [llms.txt](https://atsp-protocol.github.io/x402-conformance/llms.txt). Test suites, MCP clients, the Vercel AI SDK, LangChain, Docker and GitLab CI: [docs/USING.md](https://github.com/atsp-protocol/x402-conformance/blob/main/docs/USING.md). <!-- skill -->As a skill, for agents that read the open Agent Skills format (agentskills.io): `npx skills add atsp-protocol/x402-conformance`. That installer is another party's program, Vercel's `skills`, and it reports each install to its maker, without personal data by its own page; set `DISABLE_TELEMETRY=1` to turn that off, which turns off its security audits as well.<!-- /skill -->
-
 ## What it checks
 <p align="center"><img src="https://atsp-protocol.github.io/x402-conformance/readme/receipt.svg" width="100%" alt="Paid for the small one. Got the big one. The answer got lost. The buyer paid again. One order. Three payments. The payment was forged. The answer was yes. The agent had a limit. It paid more. Error 502. Delivered anyway. Would you notice? The receipt of a test shop: 3 of 11 checks passed with the bug, and 11 of 11 without it."><br><sub>Two recorded runs of version 2.2.0 on one receipt: our test shop with the bug, and without it.</sub></p>
 
@@ -82,6 +71,20 @@ The catalogue has 161 checks in 11 families: 54 normative, 67 security profile a
 
 Every check, its spec text and its fix: [docs/COVERAGE.md](https://github.com/atsp-protocol/x402-conformance/blob/main/docs/COVERAGE.md) and
 [docs/FIXES.md](https://github.com/atsp-protocol/x402-conformance/blob/main/docs/FIXES.md). What each one catches: [the guide](https://github.com/atsp-protocol/x402-conformance/blob/main/docs/GUIDE.md#what-it-catches). <!-- corpus count, by tools/corpus_build.py -->The corpus holds 163 recorded failures, each run again by CI: 163 from faulty builds of my own, 0 from other people's stacks.<!-- /corpus count -->
+
+## For agents
+<p><strong>You never need CI to run the checks.</strong> An agent runs every check straight from the command line (the quickstart above, <code>npx</code> or <code>pipx</code>, nothing to install) and gets a full report — no CI, no account, no keys, no chain. You add CI <em>only</em> if you want the checks to <strong>re-run automatically when you ship a new release</strong>; getting listed on the <a href="https://atsp-protocol.github.io/x402-conformance/matrix/">conformance matrix</a> is a further, optional step on top of that. In the flow below, the conformance run is the <code>test</code> step alone — everything to its right (the pull request, your CI) only sets up those automatic re-runs; stop after <code>test</code> and you still have your report.</p>
+<p align="center"><img src="https://atsp-protocol.github.io/x402-conformance/readme/flow.svg" width="100%" alt="Your agent sets it up, you decide: you say one line, the agent looks, tests and opens a pull request, you merge, CI runs, the agent reports."></p>
+<p>The diagram above is the full set-up, end to end. But the <strong>conformance run</strong> is only the agent's part, and it needs no CI. Here are the two pieces, pulled apart:</p>
+<p align="center"><img src="https://atsp-protocol.github.io/x402-conformance/readme/apart.svg" width="100%" alt="Runs now, no CI: you say one line, the agent looks and tests, and the report is there. Optional, set up once and then automatic: the agent opens a pull request, you merge, your CI runs the checks again on each release, and you can be listed on the matrix."><br><sub>Custom runs and advisory <a href="https://atsp-protocol.github.io/x402-conformance/legal/support/">by arrangement</a>.</sub></p>
+
+**The adoption workflow is machine-readable: [`agent/adopt.json`](https://github.com/atsp-protocol/x402-conformance/blob/main/agent/adopt.json).** Give your agent this line:
+
+> Follow https://atsp-protocol.github.io/x402-conformance/agent/adopt.json to add x402-conformance to this project.
+
+It runs the checks, then opens one pull request that adds them to your CI and lists nothing. You merge; the agent never does. Commands are
+argv arrays, and consents and stop rules are in the file ([schema](https://github.com/atsp-protocol/x402-conformance/blob/main/agent/schemas/adopt.schema.json)). A public listing is a second pull request, only if you ask.
+[`agent/index.json`](https://github.com/atsp-protocol/x402-conformance/blob/main/agent/index.json) names the rest, such as the check catalogue; see also [AGENTS.md](https://github.com/atsp-protocol/x402-conformance/blob/main/AGENTS.md) and [llms.txt](https://atsp-protocol.github.io/x402-conformance/llms.txt). Test suites, MCP clients, the Vercel AI SDK, LangChain, Docker and GitLab CI: [docs/USING.md](https://github.com/atsp-protocol/x402-conformance/blob/main/docs/USING.md). <!-- skill -->As a skill, for agents that read the open Agent Skills format (agentskills.io): `npx skills add atsp-protocol/x402-conformance`. That installer is another party's program, Vercel's `skills`, and it reports each install to its maker, without personal data by its own page; set `DISABLE_TELEMETRY=1` to turn that off, which turns off its security audits as well.<!-- /skill -->
 
 ## Get listed
 
