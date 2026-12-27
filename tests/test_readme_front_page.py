@@ -95,10 +95,15 @@ class ReadmeFrontPage(unittest.TestCase):
         self.assertIn("<!-- matrix:start -->", readme)
         self.assertIn("https://atsp-protocol.github.io/x402-conformance/get-listed/", readme)
 
+    def test_what_it_checks_stands_before_the_part_for_agents(self) -> None:
+        order = ["60-second quickstart", "Install", "What it checks", "For agents", "Get listed"]
+        self.assertEqual(re.findall(r"(?m)^## (.+)$", read("README.md"))[:5], order)
+
     def test_the_agents_section_introduces_the_machine_readable_workflow(self) -> None:
         """The workflow file is named first, with one line a user gives an agent; that address is one the site serves."""
         readme = read("README.md")
-        part = readme[readme.index("## For agents"):readme.index("## What it checks")]
+        part = readme[readme.index("## For agents"):]
+        part = part[:part.index("\n## ")]
         site = "https://atsp-protocol.github.io/x402-conformance/agent/adopt.json"
         self.assertIn(f"> Follow {site} to add x402-conformance to this project.", part)
         self.assertLess(part.index("agent/adopt.json"), part.index("AGENTS.md"))

@@ -12,8 +12,9 @@ from pathlib import Path
 from x402conf import ci_file as CF
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "tests")]
 import agent_surface  # noqa: E402
+from test_readme_front_page import own_lines  # noqa: E402
 
 ON_PURPOSE = re.compile(r"\bends?\b[^.]{0,60}\bon purpose\b")
 SHORTER = ("--full", "--retry", "--crash", "--browser", "--extended")
@@ -60,7 +61,7 @@ class Pages(unittest.TestCase):
             line = next(x for x in page.splitlines() if "x402-conformance-svm probe --resource" in x)
             self.assertIn(" --all", line, name)
             self.says(page, name)
-        self.assertLessEqual(len(read("README.md").splitlines()), 120)
+        self.assertLessEqual(own_lines(read("README.md")), 120)   # the project rows not counted (XC-292)
         # the Action's input: off by default, handed to the probe, and it says what it does
         action = read("action.yml")
         block = action.split("\n  all:\n", 1)[1].split("\n  full:\n", 1)[0]

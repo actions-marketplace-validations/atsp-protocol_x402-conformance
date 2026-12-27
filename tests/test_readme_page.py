@@ -46,8 +46,8 @@ class ReadmePage(unittest.TestCase):
 
     def test_it_goes_on_a_page_that_never_had_it_and_leaves_the_rest_word_for_word(self) -> None:
         now = P.read(ROOT, "README.md")
-        body = re.sub(r'<p align="center"><img src="[^"]*(?:receipt|flow)\.svg".*?</p>\n', "",
-                      now[now.index(P.BODY):], flags=re.S)
+        body = re.sub(r'(?m)^(## (?:What it checks|For agents)\n)(?:<p[ >].*\n)+', r"\1", now[now.index(P.BODY):])
+        self.assertNotRegex(body, r"readme/\w+\.svg|never need CI")
         badges = next(ln for ln in now.split("\n") if ln.startswith("[![")).replace(" [![", "\n[![")
         links = next(ln for ln in now.split("\n") if ln.startswith("**[Conformance matrix]"))
         old = f"# x402 Conformance\n\n**An older line.**\n\n{badges}\n\n{links}\n\n{body}"
@@ -72,7 +72,7 @@ class ReadmePage(unittest.TestCase):
             self.assertTrue(os.path.isfile(os.path.join(ROOT, "docs", "site", rel)), f"{rel} is asked for and not on the site")
         for words in alt.values():
             self.assertIn(f'alt="{words}"', readme)
-        for name in ("402.svg", "receipt.svg", "flow.svg"):
+        for name in ("402.svg", "receipt.svg", "flow.svg", "apart.svg"):
             self.assertIn("@media (prefers-reduced-motion:reduce){*{animation:none!important}}", files[name])
 
     def test_the_two_pictures_say_different_faults_in_turn_each_with_a_check_of_ours(self) -> None:
@@ -98,6 +98,28 @@ class ReadmePage(unittest.TestCase):
         self.assertIn("readme/flow.svg", part)
         self.assertIn("Custom runs and advisory", part)
         self.assertRegex(re.sub(r"<[^>]+>", "", part), r"Custom runs and advisory by arrangement\.$")
+
+    def test_the_part_for_agents_says_first_that_a_run_needs_no_ci(self) -> None:
+        part = P.read(ROOT, "README.md").split("## For agents\n")[1].split("\n\n")[0]
+        said = re.sub(r"<[^>]+>", "", part)
+        self.assertTrue(said.startswith("You never need CI to run the checks. "), said[:80])
+        self.assertLess(part.index("readme/flow.svg"), part.index("readme/apart.svg"))
+        shown = re.findall(r">([^<>]+)</text>", P.pictures(ROOT)[0]["apart.svg"])
+        for words in ("you: one line", "agent: look", "agent: test", "report \u2713", "agent: pull request", "you: merge",
+                      "your CI re-runs on each release", "optional: listed on the matrix"):
+            self.assertIn(words, shown)
+        boxes = [(float(x), float(w)) for x, w in re.findall(r'<rect x="([\d.]+)" y="\d+" width="([\d.]+)" height="42"',
+                                                             P.pictures(ROOT)[0]["apart.svg"])]
+        self.assertEqual(len(boxes), 8)
+        self.assertLessEqual(max(x + w for x, w in boxes), 954, "a step stands out of its lane")
+
+    def test_the_words_of_the_page_before_these_are_replaced_and_not_kept_beside_them(self) -> None:
+        now, (_, alt, version) = P.read(ROOT, "README.md"), P.pictures(ROOT)
+        flow = (f'<p align="center"><img src="{P.SITE}readme/flow.svg" width="100%" alt="{alt["flow"]}"><br>'
+                "<sub>as 2.2.0 had it</sub></p>\n")
+        old = re.sub(r"(?m)^(## For agents\n)(?:<p[ >].*\n)+", lambda m: m[1] + flow, now)
+        self.assertNotEqual(old, now)
+        self.assertEqual(P.page(old, alt, version), now)
 
     def test_a_record_that_lacks_a_check_its_version_or_its_exit_code_is_refused(self) -> None:
         good = P.read(ROOT, P.RUNS["bug"])
