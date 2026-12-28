@@ -1,0 +1,1 @@
+- XC-96: the table of listed projects flags a missing badge only on a row that has a result, takes a link to the evidence of the row for a badge, and compares no release with a name that a service gives its own version.

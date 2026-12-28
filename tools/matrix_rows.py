@@ -673,7 +673,7 @@ def view(rows: list[dict[str, object]], root: str) -> list[dict[str, object]]:
             "not_applicable": c.get("not_applicable"), "needs_self_hosted": c.get("needs_self_hosted"),  # type: ignore[union-attr]
             "na_reasons": got.get("na") or {}, "last_run": last,
             "tested_with": f"tested with {got.get('suite_tag')}" if tier else "not run yet",
-            "readme_badge": readme_flag(r.get("release")),
+            "readme_badge": readme_flag(r.get("release"), bool(tier)),
             "free_run": bool((r.get("consent") or {}).get("hook")),  # type: ignore[union-attr]
             "program_end": r.get("program_end"),
             "evidence": got.get("evidence"),
@@ -690,7 +690,10 @@ def view(rows: list[dict[str, object]], root: str) -> list[dict[str, object]]:
     return out
 
 
-def readme_flag(release: object) -> str:
+def readme_flag(release: object, listed: bool = True) -> str:
+    """A row without a result has no badge to show, so none can be missing."""
+    if not listed:
+        return "none due yet"
     v = release.get("readme_badge") if isinstance(release, dict) else None
     return "shown" if v is True else "missing (flagged)" if v is False else "not checked yet"
 

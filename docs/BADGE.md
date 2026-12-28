@@ -43,7 +43,7 @@ shows the tier:
 ```
 
 The weekly freshness check reads your public README through the GitHub API, a plain read with no referrer and nothing
-embedded. If the README no longer links your row or badge, your row is flagged "badge in README: missing (flagged)".
+embedded. If the README no longer links your row or badge, your row is flagged "badge in README: missing (flagged)". A link to the evidence of your row in this repository counts as well, for a badge of your own make. A row without a result has none to show and says "none due yet".
 
 ## Two counts on the front page
 

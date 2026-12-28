@@ -10,7 +10,7 @@ behind_since), which tools/matrix_rows.py turns into the release-alignment colum
 stale after 30 days).
 
 It also reads the project's public README through the API (a plain read, no referrer, nothing embedded) and records
-readme_badge: true when it links the row or the badge, false when it does not, which flags the row.
+readme_badge: true when it links the row, the badge or the row's evidence, false when it does not, which flags the row.
 
 Two tiers (XC-98), a backstop for the notify hook:
   - tier 1: when the latest release is not the version tested and the row is in the free program with a testnet
@@ -51,6 +51,7 @@ ROWS = "matrix/rows"
 GH_REPO = re.compile(r"^https://github\.com/([A-Za-z0-9-]{1,39})/([A-Za-z0-9._-]{1,100})/?$")
 MAX_ZIP = 5 * 1024 * 1024
 PAGES = "https://atsp-protocol.github.io/x402-conformance"
+REPO = "https://github.com/atsp-protocol/x402-conformance"
 ATT = "x402-conformance-attestation.json"
 SUITE_RUN = "x402-conformance.suite-run/1"
 
@@ -101,18 +102,24 @@ def facts_from_api(row: dict[str, object]) -> dict[str, object] | None:
 
 
 def release(prev: object, version: str, latest: str | None, head: str | None, today: str) -> dict[str, object]:
-    """The row's release record: behind_since keeps the first day the version tested fell behind the latest release."""
-    behind = bool(latest) and str(latest).lower().lstrip("v") != str(version).lower().lstrip("v")
+    """The row's release record: behind_since keeps the first day the version tested fell behind the latest release. A
+    service's own name for its version, such as beta-2026-12-26, is no release of a repository and is never behind one."""
+    numbered = re.match(r"v?\d+(\.\d+)+", str(version)) is not None
+    behind = bool(latest) and numbered and str(latest).lower().lstrip("v") != str(version).lower().lstrip("v")
     since = prev.get("behind_since") if isinstance(prev, dict) else None
     return {"checked_at": today, "latest": latest, "default_branch_commit": head[:40] if head else None,
             "behind_since": (since or today) if behind else None}
 
 
 def readme_badge(readme: object, slug: str) -> bool | None:
-    """Whether the public README links the project's row or badge (a plain read of the README; nothing is embedded)."""
+    """Whether the public README links the project's row, its badge, or the evidence of its row in this repository, as a
+    badge of its own make does (a plain read of the README; nothing is embedded)."""
     if not isinstance(readme, str):
         return None
-    return f"{PAGES}/matrix/#{slug}" in readme or f"{PAGES}/badge/{slug}.svg" in readme
+    evidence = (rf"{re.escape(REPO)}/(?:blob|tree)/[^/\s]+/(?:evidence/(?:impl-matrix|owner-add)|matrix/attestations)/"
+                rf"{re.escape(slug)}(?=/|\.json|[)\s\"'#]|$)")
+    linked = f"{PAGES}/matrix/#{slug}" in readme or f"{PAGES}/badge/{slug}.svg" in readme
+    return linked or re.search(evidence, readme) is not None
 
 
 def unpack(blob: bytes, dest: str) -> bool:
@@ -253,6 +260,8 @@ def main(argv: list[str]) -> int:
             json.dump(row, f, indent=1, ensure_ascii=False)
             f.write("\n")
         flag = {True: "README shows the badge", False: "README badge missing (flagged)", None: "README not read"}
+        if not (row.get("evidence") or row.get("attestation")):
+            flag[False] = "no result yet, so no badge is due"
         print(f"{row['slug']}: latest {row['release']['latest']}, tested {row['version']}; {note}; "
               f"{flag[row['release']['readme_badge']]}")
     return subprocess.run([sys.executable, os.path.join(ROOT, "tools", "matrix_rows.py"), "--write", "--root", root]).returncode
