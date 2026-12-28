@@ -59,14 +59,17 @@ test("each faulty client fails its own check from the command line", { timeout: 
 test("a client that pays another asset, and one that looks for another network, turn the run red by C2", async () => {
   const run2 = async (fault: string) => {
     const r = await run(["--start", command(fault)]), results: any[] = JSON.parse(r.out).results;
-    return { code: r.code, red: results.filter((x) => x.status === "fail").map((x) => x.check.split(" ")[0]), c1: results.find((x) => x.check.startsWith("C1 ")), c2: results.find((x) => x.check.startsWith("C2 ")) };
+    return { code: r.code, red: results.filter((x) => x.status === "fail").map((x) => x.check.split(" ")[0]), c1: results.find((x) => x.check.startsWith("C1 ")), c2: results.find((x) => x.check.startsWith("C2 ")),
+      ungraded: results.filter((x) => x.status === "unsupported" && /so nothing was graded/.test(x.detail?.reason ?? "")).map((x) => x.check.split(" ")[0]) };
   };
   const [asset, network] = await Promise.all([run2("another_asset"), run2("another_network")]);
   assert.deepEqual([asset.code, asset.red, asset.c1.status], [1, ["C2"], "pass"]);
   assert.deepEqual([asset.c2.detail.payments.length, asset.c2.detail.chosen.index, asset.c2.detail.successful_settles], [1, -1, 0], "it signed for no offer of the list");
   assert.match(asset.c2.detail.error, /^paid terms the seller did not offer: asset 0x3{40} stands in none of its offers$/);
   assert.deepEqual(asset.c2.detail.not_offered, { asset: `0x${"3".repeat(40)}` });
-  assert.deepEqual([network.code, network.red, network.c1.status], [1, ["C2", "C3", "C7", "C8", "C10"], "pass"]);
+  assert.deepEqual([network.code, network.red, network.c1.status], [1, ["C2", "C3"], "pass"]);
+  for (const c of ["C7", "C8", "C10"]) assert.ok(network.ungraded.includes(c), `${c}: it sent no payment, so a check that looks at one says so and doesn't fail it`);
+  for (const c of ["C7", "C8", "C10"]) assert.ok(!asset.ungraded.includes(c), `${c}: it paid, if wrongly, so there is a payment to look at`);
   assert.deepEqual(network.c2.detail.payments, []);
   assert.match(network.c2.detail.error, /a payable offer within policy was ignored/);
 });

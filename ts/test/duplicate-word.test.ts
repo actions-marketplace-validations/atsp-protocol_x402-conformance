@@ -171,7 +171,7 @@ test("R18 takes the first answer for right when the shop asked /settle again at 
     d.yesAgain = repeats || undefined;
     // between the shop and the payment service, as a shop's own client is: a dropped answer is asked for once more, or a yes is made up
     const client = http.createServer(async (q, r) => {
-      let t = ""; for await (const c of q) t += c;
+      let t = ""; try { for await (const c of q) t += c; } catch { return; }
       const ask = () => fetch(d.url + q.url, { method: q.method, headers: { "content-type": "application/json" }, body: t || undefined }).then(async (a) => ({ status: a.status, body: await a.text() }));
       const said = await ask().catch(() => how === "asks again" ? ask() : { status: 200, body: JSON.stringify({ success: true, transaction: `0x${"ab".repeat(32)}`, network: BASE_SEPOLIA, payer: JSON.parse(t).paymentPayload.payload.authorization.from }) });
       r.writeHead(said.status, { "content-type": "application/json" }); r.end(said.body);
