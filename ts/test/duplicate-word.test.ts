@@ -165,6 +165,28 @@ test("R18 passes a shop that keeps such a payment open with another status: name
   }
 });
 
+test("R18 takes the first answer for right when the shop asked /settle again at once and heard its yes, and never one it made up", async () => {
+  for (const [how, repeats, right] of [["asks again", true, true], ["makes it up", true, false], ["makes it up", false, false]] as const) {
+    const d = await startDouble(0);
+    d.yesAgain = repeats || undefined;
+    // between the shop and the payment service, as a shop's own client is: a dropped answer is asked for once more, or a yes is made up
+    const client = http.createServer(async (q, r) => {
+      let t = ""; for await (const c of q) t += c;
+      const ask = () => fetch(d.url + q.url, { method: q.method, headers: { "content-type": "application/json" }, body: t || undefined }).then(async (a) => ({ status: a.status, body: await a.text() }));
+      const said = await ask().catch(() => how === "asks again" ? ask() : { status: 200, body: JSON.stringify({ success: true, transaction: `0x${"ab".repeat(32)}`, network: BASE_SEPOLIA, payer: JSON.parse(t).paymentPayload.payload.authorization.from }) });
+      r.writeHead(said.status, { "content-type": "application/json" }); r.end(said.body);
+    });
+    await new Promise<void>((ok) => client.listen(0, "127.0.0.1", ok));
+    const s = await startHardenedServer(`http://127.0.0.1:${(client.address() as AddressInfo).port}`, BASE_SEPOLIA);
+    try {
+      const [r] = await probePending(s.url, d, { network: BASE_SEPOLIA }), late = (r.detail as any).late_success;
+      assert.equal(late.lost.served, true, `${how}: ${JSON.stringify(late)}`);
+      assert.equal(r.pass, right, `${how}, ${repeats}: ${JSON.stringify(r)}`);
+      if (!right) assert.match((r.detail as any).error, /never heard back on/);
+    } finally { await s.close(); client.closeAllConnections(); client.close(); await d.close(); }
+  }
+});
+
 test("one payment is served once, whatever spelling, member order, method or route it comes back with", async () => {
   // Every later /settle says duplicate, and the chain does show the transfer: only the record can say that it was used.
   let paid: any, offer: any, moved = 0;

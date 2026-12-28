@@ -157,6 +157,7 @@ async function probePendingRun(url: string, double: Double, opts: PendingOptions
     double.mode = "reference";
     const before = double.successes.length;
     double.onSettled = async () => {};
+    const callsBeforeLost = settleCalls();
     const lost = await send(url, p.sig, p.refs, t, opts);
     double.onSettled = undefined;
     const callsBeforeRetry = settleCalls();
@@ -174,7 +175,9 @@ async function probePendingRun(url: string, double: Double, opts: PendingOptions
       1 + settleCalls() - callsBeforeAgain) : [];
     scenarios.late_success = { lost, retry, again, successful_settles: settled, served: grants, outcome,
       ...(grants > 1 && !wrong.length ? FROM_THE_RECORD : {}) };
-    if (lost.served) problems.push("the content was served for a settlement the server never heard back on");
+    // A shop may ask /settle once more at once. Where the facilitator repeats its yes (yesAgain), the shop has heard of the settlement, and it serves by right.
+    const heard = double.yesAgain === true && callsBeforeRetry - callsBeforeLost > 1;
+    if (lost.served) { if (!heard) problems.push("the content was served for a settlement the server never heard back on"); }
     else if (!lost.surfaced && !quiet("a payment whose settlement got no answer", lost, settled)) problems.push("the unanswered settlement was refused without surfacing the payment");
     if (wrong.length) problems.push(`the content was served more than once for one payment: ${wrong.join("; ")}`);
     // XC-458: "duplicate" says seen, and not paid. A shop that asked /settle again and heard no more than that has to find the transfer on

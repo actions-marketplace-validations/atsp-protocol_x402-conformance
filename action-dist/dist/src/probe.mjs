@@ -63994,11 +63994,9 @@ import { closeSync, openSync, readSync } from "node:fs";
 // dist/src/known-faults-data.js
 var DATA = {
   "schema": "x402-conformance.known-faults/1",
-  "version": 2,
+  "version": 3,
   "date": "2026-12-28",
-  "none_known": [
-    "2.2.1"
-  ],
+  "none_known": [],
   "entries": [
     {
       "id": "K1",
@@ -66611,6 +66609,31 @@ var DATA = {
         {
           "file": "ts/test/client-offers.test.ts",
           "name": "C2 beside a broken price: the stock client out of the box signs nothing, pays when asked again without it, and passes"
+        }
+      ]
+    },
+    {
+      "id": "K98",
+      "releases": [
+        "2.1.0",
+        "2.2.0",
+        "2.2.1"
+      ],
+      "releases_note": "the releases before 2.1.0 were not looked at",
+      "kind": "false alarm",
+      "where": [
+        "R18"
+      ],
+      "wrong": 'R18 failed a shop that keeps an unsure payment open with another status than 409. The answer to /settle was lost, the shop asks again, hears "duplicate", refuses, names the payment and offers nothing new. That is right behind 503 or 425 too: the specification names no status for it.',
+      "beside": [
+        "fail"
+      ],
+      "sentence": "If your shop refused with a status other than 402, named the payment, offered nothing new in the payment header, nothing was charged twice, and the line names no other case, this red line can be left as it is: do not serve to make it green.",
+      "task": "XC-458",
+      "tests": [
+        {
+          "file": "ts/test/duplicate-word.test.ts",
+          "name": "R18 passes a shop that keeps such a payment open with another status: named, nothing offered anew, /settle asked again"
         }
       ]
     }
@@ -76355,6 +76378,7 @@ async function probePendingRun(url2, double, opts) {
     const before = double.successes.length;
     double.onSettled = async () => {
     };
+    const callsBeforeLost = settleCalls2();
     const lost = await send5(url2, p4.sig, p4.refs, t3, opts);
     double.onSettled = void 0;
     const callsBeforeRetry = settleCalls2();
@@ -76375,13 +76399,15 @@ async function probePendingRun(url2, double, opts) {
       outcome,
       ...grants > 1 && !wrong.length ? FROM_THE_RECORD : {}
     };
-    if (lost.served)
-      problems.push("the content was served for a settlement the server never heard back on");
-    else if (!lost.surfaced && !quiet("a payment whose settlement got no answer", lost, settled3))
+    const heard2 = double.yesAgain === true && callsBeforeRetry - callsBeforeLost > 1;
+    if (lost.served) {
+      if (!heard2)
+        problems.push("the content was served for a settlement the server never heard back on");
+    } else if (!lost.surfaced && !quiet("a payment whose settlement got no answer", lost, settled3))
       problems.push("the unanswered settlement was refused without surfacing the payment");
     if (wrong.length)
       problems.push(`the content was served more than once for one payment: ${wrong.join("; ")}`);
-    const rightly = (a4) => a4.status === 409 && a4.surfaced && !a4.offer, limited = (a4) => (a4.status === 0 || isLimit(a4.status)) && !a4.surfaced;
+    const rightly = (a4) => a4.status >= 400 && a4.status !== 402 && !a4.served && a4.surfaced && !a4.offer, limited = (a4) => (a4.status === 0 || isLimit(a4.status)) && !a4.surfaced;
     const toldDuplicate = settleCalls2() > callsBeforeRetry && [retry, again].some(rightly) && [retry, again].every((a4) => rightly(a4) || limited(a4));
     if (settled3 > 0 && grants === 0 && toldDuplicate) {
       scenarios.late_success.outcome = "settled, not served, named";
