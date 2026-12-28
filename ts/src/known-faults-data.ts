@@ -2667,7 +2667,7 @@ export const DATA: unknown = {
     "fail"
    ],
    "sentence": "If the line says \"so nothing was graded\", this red line can be left as it is: it says nothing about your client. Look at C1.",
-   "task": "XC-458",
+   "task": "XC-152",
    "tests": [
     {
      "file": "ts/test/client-never-paid.test.ts",

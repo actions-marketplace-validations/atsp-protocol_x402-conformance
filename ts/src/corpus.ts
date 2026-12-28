@@ -70,10 +70,10 @@ const WORDS = new Set(`
   /src/head-unpaid.ts /src/header.ts /src/known-faults.ts /src/post-alone.ts /src/start-option.ts /src/token-domains.ts
   /src/verdict.ts /their.facilitator/base /x402conf/token_domains.py 0-9 0-9A-Za-z 0-9A-Za-z_ 0-9a-fA-F 0.0.0.0 0.000005
   0.001 0x 1's 1-9 1.0.0 1.0.1 1.1 1.2 1.4 1.5 1.7.0 1.8.0 10.1 10000.0 10_000 11.1 12.1 127.0.0.0 127.0.0.1 127.0.0.2
-  15.5.6 15_000 1_0 1b 1n 2's 2.1 2.1.0 2.1.1 2.1.2 2.1.4 2.2.0 2.x 200_000 2020-12 2026-10-20 2n 2xx 3's 3.10 3.12 3.2
-  32-byte 3xx 3xx's 4.99 402's 4xx 5.1 5.1.2 5.2 5.2.1 5.2.2 5.3.2 5b1f 5xx 6.1 60.0 60.5 65-byte 7.1 7.2 7.3 7.3.1 8.3
-  8.6 86_400 9.3.2 A A's A-Z A-Za-z A-Za-z0-9 A2A ADVERTISED.md AF_INET6 ALONE ALTs ANSWER ANY API ASCII ASK ATA
-  AbortSignal.timeout Access-Control-Allow-Headers Access-Control-Allow-Methods Access-Control-Allow-Origin
+  15.5.6 15_000 1_0 1b 1n 2's 2.0.0 2.1 2.1.0 2.1.1 2.1.2 2.1.4 2.2.0 2.x 200_000 2020-12 2026-10-20 2n 2xx 3's 3.10
+  3.12 3.2 32-byte 3xx 3xx's 4.99 402's 4xx 5.1 5.1.2 5.2 5.2.1 5.2.2 5.3.2 5b1f 5xx 6.1 60.0 60.5 65-byte 7.1 7.2 7.3
+  7.3.1 8.3 8.6 86_400 9.3.2 A A's A-Z A-Za-z A-Za-z0-9 A2A ADVERTISED.md AF_INET6 ALONE ALTs ANSWER ANY API ASCII ASK
+  ATA AbortSignal.timeout Access-Control-Allow-Headers Access-Control-Allow-Methods Access-Control-Allow-Origin
   Access-Control-Expose-Headers Action Action's Add Advertise After All Allow Allowed An Another Answer Anything
   ApproveChecked Array.isArray As Ask Asked Asking Asks Asset At Authorization B B1 B1's B2 B3 B4 BASE_SEPOLIA BEFORE
   BODY_FILE BODY_MAX Bad Base Batch Bazaar Bearer Before Behaves Behind BigInt Both Buffer.from Build Buy By Bytes C C1

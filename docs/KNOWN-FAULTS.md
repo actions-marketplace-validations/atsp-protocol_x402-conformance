@@ -23,7 +23,7 @@ changes by any of it.
   - In 2.1.0, 2.2.0, 2.2.1; the releases before 2.1.0 were not looked at. XC-458, shown by `ts/test/duplicate-word.test.ts`: R18 passes a shop that keeps such a payment open with another status: named, nothing offered anew, /settle asked again
 - **K99**, `C7`, `C8`, `C10`: false alarm, mended in the repository, and in no release yet. A client that sent no payment was failed by three checks that look at the payment it sends, and each said in the same line that nothing was graded. That such a client doesn't pay is what C1 says, once.
   - Beside a failed line: If the line says "so nothing was graded", this red line can be left as it is: it says nothing about your client. Look at C1.
-  - In 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; C10 is there since 2.0.0. XC-458, shown by `ts/test/client-never-paid.test.ts`: C7, C8 and C10 are not graded for a client that never pays, and C1 is what fails it
+  - In 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; C10 is there since 2.0.0. XC-152, shown by `ts/test/client-never-paid.test.ts`: C7, C8 and C10 are not graded for a client that never pays, and C1 is what fails it
 
 ## 2.2.0
 
@@ -35,7 +35,7 @@ changes by any of it.
   - In 2.1.0, 2.2.0, 2.2.1; the releases before 2.1.0 were not looked at. XC-458, shown by `ts/test/duplicate-word.test.ts`: R18 passes a shop that keeps such a payment open with another status: named, nothing offered anew, /settle asked again
 - **K99**, `C7`, `C8`, `C10`: false alarm, mended in the repository, and in no release yet. A client that sent no payment was failed by three checks that look at the payment it sends, and each said in the same line that nothing was graded. That such a client doesn't pay is what C1 says, once.
   - Beside a failed line: If the line says "so nothing was graded", this red line can be left as it is: it says nothing about your client. Look at C1.
-  - In 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; C10 is there since 2.0.0. XC-458, shown by `ts/test/client-never-paid.test.ts`: C7, C8 and C10 are not graded for a client that never pays, and C1 is what fails it
+  - In 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; C10 is there since 2.0.0. XC-152, shown by `ts/test/client-never-paid.test.ts`: C7, C8 and C10 are not graded for a client that never pays, and C1 is what fails it
 
 ## 2.1.0
 
@@ -276,7 +276,7 @@ changes by any of it.
   - In 2.1.0, 2.2.0, 2.2.1; the releases before 2.1.0 were not looked at. XC-458, shown by `ts/test/duplicate-word.test.ts`: R18 passes a shop that keeps such a payment open with another status: named, nothing offered anew, /settle asked again
 - **K99**, `C7`, `C8`, `C10`: false alarm, mended in the repository, and in no release yet. A client that sent no payment was failed by three checks that look at the payment it sends, and each said in the same line that nothing was graded. That such a client doesn't pay is what C1 says, once.
   - Beside a failed line: If the line says "so nothing was graded", this red line can be left as it is: it says nothing about your client. Look at C1.
-  - In 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; C10 is there since 2.0.0. XC-458, shown by `ts/test/client-never-paid.test.ts`: C7, C8 and C10 are not graded for a client that never pays, and C1 is what fails it
+  - In 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; C10 is there since 2.0.0. XC-152, shown by `ts/test/client-never-paid.test.ts`: C7, C8 and C10 are not graded for a client that never pays, and C1 is what fails it
 
 ## 2.0.0
 
@@ -350,7 +350,7 @@ changes by any of it.
   - In 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0. XC-154, shown by `ts/test/client-offers.test.ts`: C2 beside a broken price: the stock client out of the box signs nothing, pays when asked again without it, and passes
 - **K99**, `C7`, `C8`, `C10`: false alarm, mended in the repository, and in no release yet. A client that sent no payment was failed by three checks that look at the payment it sends, and each said in the same line that nothing was graded. That such a client doesn't pay is what C1 says, once.
   - Beside a failed line: If the line says "so nothing was graded", this red line can be left as it is: it says nothing about your client. Look at C1.
-  - In 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; C10 is there since 2.0.0. XC-458, shown by `ts/test/client-never-paid.test.ts`: C7, C8 and C10 are not graded for a client that never pays, and C1 is what fails it
+  - In 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; C10 is there since 2.0.0. XC-152, shown by `ts/test/client-never-paid.test.ts`: C7, C8 and C10 are not graded for a client that never pays, and C1 is what fails it
 
 ## 1.8.0
 
@@ -391,7 +391,7 @@ changes by any of it.
   - In 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0. XC-154, shown by `ts/test/client-offers.test.ts`: C2 beside a broken price: the stock client out of the box signs nothing, pays when asked again without it, and passes
 - **K99**, `C7`, `C8`, `C10`: false alarm, mended in the repository, and in no release yet. A client that sent no payment was failed by three checks that look at the payment it sends, and each said in the same line that nothing was graded. That such a client doesn't pay is what C1 says, once.
   - Beside a failed line: If the line says "so nothing was graded", this red line can be left as it is: it says nothing about your client. Look at C1.
-  - In 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; C10 is there since 2.0.0. XC-458, shown by `ts/test/client-never-paid.test.ts`: C7, C8 and C10 are not graded for a client that never pays, and C1 is what fails it
+  - In 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; C10 is there since 2.0.0. XC-152, shown by `ts/test/client-never-paid.test.ts`: C7, C8 and C10 are not graded for a client that never pays, and C1 is what fails it
 
 ## 1.7.2
 
@@ -421,7 +421,7 @@ changes by any of it.
   - In 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0. XC-154, shown by `ts/test/client-offers.test.ts`: C2 beside a broken price: the stock client out of the box signs nothing, pays when asked again without it, and passes
 - **K99**, `C7`, `C8`, `C10`: false alarm, mended in the repository, and in no release yet. A client that sent no payment was failed by three checks that look at the payment it sends, and each said in the same line that nothing was graded. That such a client doesn't pay is what C1 says, once.
   - Beside a failed line: If the line says "so nothing was graded", this red line can be left as it is: it says nothing about your client. Look at C1.
-  - In 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; C10 is there since 2.0.0. XC-458, shown by `ts/test/client-never-paid.test.ts`: C7, C8 and C10 are not graded for a client that never pays, and C1 is what fails it
+  - In 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; C10 is there since 2.0.0. XC-152, shown by `ts/test/client-never-paid.test.ts`: C7, C8 and C10 are not graded for a client that never pays, and C1 is what fails it
 
 ## 1.7.1
 
@@ -445,7 +445,7 @@ changes by any of it.
   - In 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0. XC-154, shown by `ts/test/client-offers.test.ts`: C2 beside a broken price: the stock client out of the box signs nothing, pays when asked again without it, and passes
 - **K99**, `C7`, `C8`, `C10`: false alarm, mended in the repository, and in no release yet. A client that sent no payment was failed by three checks that look at the payment it sends, and each said in the same line that nothing was graded. That such a client doesn't pay is what C1 says, once.
   - Beside a failed line: If the line says "so nothing was graded", this red line can be left as it is: it says nothing about your client. Look at C1.
-  - In 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; C10 is there since 2.0.0. XC-458, shown by `ts/test/client-never-paid.test.ts`: C7, C8 and C10 are not graded for a client that never pays, and C1 is what fails it
+  - In 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; C10 is there since 2.0.0. XC-152, shown by `ts/test/client-never-paid.test.ts`: C7, C8 and C10 are not graded for a client that never pays, and C1 is what fails it
 
 ## 1.7.0
 
