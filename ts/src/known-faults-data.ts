@@ -2643,6 +2643,37 @@ export const DATA: unknown = {
      "name": "R18 passes a shop that keeps such a payment open with another status: named, nothing offered anew, /settle asked again"
     }
    ]
+  },
+  {
+   "id": "K99",
+   "releases": [
+    "1.7.1",
+    "1.7.2",
+    "1.8.0",
+    "2.0.0",
+    "2.1.0",
+    "2.2.0",
+    "2.2.1"
+   ],
+   "releases_note": "C10 is there since 2.0.0",
+   "kind": "false alarm",
+   "where": [
+    "C7",
+    "C8",
+    "C10"
+   ],
+   "wrong": "A client that sent no payment was failed by three checks that look at the payment it sends, and each said in the same line that nothing was graded. That such a client doesn't pay is what C1 says, once.",
+   "beside": [
+    "fail"
+   ],
+   "sentence": "If the line says \"so nothing was graded\", this red line can be left as it is: it says nothing about your client. Look at C1.",
+   "task": "XC-458",
+   "tests": [
+    {
+     "file": "ts/test/client-never-paid.test.ts",
+     "name": "C7, C8 and C10 are not graded for a client that never pays, and C1 is what fails it"
+    }
+   ]
   }
  ]
 };

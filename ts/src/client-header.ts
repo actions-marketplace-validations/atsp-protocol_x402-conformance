@@ -91,9 +91,12 @@ export async function checkClientHeaderEncoding(client: HeaderClient, url: strin
       ...redirectDetail(moved.status, moved.location) } };
   }
   if (opts.signsPayments === false && sent.length === 0) return notApplicable(C8, status, thrown);
+  if (sent.length === 0) {
+    return { check: C8, pass: false, status: "unsupported", detail: { headers: sent, final_status: status,
+      ...(thrown ? { client_error: thrown.slice(0, 300) } : {}), reason: "the client sent no PAYMENT-SIGNATURE header, so nothing was graded" } };
+  }
   const bad = sent.find((s) => s.cause !== null);
-  const error = bad ? `the PAYMENT-SIGNATURE header is ${bad.cause}; the V2 HTTP transport defines it as base64-encoded JSON`
-    : sent.length === 0 ? "the client sent no PAYMENT-SIGNATURE header, so nothing was graded" : undefined;
+  const error = bad ? `the PAYMENT-SIGNATURE header is ${bad.cause}; the V2 HTTP transport defines it as base64-encoded JSON` : undefined;
   return res(!error, { headers: sent, final_status: status, ...(thrown ? { client_error: thrown.slice(0, 300) } : {}),
     ...(error ? { error } : {}) });
 }
