@@ -14072,7 +14072,7 @@
       "requirements": [
         "R-SPEC"
       ],
-      "description": "P6's basis says 'aiohttp near 8 KB'. aiohttp's HTTP response parser and its ClientSession both default max_field_size to 8190 bytes (aiohttp v3.14.5: aiohttp/http_parser.py line 179, aiohttp/client.py line 360), counted on the header's name and value together: the compiled parser counts the name plus the value, so with the 16-byte name PAYMENT-REQUIRED a value above 8174 bytes fails, and the pure-Python parser counts the whole line, so there a value above 8172 bytes fails. That figure is written where a reader of P6 looks, docs/SPEC.md's P6 row and docs/FIXES.md's P6 section: 'aiohttp 3.14.5 rejects by default a header whose name and value together exceed 8190 bytes (max_field_size; its pure-Python parser counts the whole line), so a PAYMENT-REQUIRED value above 8172 to 8174 bytes'. P6's catalogue basis (src/x402conf/spec.py, ts/src/catalog.ts) stays as released: the stable-ids gate (tools/check_ids.py --check --since v1.6.0, XC-53) reads a released check's basis as its meaning, so a reworded basis would need a new id (SUITE-GAPS G40 is the separate fix). P6's thresholds (a warning above 8192 bytes, an error above 16384) and its verdicts do not change.",
+      "description": "P6's basis says 'aiohttp near 8 KB'. aiohttp's HTTP response parser and its ClientSession both default max_field_size to 8190 bytes (aiohttp v3.14.5: aiohttp/http_parser.py line 179, aiohttp/client.py line 360), counted on the header's name and value together: the compiled parser counts the name plus the value, so with the 16-byte name PAYMENT-REQUIRED a value above 8174 bytes fails, and the pure-Python parser counts the whole line, so there a value above 8172 bytes fails. That figure is written where a reader of P6 looks, docs/SPEC.md's P6 row and docs/FIXES.md's P6 section: 'aiohttp 3.14.5 rejects by default a header whose name and value together exceed 8190 bytes (max_field_size; its pure-Python parser counts the whole line), so a PAYMENT-REQUIRED value above 8172 to 8174 bytes'. P6's catalogue basis (src/x402conf/spec.py, ts/src/catalog.ts) stays as released: the stable-ids gate (tools/check_ids.py --check --since v1.6.0, XC-53) reads a released check's basis as its meaning, so a reworded basis would need a new id (SUITE-GAPS G40 is the separate fix). P6's thresholds (a warning above 8192 bytes, an error above 16384) and its verdicts do not change. Amended (Sheet I.23, 29 Dec 2026): AC03 alone: P6's basis said that the specification sets no header budget, which it does since December 2026. The criterion no longer repeats the old sentence to the letter; tools/check_ids.py --check --since v1.6.0, which it runs as before, holds it, and lets it change only by the way of XC-599.",
       "scope": {
         "allow": [
           "docs/SPEC.md",
@@ -14106,10 +14106,10 @@
         {
           "id": "XC-155-AC03",
           "mandatory": true,
-          "statement": "P6's catalogue basis is the released text, the stable-ids gate passes, and every generated document is current",
+          "statement": "P6's catalogue basis is the released text, or the one that the stable-ids gate lets through because a new specification made the released one false (XC-599); the gate passes, and every generated document is current",
           "verifier": {
             "type": "command",
-            "cmd": "PYTHONPATH=src python3 -c \"import x402conf.spec as S; assert S.CATALOG['P6']['basis'] == 'The spec sets no header budget; Node fetch fails above 16 KB of headers and aiohttp near 8 KB'\" && PYTHONPATH=src python3 -m unittest tests.test_offline.Report.test_ts_catalog_matches_spec_catalog && PYTHONPATH=src python3 tools/check_ids.py --check --since v1.6.0 && python3 tools/build_coverage.py --check && python3 tools/traceability.py --check && python3 tools/interdeps.py --docs",
+            "cmd": "PYTHONPATH=src python3 -m unittest tests.test_offline.Report.test_ts_catalog_matches_spec_catalog && PYTHONPATH=src python3 tools/check_ids.py --check --since v1.6.0 && python3 tools/build_coverage.py --check && python3 tools/traceability.py --check && python3 tools/interdeps.py --docs",
             "expect_exit": 0,
             "timeout_s": 180
           }
@@ -20101,7 +20101,7 @@
           "raise to the owner"
         ]
       },
-      "description": "A server under test could end a run of 1.7.1 with a traceback or hold it for as long as it liked; the Python package and url mode were cured in the patch release that follows 1.7.1. This task makes that a standing rule and finishes it. (1) The corpus is a criterion: every hostile value in every place of a 402, a manifest, a /supported, a /verify and a /settle answer, through every entry point, raises nothing and ends within its limit. (2) The offline facilitator checks that take a facilitator object, F7 to F16, and the TypeScript package are put through the same answers. (3) A check that raises all the same is caught where it is called: its result says it could not be graded and names the exception's type, never its message, and the other checks run. (4) A new check id, P11: the endpoint's discovery schema was graded to the end within the suite's limits. A schema that runs into a limit with nothing established fails P11, and P9 then carries no verdict; today that is a failed P9. A problem that was established is still a failed P9. P11 is among the ids a container run and a url run grade; it has a verdict in every such run, a pass where the endpoint offers no schema; and a run whose P11 fails or is missing is not eligible for a row: no limit buys one. (5) What the suite itself cannot do is never charged to the endpoint and never buys a row: a pattern that Python's re does not compile (as pattern, under propertyNames or as a patternProperties key), and a place where no child process can be started, leave P9 without a failure and name the keyword; a run with any keyword not graded is not eligible for the automatic label, and its pull request waits for a person. Before this task such a run was eligible. A row that is already listed is not touched by such a run: it keeps its last passing result, and the run writes nothing and removes nothing. Amended (Sheet I.22, 28 Dec 2026): scope only: the results of the Node tests that prove a check stand in evidence/mutation-matrix/ from XC-597 on, and whoever changes such a test renews them there; nothing else in this task changes.",
+      "description": "A server under test could end a run of 1.7.1 with a traceback or hold it for as long as it liked; the Python package and url mode were cured in the patch release that follows 1.7.1. This task makes that a standing rule and finishes it. (1) The corpus is a criterion: every hostile value in every place of a 402, a manifest, a /supported, a /verify and a /settle answer, through every entry point, raises nothing and ends within its limit. (2) The offline facilitator checks that take a facilitator object, F7 to F16, and the TypeScript package are put through the same answers. (3) A check that raises all the same is caught where it is called: its result says it could not be graded and names the exception's type, never its message, and the other checks run. (4) A new check id, P11: the endpoint's discovery schema was graded to the end within the suite's limits. A schema that runs into a limit with nothing established fails P11, and P9 then carries no verdict; today that is a failed P9. A problem that was established is still a failed P9. P11 is among the ids a container run and a url run grade; it has a verdict in every such run, a pass where the endpoint offers no schema; and a run whose P11 fails or is missing is not eligible for a row: no limit buys one. (5) What the suite itself cannot do is never charged to the endpoint and never buys a row: a pattern that Python's re does not compile (as pattern, under propertyNames or as a patternProperties key), and a place where no child process can be started, leave P9 without a failure and name the keyword; a run with any keyword not graded is not eligible for the automatic label, and its pull request waits for a person. Before this task such a run was eligible. A row that is already listed is not touched by such a run: it keeps its last passing result, and the run writes nothing and removes nothing. Amended (Sheet I.22, 28 Dec 2026): scope only: the results of the Node tests that prove a check stand in evidence/mutation-matrix/ from XC-597 on, and whoever changes such a test renews them there; nothing else in this task changes. Amended (Sheet I.23, 29 Dec 2026): scope only: it may write the files that a commit which brings or changes a check always writes, as XC-419 may; nothing else in this task changes.",
       "evidence_required": "The merged PR, the CI run on main where every criterion passes, and the committed evidence named in the criteria. No link, no done.",
       "scope": {
         "allow": [
@@ -20142,7 +20142,26 @@
           "docs/site/matrix/index.html",
           "docs/site/matrix/rows.json",
           "docs/traceability.json",
-          "evidence/mutation-matrix/**"
+          "evidence/mutation-matrix/**",
+          ".github/workflows/ci.yml",
+          "AGENTS.md",
+          "action-dist/**",
+          "action.yml",
+          "agent/**",
+          "changes/**",
+          "corpus/cases/**",
+          "deploy/cloudflare/well-known/catalog.js",
+          "docs/**",
+          "docs/proposals/checks/**",
+          "evidence/catalog-walk/**",
+          "skills/**",
+          "src/x402conf/**",
+          "tests/**",
+          "tools/**",
+          "ts/README.md",
+          "ts/example/**",
+          "ts/mcp/**",
+          "ts/test/**"
         ]
       },
       "criteria": [
@@ -20319,7 +20338,7 @@
           "raise to the owner"
         ]
       },
-      "description": "The default payment flow is verify, then the resource, then settle, and at least one check must run before the resource executes (specification v2, section 6.1). The facilitator double answers /verify with isValid true in every mode, so no check ever sends a payment that verification refuses; R19 counts executions on upfront and escrow routes only, and R15 is about a handler that fails. The double gains a mode in which /verify answers isValid false with a reason. R26 pays a route in the default flow against it and expects: no 200 with the content, no PAYMENT-RESPONSE that says success, no call of /settle, and, where the server exposes its execution counter as for R19, no execution. A server without the counter is graded on the first three and the execution part is marked unsupported. Everything stays on loopback. Amended (Sheet I.22, 28 Dec 2026): scope only: the results of the Node tests that prove a check stand in evidence/mutation-matrix/ from XC-597 on, and whoever changes such a test renews them there; nothing else in this task changes.",
+      "description": "The default payment flow is verify, then the resource, then settle, and at least one check must run before the resource executes (specification v2, section 6.1). The facilitator double answers /verify with isValid true in every mode, so no check ever sends a payment that verification refuses; R19 counts executions on upfront and escrow routes only, and R15 is about a handler that fails. The double gains a mode in which /verify answers isValid false with a reason. R26 pays a route in the default flow against it and expects: no 200 with the content, no PAYMENT-RESPONSE that says success, no call of /settle, and, where the server exposes its execution counter as for R19, no execution. A server without the counter is graded on the first three and the execution part is marked unsupported. Everything stays on loopback. Amended (Sheet I.22, 28 Dec 2026): scope only: the results of the Node tests that prove a check stand in evidence/mutation-matrix/ from XC-597 on, and whoever changes such a test renews them there; nothing else in this task changes. Amended (Sheet I.23, 29 Dec 2026): scope only: it may write the files that a commit which brings or changes a check always writes, as XC-419 may; nothing else in this task changes.",
       "evidence_required": "The merged PR, the CI run on main where every criterion passes, and the committed evidence named in the criteria. No link, no done.",
       "scope": {
         "allow": [
@@ -20349,7 +20368,26 @@
           "docs/site/matrix/index.html",
           "docs/site/matrix/rows.json",
           "docs/traceability.json",
-          "evidence/mutation-matrix/**"
+          "evidence/mutation-matrix/**",
+          ".github/workflows/ci.yml",
+          "AGENTS.md",
+          "action-dist/**",
+          "action.yml",
+          "agent/**",
+          "changes/**",
+          "corpus/cases/**",
+          "deploy/cloudflare/well-known/catalog.js",
+          "docs/**",
+          "docs/proposals/checks/**",
+          "evidence/catalog-walk/**",
+          "skills/**",
+          "src/x402conf/**",
+          "tests/**",
+          "tools/**",
+          "ts/README.md",
+          "ts/mcp/**",
+          "ts/src/**",
+          "ts/test/**"
         ]
       },
       "criteria": [
@@ -28845,7 +28883,7 @@
           "raise to the owner"
         ]
       },
-      "description": "Ships in 2.1.0. F21 requires exactly one transfer matching the asset, payTo and amount (src/x402conf/mock.py, read on main 5d62027e). Upstream 2.33.0 added multi-payee splits to the SVM exact scheme (scheme_exact_svm.md section 5): one payment may pay the merchant and up to maxSplits other recipients (0 to 8, advertised by the facilitator), with optional sponsored associated-token-account creation (ataCreationSponsored). The vendored spec gains that section; F21 requires one matching transfer per declared leg, distinct recipients, the declared amounts and the merchant remainder, and a facilitator that verifies splits correctly is never failed for the new layout. A single-recipient payment is graded as before. Criteria ahead of code: when this task was signed its code did not exist yet; each criterion was run on main (where it fails) and is first run green on the pull request that builds the task.",
+      "description": "Ships in 2.1.0. F21 requires exactly one transfer matching the asset, payTo and amount (src/x402conf/mock.py, read on main 5d62027e). Upstream 2.33.0 added multi-payee splits to the SVM exact scheme (scheme_exact_svm.md section 5): one payment may pay the merchant and up to maxSplits other recipients (0 to 8, advertised by the facilitator), with optional sponsored associated-token-account creation (ataCreationSponsored). The vendored spec gains that section; F21 requires one matching transfer per declared leg, distinct recipients, the declared amounts and the merchant remainder, and a facilitator that verifies splits correctly is never failed for the new layout. A single-recipient payment is graded as before. Criteria ahead of code: when this task was signed its code did not exist yet; each criterion was run on main (where it fails) and is first run green on the pull request that builds the task. Amended (Sheet I.23, 29 Dec 2026): scope only: it may write the files that a commit which brings or changes a check always writes, as XC-419 may; nothing else in this task changes.",
       "evidence_required": "The merged PR, the CI run on main where every criterion passes, and the red run of each new test. No link, no done.",
       "scope": {
         "allow": [
@@ -28864,7 +28902,27 @@
           "src/x402conf/spec.py",
           "tests/test_svm_splits.py",
           "tools/agent_surface.py",
-          "tools/interdeps.py"
+          "tools/interdeps.py",
+          ".github/workflows/ci.yml",
+          "AGENTS.md",
+          "README.md",
+          "action-dist/**",
+          "action.yml",
+          "corpus/cases/**",
+          "deploy/cloudflare/well-known/catalog.js",
+          "docs/**",
+          "docs/proposals/checks/**",
+          "evidence/catalog-walk/**",
+          "skills/**",
+          "src/x402conf/**",
+          "tests/**",
+          "tools/**",
+          "ts/README.md",
+          "ts/example/**",
+          "ts/mcp/**",
+          "ts/src/**",
+          "ts/test/**",
+          "evidence/mutation-matrix/**"
         ]
       },
       "criteria": [
@@ -28941,7 +28999,7 @@
           "raise to the owner"
         ]
       },
-      "description": "Ships in 2.1.0. Upstream 2.30.0 added Solana transaction version 1 across the SVM schemes, and 2.33.0 rejects a transaction that lists the facilitator fee payer in a protocol instruction. F21 and F22 inspect one transaction layout. They read legacy, v0 and v1 transactions; fee-payer isolation (F22) holds on each; an unsupported version is refused before any inspection; a fee payer listed in a protocol instruction is refused. Criteria ahead of code: when this task was signed its code did not exist yet; each criterion was run on main (where it fails) and is first run green on the pull request that builds the task.",
+      "description": "Ships in 2.1.0. Upstream 2.30.0 added Solana transaction version 1 across the SVM schemes, and 2.33.0 rejects a transaction that lists the facilitator fee payer in a protocol instruction. F21 and F22 inspect one transaction layout. They read legacy, v0 and v1 transactions; fee-payer isolation (F22) holds on each; an unsupported version is refused before any inspection; a fee payer listed in a protocol instruction is refused. Criteria ahead of code: when this task was signed its code did not exist yet; each criterion was run on main (where it fails) and is first run green on the pull request that builds the task. Amended (Sheet I.23, 29 Dec 2026): scope only: it may write the files that a commit which brings or changes a check always writes, as XC-419 may; nothing else in this task changes.",
       "evidence_required": "The merged PR, the CI run on main where every criterion passes, and the red run of each new test. No link, no done.",
       "scope": {
         "allow": [
@@ -28960,7 +29018,27 @@
           "src/x402conf/spec.py",
           "tests/test_svm_tx_versions.py",
           "tools/agent_surface.py",
-          "tools/interdeps.py"
+          "tools/interdeps.py",
+          ".github/workflows/ci.yml",
+          "AGENTS.md",
+          "README.md",
+          "action-dist/**",
+          "action.yml",
+          "corpus/cases/**",
+          "deploy/cloudflare/well-known/catalog.js",
+          "docs/**",
+          "docs/proposals/checks/**",
+          "evidence/catalog-walk/**",
+          "skills/**",
+          "src/x402conf/**",
+          "tests/**",
+          "tools/**",
+          "ts/README.md",
+          "ts/example/**",
+          "ts/mcp/**",
+          "ts/src/**",
+          "ts/test/**",
+          "evidence/mutation-matrix/**"
         ]
       },
       "criteria": [
@@ -61875,6 +61953,633 @@
         },
         {
           "id": "XC-598-AC07",
+          "mandatory": true,
+          "statement": "Committed and pushed to main",
+          "verifier": {
+            "type": "pushed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "XC-599",
+      "title": "A reason that a new specification made false can be mended, in public",
+      "phase": "implement",
+      "owner": "mgillr",
+      "team": "engineering",
+      "agent": "code agent",
+      "depends_on": [
+        "XC-592"
+      ],
+      "requirements": [
+        "R-SPEC",
+        "R-GOV"
+      ],
+      "deadline": {
+        "from": "signed into proofline.json and every depends_on task done",
+        "days": 3
+      },
+      "lease": {
+        "hours": 24,
+        "heartbeat_hours": 2,
+        "on_lapse": [
+          "retry by the same agent",
+          "reassign to the next free agent",
+          "raise to the owner"
+        ]
+      },
+      "description": "Two reasons in the catalogue became false with the snapshot of the specification that XC-260 brings. P6 says that the specification sets no header budget: the HTTP transport names 8,190 bytes for one value and 16 KB for all headers. R32 says that it has no rule for clients in a browser: the same document has one, a SHOULD. tools/check_ids.py --check --since holds the reason of a released check to the letter, so that an id never gets another meaning; docs/check-ids.json holds nothing of a check's meaning apart from it. This task gives that rule one way through, as narrow as the one for labels: an entry with the check's id, the released text, the new text, and the entry of docs/spec-reads that made the old text false. It counts only when all of this holds: the entry of docs/spec-reads has the word 'check mended' and names this check's id; its line stands in the new snapshot, which is the one that the code names, and not in the old one, which is the one that the last release with the old text was read against; the released text and the new one are to the letter the release's and the catalogue's; there is one entry for a check and a text; label, listing, controls and faulty builds are the same; a public note names the id. It holds for each earlier release whose text is the same to the letter. --check prints one line for each. Everything else stays silent, and red. What the check asks and when it fails is held apart from its reason: a file of released answers with the verdicts that the code of the last release with the old text gave them. The thresholds of P6 don't change: 8,190 bytes in the specification, a should, stand beside its warning above 8,192, and the page names both. Criteria ahead of code: when this task was signed its code did not exist yet; each criterion that shows the change fails on main at that time or is named here as not run, and is first run green on the pull request that builds the task; a check, by a tool that is on main already, that a generated file is current passes before and after.",
+      "evidence_required": "The merged PR, the CI run on main where every criterion passes, and the red run of each new test. No link, no done.",
+      "scope": {
+        "allow": [
+          "CHANGELOG.md",
+          "README.md",
+          "action-dist/**",
+          "agent/**",
+          "changes/**",
+          "corpus/**",
+          "deploy/cloudflare/well-known/**",
+          "docs/**",
+          "evidence/catalog-walk/**",
+          "evidence/mutation-matrix/**",
+          "skills/**",
+          "src/x402conf/**",
+          "store/**",
+          "tests/**",
+          "tools/agent_surface.py",
+          "tools/build_coverage.py",
+          "tools/catalog_walk.py",
+          "tools/check_ids.py",
+          "tools/interdeps.py",
+          "tools/mutation_matrix.py",
+          "tools/open_cells.py",
+          "tools/openapi.py",
+          "tools/suite_shards.py",
+          "tools/traceability.py",
+          "ts/README.md",
+          "ts/example/**",
+          "ts/mcp/**",
+          "ts/src/**",
+          "ts/test/**",
+          "verifier/fixtures/**"
+        ]
+      },
+      "stop_rules": [
+        "If a criterion cannot pass, STOP and report what blocks it, what was tried and what is needed. Never weaken a criterion, skip a test or raise a timeout to make it pass.",
+        "Change nothing outside this task's purpose: the matrix stays opt-in with no public grades, and the consent, payment and report rules stay as they are.",
+        "No verdict and no threshold changes in this task."
+      ],
+      "criteria": [
+        {
+          "id": "XC-599-AC01",
+          "mandatory": true,
+          "statement": "The two reasons name the clause, in both languages; check_ids.py ends 0 against 2.2.1 and against 1.6.0 and prints one line for each (one named test)",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "python3 tools/check_ids.py --check --since v2.2.1 && python3 tools/check_ids.py --check --since v1.6.0 && PYTHONPATH=src python3 -m unittest -v tests.test_reason_mended.Mended.test_p6_and_r32_name_the_clause_and_each_prints_its_line tests.test_offline.Report.test_ts_catalog_matches_spec_catalog"
+          }
+        },
+        {
+          "id": "XC-599-AC02",
+          "mandatory": true,
+          "statement": "Each of these stays silent: no entry, another released text, an entry of another check, another word than 'check mended', a line that stood in the old snapshot, a line that isn't there, a control taken away, no public note, a check that isn't released (nine named tests)",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "PYTHONPATH=src python3 -m unittest -v tests.test_reason_mended.Silent.test_no_entry tests.test_reason_mended.Silent.test_another_released_text tests.test_reason_mended.Silent.test_an_entry_of_another_check tests.test_reason_mended.Silent.test_another_word_than_check_mended tests.test_reason_mended.Silent.test_a_line_that_stood_in_the_old_snapshot tests.test_reason_mended.Silent.test_a_line_that_is_not_there tests.test_reason_mended.Silent.test_a_control_taken_away tests.test_reason_mended.Silent.test_no_public_note tests.test_reason_mended.Silent.test_a_check_that_is_not_released"
+          }
+        },
+        {
+          "id": "XC-599-AC03",
+          "mandatory": true,
+          "statement": "P6 and R32 give the released answers the released verdicts, and an entry for a check without such a file is refused (two named tests)",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "PYTHONPATH=src python3 -m unittest -v tests.test_reason_mended.Answers.test_p6_and_r32_judge_the_released_answers_as_before tests.test_reason_mended.Answers.test_an_entry_without_released_answers_is_refused"
+          }
+        },
+        {
+          "id": "XC-599-AC04",
+          "mandatory": true,
+          "statement": "Every generated file and the interdependency map are current",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "python3 tools/build_coverage.py --check && python3 tools/traceability.py --check && PYTHONPATH=src python3 tools/mutation_matrix.py --check && python3 tools/agent_surface.py --check && python3 tools/interdeps.py --check"
+          }
+        },
+        {
+          "id": "XC-599-AC05",
+          "mandatory": true,
+          "statement": "Every changed file is inside this task's scope",
+          "verifier": {
+            "type": "scope"
+          }
+        },
+        {
+          "id": "XC-599-AC06",
+          "mandatory": true,
+          "statement": "Committed and pushed to main",
+          "verifier": {
+            "type": "pushed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "XC-600",
+      "title": "A run by arrangement completes its row",
+      "phase": "implement",
+      "owner": "mgillr",
+      "team": "engineering",
+      "agent": "code agent",
+      "depends_on": [
+        "XC-171"
+      ],
+      "requirements": [
+        "R-MATRIX",
+        "R-DELIV"
+      ],
+      "deadline": {
+        "from": "signed into proofline.json and every depends_on task done",
+        "days": 3
+      },
+      "lease": {
+        "hours": 24,
+        "heartbeat_hours": 2,
+        "on_lapse": [
+          "retry by the same agent",
+          "reassign to the next free agent",
+          "raise to the owner"
+        ]
+      },
+      "description": "tools/row_from_evidence.py writes the evidence of a passed run and not the row: matrix/rows/<slug>.json keeps its evidence empty, the table goes on saying that the run is still to come, and the gate on main would refuse the merge. The tool links the row and writes what hangs on it. The row and the public table say which endpoint asked for a key and was therefore not graded, as they name the endpoints that were. The pull request of the workflow is made with the workflow's own token and starts no CI: its text says that a person has to start it, and how. The operator whose row will say more than it did hears it before it stands there: a mail, on the owner's word. Criteria ahead of code: when this task was signed its code did not exist yet; each criterion that shows the change fails on main at that time or is named here as not run, and is first run green on the pull request that builds the task; a check, by a tool that is on main already, that a generated file is current passes before and after.",
+      "evidence_required": "The merged PR, the CI run on main where every criterion passes, and the red run of each new test. No link, no done.",
+      "scope": {
+        "allow": [
+          ".github/workflows/**",
+          "CHANGELOG.md",
+          "README.md",
+          "action-dist/**",
+          "agent/**",
+          "changes/**",
+          "deploy/cloudflare/well-known/**",
+          "docs/**",
+          "evidence/**",
+          "evidence/catalog-walk/**",
+          "evidence/mutation-matrix/**",
+          "matrix/**",
+          "skills/**",
+          "store/**",
+          "tests/**",
+          "tools/compat_matrix.py",
+          "tools/interdeps.py",
+          "tools/matrix_rows.py",
+          "tools/row_from_evidence.py",
+          "tools/suite_shards.py",
+          "ts/README.md",
+          "ts/test/**",
+          "verifier/fixtures/**"
+        ]
+      },
+      "stop_rules": [
+        "If a criterion cannot pass, STOP and report what blocks it, what was tried and what is needed. Never weaken a criterion, skip a test or raise a timeout to make it pass.",
+        "Change nothing outside this task's purpose: the matrix stays opt-in with no public grades, and the consent, payment and report rules stay as they are.",
+        "No new secret and no wider token.",
+        "No row that stands on main changes without the owner's word for it."
+      ],
+      "criteria": [
+        {
+          "id": "XC-600-AC01",
+          "mandatory": true,
+          "statement": "After the tool has run on a fixture the row shows the result and tools/matrix_rows.py --check ends 0 there (one named test)",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "PYTHONPATH=src python3 -m unittest -v tests.test_row_completed.Row.test_the_row_shows_the_result_and_the_gate_is_green"
+          }
+        },
+        {
+          "id": "XC-600-AC02",
+          "mandatory": true,
+          "statement": "The row and the table name an endpoint that asked for a key as not graded, and one that was graded without that word (two named tests)",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "PYTHONPATH=src python3 -m unittest -v tests.test_row_completed.Row.test_an_endpoint_that_asked_for_a_key_is_named_as_not_graded tests.test_row_completed.Row.test_a_graded_endpoint_is_not"
+          }
+        },
+        {
+          "id": "XC-600-AC03",
+          "mandatory": true,
+          "statement": "The pull request's text says that a person has to start CI, and how (one named test)",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "PYTHONPATH=src python3 -m unittest -v tests.test_row_completed.Text.test_it_says_who_starts_ci_and_how"
+          }
+        },
+        {
+          "id": "XC-600-AC04",
+          "mandatory": true,
+          "statement": "Every generated file and the interdependency map are current",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "python3 tools/build_coverage.py --check && python3 tools/traceability.py --check && PYTHONPATH=src python3 tools/mutation_matrix.py --check && python3 tools/agent_surface.py --check && python3 tools/interdeps.py --check"
+          }
+        },
+        {
+          "id": "XC-600-AC05",
+          "mandatory": true,
+          "statement": "Every changed file is inside this task's scope",
+          "verifier": {
+            "type": "scope"
+          }
+        },
+        {
+          "id": "XC-600-AC06",
+          "mandatory": true,
+          "statement": "Committed and pushed to main",
+          "verifier": {
+            "type": "pushed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "XC-602",
+      "title": "No test is red by chance from git's own tidying",
+      "phase": "implement",
+      "owner": "mgillr",
+      "team": "engineering",
+      "agent": "code agent",
+      "depends_on": [
+        "XC-171"
+      ],
+      "requirements": [
+        "R-CI",
+        "R-DELIV"
+      ],
+      "deadline": {
+        "from": "signed into proofline.json and every depends_on task done",
+        "days": 2
+      },
+      "lease": {
+        "hours": 24,
+        "heartbeat_hours": 2,
+        "on_lapse": [
+          "retry by the same agent",
+          "reassign to the next free agent",
+          "raise to the owner"
+        ]
+      },
+      "description": "Some tests make a scratch repository and clone it. Git may tidy up in the background at that moment and move the objects that the clone copies: it ends with 'failed to copy file', and the test is red though nothing is wrong. The scratch repositories of all tests are made in one place, with gc.auto=0 and maintenance.auto=false. No assertion is relaxed, nothing is tried again and nothing is skipped. That the red comes by chance proves nothing by itself: the test looks for the two switches where the repositories are made, and today finds neither. Criteria ahead of code: when this task was signed its code did not exist yet; each criterion that shows the change fails on main at that time or is named here as not run, and is first run green on the pull request that builds the task; a check, by a tool that is on main already, that a generated file is current passes before and after.",
+      "evidence_required": "The merged PR, the CI run on main where every criterion passes, and the red run of each new test. No link, no done.",
+      "scope": {
+        "allow": [
+          ".github/workflows/ci.yml",
+          "CHANGELOG.md",
+          "README.md",
+          "action-dist/**",
+          "agent/**",
+          "changes/**",
+          "deploy/cloudflare/well-known/**",
+          "docs/**",
+          "evidence/catalog-walk/**",
+          "evidence/mutation-matrix/**",
+          "skills/**",
+          "store/**",
+          "tests/**",
+          "tools/interdeps.py",
+          "tools/suite_shards.py",
+          "ts/README.md",
+          "ts/test/**",
+          "verifier/fixtures/**"
+        ]
+      },
+      "stop_rules": [
+        "If a criterion cannot pass, STOP and report what blocks it, what was tried and what is needed. Never weaken a criterion, skip a test or raise a timeout to make it pass.",
+        "Change nothing outside this task's purpose: the matrix stays opt-in with no public grades, and the consent, payment and report rules stay as they are."
+      ],
+      "criteria": [
+        {
+          "id": "XC-602-AC01",
+          "mandatory": true,
+          "statement": "Every scratch repository of the tests is made in the one place, with both switches off, and a test that makes one by itself is named (two named tests)",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "PYTHONPATH=src python3 -m unittest -v tests.test_scratch_repositories.Made.test_each_is_made_in_the_one_place_with_both_switches_off tests.test_scratch_repositories.Made.test_a_planted_one_made_elsewhere_is_named"
+          }
+        },
+        {
+          "id": "XC-602-AC02",
+          "mandatory": true,
+          "statement": "The module that was red by chance is green ten times in a row, and CI runs it so (one command and one named test)",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 1500,
+            "cmd": "PYTHONPATH=src python3 -m unittest -v tests.test_scratch_repositories.Made.test_ci_runs_the_module_ten_times && for n in 1 2 3 4 5 6 7 8 9 10; do PYTHONPATH=src python3 -m unittest tests.test_discover_rows || exit 1; done"
+          }
+        },
+        {
+          "id": "XC-602-AC03",
+          "mandatory": true,
+          "statement": "Every generated file and the interdependency map are current",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "python3 tools/build_coverage.py --check && python3 tools/traceability.py --check && PYTHONPATH=src python3 tools/mutation_matrix.py --check && python3 tools/agent_surface.py --check && python3 tools/interdeps.py --check"
+          }
+        },
+        {
+          "id": "XC-602-AC04",
+          "mandatory": true,
+          "statement": "Every changed file is inside this task's scope",
+          "verifier": {
+            "type": "scope"
+          }
+        },
+        {
+          "id": "XC-602-AC05",
+          "mandatory": true,
+          "statement": "Committed and pushed to main",
+          "verifier": {
+            "type": "pushed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "XC-603",
+      "title": "The monitor knows the new error by its name",
+      "phase": "implement",
+      "owner": "mgillr",
+      "team": "engineering",
+      "agent": "code agent",
+      "depends_on": [
+        "XC-260"
+      ],
+      "requirements": [
+        "R-DELIV"
+      ],
+      "deadline": {
+        "from": "signed into proofline.json and every depends_on task done",
+        "days": 2
+      },
+      "lease": {
+        "hours": 24,
+        "heartbeat_hours": 2,
+        "on_lapse": [
+          "retry by the same agent",
+          "reassign to the next free agent",
+          "raise to the owner"
+        ]
+      },
+      "description": "Section 9 of the specification has one error more: invalid_exact_evm_facilitator_insufficient_balance. The monitor counts it as 'other', which is right and says less. The receiver's list and the package's get the name, the receiver's first: it is deployed before the release whose package sends the name, a step of that release. A test holds the section 9 part of both lists against the snapshot that the code names, so that the next new name can't be missed. Criteria ahead of code: when this task was signed its code did not exist yet; each criterion that shows the change fails on main at that time or is named here as not run, and is first run green on the pull request that builds the task; a check, by a tool that is on main already, that a generated file is current passes before and after.",
+      "evidence_required": "The merged PR, the CI run on main where every criterion passes, and the red run of each new test. No link, no done.",
+      "scope": {
+        "allow": [
+          "CHANGELOG.md",
+          "README.md",
+          "action-dist/**",
+          "action.yml",
+          "agent/**",
+          "changes/**",
+          "corpus/**",
+          "deploy/cloudflare/**",
+          "deploy/cloudflare/well-known/**",
+          "docs/**",
+          "evidence/catalog-walk/**",
+          "evidence/mutation-matrix/**",
+          "skills/**",
+          "store/**",
+          "tests/**",
+          "tools/interdeps.py",
+          "tools/suite_shards.py",
+          "ts/README.md",
+          "ts/src/**",
+          "ts/test/**",
+          "verifier/fixtures/**"
+        ]
+      },
+      "stop_rules": [
+        "If a criterion cannot pass, STOP and report what blocks it, what was tried and what is needed. Never weaken a criterion, skip a test or raise a timeout to make it pass.",
+        "Change nothing outside this task's purpose: the matrix stays opt-in with no public grades, and the consent, payment and report rules stay as they are."
+      ],
+      "criteria": [
+        {
+          "id": "XC-603-AC01",
+          "mandatory": true,
+          "statement": "Both lists have the name, and each name that the package sends stands in the receiver's list (two named tests)",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "PYTHONPATH=src python3 -m unittest -v tests.test_monitor_reasons.Lists.test_both_have_the_new_name tests.test_monitor_reasons.Lists.test_the_receiver_knows_each_name_the_package_sends"
+          }
+        },
+        {
+          "id": "XC-603-AC02",
+          "mandatory": true,
+          "statement": "The section 9 part of both lists is the snapshot's, and a planted new name there is missed by neither (two named tests)",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "PYTHONPATH=src python3 -m unittest -v tests.test_monitor_reasons.Snapshot.test_both_hold_section_9_of_the_snapshot tests.test_monitor_reasons.Snapshot.test_a_planted_new_name_is_named_as_missing"
+          }
+        },
+        {
+          "id": "XC-603-AC03",
+          "mandatory": true,
+          "statement": "Every generated file and the interdependency map are current",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "python3 tools/build_coverage.py --check && python3 tools/traceability.py --check && PYTHONPATH=src python3 tools/mutation_matrix.py --check && python3 tools/agent_surface.py --check && python3 tools/interdeps.py --check"
+          }
+        },
+        {
+          "id": "XC-603-AC04",
+          "mandatory": true,
+          "statement": "Every changed file is inside this task's scope",
+          "verifier": {
+            "type": "scope"
+          }
+        },
+        {
+          "id": "XC-603-AC05",
+          "mandatory": true,
+          "statement": "Committed and pushed to main",
+          "verifier": {
+            "type": "pushed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "XC-604",
+      "title": "No pass for a part that nobody could grade",
+      "phase": "implement",
+      "owner": "mgillr",
+      "team": "engineering",
+      "agent": "code agent",
+      "depends_on": [
+        "XC-592"
+      ],
+      "requirements": [
+        "R-DELIV",
+        "R-DOCS"
+      ],
+      "deadline": {
+        "from": "signed into proofline.json and every depends_on task done",
+        "days": 4
+      },
+      "lease": {
+        "hours": 24,
+        "heartbeat_hours": 2,
+        "on_lapse": [
+          "retry by the same agent",
+          "reassign to the next free agent",
+          "raise to the owner"
+        ]
+      },
+      "description": "x402conf-svm mcp --paid asks for the paid checks of a tool. When the tool never answers a paid call, neither of them can be graded; the look at the unpaid call passes, and the report says verdict pass, with complete false beside it, and ends with 0. A program that reads the one word or the exit code is misled. The rule, one for all commands and both languages and read by the same function: one table names, for each flag or command that asks for a part, the checks that it is for. When none of them was graded, the verdict is not_graded where it would have been pass, and the run ends with 2, as every run without a grade does. A failed check stays a fail. One check that couldn't be graded beside others of its part takes no pass away. x402conf facilitator without --start asks for no paid part: what it says today stays, and with --start and no paid check graded it is not_graded already. complete and the schema stay as they are, and no word and no code gets a new meaning. Somebody's CI will feel it, from 0 to 2 in this one case: the change note and the page of the release say so. Criteria ahead of code: when this task was signed its code did not exist yet; each criterion that shows the change fails on main at that time or is named here as not run, and is first run green on the pull request that builds the task; a check, by a tool that is on main already, that a generated file is current passes before and after.",
+      "evidence_required": "The merged PR, the CI run on main where every criterion passes, and the red run of each new test. No link, no done.",
+      "scope": {
+        "allow": [
+          "CHANGELOG.md",
+          "README.md",
+          "action-dist/**",
+          "agent/**",
+          "changes/**",
+          "corpus/**",
+          "deploy/cloudflare/well-known/**",
+          "docs/**",
+          "evidence/catalog-walk/**",
+          "evidence/mutation-matrix/**",
+          "skills/**",
+          "src/x402conf/**",
+          "store/**",
+          "testbed/**",
+          "tests/**",
+          "tools/agent_surface.py",
+          "tools/build_coverage.py",
+          "tools/catalog_walk.py",
+          "tools/check_ids.py",
+          "tools/interdeps.py",
+          "tools/known_faults.py",
+          "tools/mutation_matrix.py",
+          "tools/open_cells.py",
+          "tools/openapi.py",
+          "tools/suite_shards.py",
+          "tools/traceability.py",
+          "ts/README.md",
+          "ts/example/**",
+          "ts/mcp/**",
+          "ts/src/**",
+          "ts/test/**",
+          "verifier/fixtures/**"
+        ]
+      },
+      "stop_rules": [
+        "If a criterion cannot pass, STOP and report what blocks it, what was tried and what is needed. Never weaken a criterion, skip a test or raise a timeout to make it pass.",
+        "Change nothing outside this task's purpose: the matrix stays opt-in with no public grades, and the consent, payment and report rules stay as they are.",
+        "If the verdict of a row on main would turn, stop and say so before any merge."
+      ],
+      "criteria": [
+        {
+          "id": "XC-604-AC01",
+          "mandatory": true,
+          "statement": "mcp --paid against a tool that never answers a paid call says not_graded and ends with 2 (one named test)",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 900,
+            "cmd": "test -f ts/test/part-not-graded.test.ts && cd ts && npm ci --no-audit --no-fund && npm run build && cd .. && node tools/name_guard.mjs ts/dist/test/part-not-graded.test.js -- \"^mcp --paid: a tool that never answers a paid call is not graded, and the run ends with 2$\""
+          }
+        },
+        {
+          "id": "XC-604-AC02",
+          "mandatory": true,
+          "statement": "What stays: with one paid check graded and passed it is a pass, with none graded and another check failed a fail; the facilitator command says without --start what it said, and with it and no paid check graded not_graded (four named tests)",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 900,
+            "cmd": "test -f ts/test/part-not-graded.test.ts && cd ts && npm ci --no-audit --no-fund && npm run build && cd .. && node tools/name_guard.mjs ts/dist/test/part-not-graded.test.js -- \"^mcp --paid: one paid check graded and passed is a pass$\" \"^mcp --paid: none graded and another check failed is a fail$\" && PYTHONPATH=src python3 -m unittest -v tests.test_part_not_graded.Facilitator.test_without_start_it_says_what_it_said tests.test_part_not_graded.Facilitator.test_with_start_and_no_paid_check_graded_it_is_not_graded"
+          }
+        },
+        {
+          "id": "XC-604-AC03",
+          "mandatory": true,
+          "statement": "Every flag of every command stands in the table, with its checks or as asking for no part, held against the help in both languages (two named tests)",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "PYTHONPATH=src python3 -m unittest -v tests.test_part_not_graded.Table.test_each_flag_of_the_help_is_in_the_table tests.test_part_not_graded.Table.test_both_languages_have_the_same_table"
+          }
+        },
+        {
+          "id": "XC-604-AC04",
+          "mandatory": true,
+          "statement": "Read through the new rule, no evidence file of the matrix changes its verdict (one named test)",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "PYTHONPATH=src python3 -m unittest -v tests.test_part_not_graded.Matrix.test_no_verdict_of_a_row_turns"
+          }
+        },
+        {
+          "id": "XC-604-AC05",
+          "mandatory": true,
+          "statement": "The list of known faults has an entry for it with the releases that have it (one named test)",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "python3 tools/known_faults.py --check && PYTHONPATH=src python3 -m unittest -v tests.test_part_not_graded.Known.test_the_fault_has_its_entry_and_its_releases"
+          }
+        },
+        {
+          "id": "XC-604-AC06",
+          "mandatory": true,
+          "statement": "Every generated file and the interdependency map are current",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "python3 tools/build_coverage.py --check && python3 tools/traceability.py --check && PYTHONPATH=src python3 tools/mutation_matrix.py --check && python3 tools/agent_surface.py --check && python3 tools/interdeps.py --check"
+          }
+        },
+        {
+          "id": "XC-604-AC07",
+          "mandatory": true,
+          "statement": "Every changed file is inside this task's scope",
+          "verifier": {
+            "type": "scope"
+          }
+        },
+        {
+          "id": "XC-604-AC08",
           "mandatory": true,
           "statement": "Committed and pushed to main",
           "verifier": {
