@@ -20,7 +20,7 @@
   "testnet"
  ],
  "testnet_endpoint": "https://boternity.com/facilitator",
- "version": "beta-2026-12-24",
+ "version": "beta-2026-12-26",
  "contact": "@botcraftmarket",
  "consent": {
   "listing": true,
