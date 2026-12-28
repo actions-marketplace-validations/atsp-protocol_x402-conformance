@@ -95,6 +95,9 @@ LABEL = {TIER_LIVE: "Maintainer-verified (live)", TIER_PACKAGE: "Maintainer-veri
          TIER_FACILITATOR: "Maintainer-verified (facilitator)"}
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
 VERSION = re.compile(r"^v?[0-9]+(\.[0-9]+){0,3}([-+][0-9A-Za-z.-]{1,40})?$")
+# What a service calls its own version, such as beta-2026-12-26. Only for a run at the row's own address (a facilitator or a
+# live server: nothing is fetched by it there), and only when it is, letter for letter, the version that the row names.
+OWN_VERSION = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,39}$")
 SEGMENT = re.compile(r"^[A-Za-z0-9_-]+$")
 TOKEN = re.compile(r"^[A-Za-z0-9_./:=@-]{1,120}$")
 PKG_NAME = re.compile(r"^(@[a-z0-9][a-z0-9._-]*/)?[A-Za-z0-9][A-Za-z0-9._-]{0,120}$")
@@ -1189,13 +1192,15 @@ def main(argv: list[str] | None = None, env: dict[str, str] | None = None,
         out = root / check_out(args.out, root)
         if out.exists():
             raise Refused(f"--out {args.out} exists")
-        if not VERSION.fullmatch(args.version):
+        if not OWN_VERSION.fullmatch(args.version):
             raise Refused("bad version")
         row = load_row(root, args.slug)
         # The row decides the kind. The workflow always passes `package`, so a live row is dispatched the same way;
         # `live` is the narrower ask and never starts a container for a package row.
         m = row.get("maintainer")
         kind = m.get("kind") if isinstance(m, dict) else None
+        if not VERSION.fullmatch(args.version) and (kind not in ("facilitator", "live") or row.get("version") != args.version):
+            raise Refused("bad version")
         if args.kind in ("live", "facilitator", "client") and kind != args.kind:
             raise Refused(f"the row does not arrange a '{args.kind}' maintainer run")
         fac: tuple[str, str] | None = None

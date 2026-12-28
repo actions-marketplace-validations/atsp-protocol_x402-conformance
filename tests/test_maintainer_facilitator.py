@@ -192,12 +192,12 @@ class Run:
         self.clock = Clock()
         self.urls: list[str] = []
 
-    def main(self, kind: str = "package", env: dict[str, str] | None = None, extra: list[str] | None = None
-             ) -> tuple[int, str, str]:
+    def main(self, kind: str = "package", env: dict[str, str] | None = None, extra: list[str] | None = None,
+             version: str = "1.0.0") -> tuple[int, str, str]:
         out, err = io.StringIO(), io.StringIO()
         e = {**OWNER_ENV, "RUNNER_TEMP": str(self.private), **(env or {})}
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            rc = M.main([kind, "--slug", "demo-fac", "--version", "1.0.0", "--out", "bundle",
+            rc = M.main([kind, "--slug", "demo-fac", "--version", version, "--out", "bundle",
                          "--root", str(self.root), *(extra or [])], env=e,
                         transport=via(self.double, self.urls), clock=self.clock.clock, sleep=self.clock.sleep)
         return rc, out.getvalue(), err.getvalue()
@@ -226,14 +226,26 @@ def direct(double: Double, tid: str = TID, nets: Any = None) -> tuple[dict[str, 
     return doc, c
 
 
+class OwnVersion(unittest.TestCase):
+    def test_a_facilitator_runs_under_the_name_it_gives_its_version(self) -> None:
+        run = Run(row(version="beta-2026-12-26"))
+        try:
+            rc, out, err = run.main(version="beta-2026-12-26")
+            self.assertEqual(rc, 0, out + err)
+            self.assertEqual(json.loads((run.bundle / "run.json").read_text(encoding="utf-8"))["version"], "beta-2026-12-26")
+            self.assertEqual(len(run.double.log), 7)
+        finally:
+            run.close()
+
+
 class Refusals(unittest.TestCase):
     """AC03: each refusal comes before any request; the double records nothing."""
 
     def refused(self, r: dict[str, Any] | None = None, kind: str = "package", env: dict[str, str] | None = None,
-                extra: list[str] | None = None, why: str = "") -> None:
+                extra: list[str] | None = None, why: str = "", version: str = "1.0.0") -> None:
         run = Run(r)
         try:
-            rc, out, err = run.main(kind, env, extra)
+            rc, out, err = run.main(kind, env, extra, version)
             self.assertEqual(rc, 2, out + err)
             self.assertIn("refused", err)
             if why:
@@ -248,6 +260,18 @@ class Refusals(unittest.TestCase):
         r = row()
         del r["consent"]["maintainer_run"]
         self.refused(r, why="consent.maintainer_run")
+
+    def test_a_version_of_the_services_own_only_as_the_row_has_it(self) -> None:
+        self.refused(row(version="beta-2026-12-24"), version="beta-2026-12-26", why="bad version")   # another than the row's
+        self.refused(row(version="1.0.0"), version="beta-2026-12-26", why="bad version")
+        for v in ("beta 1", "beta/../1", ".beta", "beta\n", "b" * 41, "$(id)", ""):  # no version at all, whatever the row says
+            with self.subTest(version=v):
+                self.refused(row(version=v), version=v, why="bad version")
+
+    def test_a_package_is_fetched_by_its_version_so_its_form_stays(self) -> None:
+        for m in ({"kind": "package"}, None):
+            with self.subTest(maintainer=m):
+                self.refused(row(maintainer=m, version="beta-2026-12-26"), version="beta-2026-12-26", why="bad version")
 
     def test_no_facilitator_operator_consent(self) -> None:
         r = row()
