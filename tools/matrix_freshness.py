@@ -44,7 +44,7 @@ import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
-from matrix_rows import add_months  # noqa: E402
+from matrix_rows import add_months, is_release  # noqa: E402
 
 ROWS = "matrix/rows"
 GH_REPO = re.compile(r"^https://github\.com/([A-Za-z0-9-]{1,39})/([A-Za-z0-9._-]{1,100})/?$")
@@ -103,8 +103,7 @@ def facts_from_api(row: dict[str, object]) -> dict[str, object] | None:
 def release(prev: object, version: str, latest: str | None, head: str | None, today: str) -> dict[str, object]:
     """The row's release record: behind_since keeps the first day the version tested fell behind the latest release. A
     service's own name for its version, such as beta-2026-12-26, is no release of a repository and is never behind one."""
-    numbered = re.match(r"v?\d+(\.\d+)+", str(version)) is not None
-    behind = bool(latest) and numbered and str(latest).lower().lstrip("v") != str(version).lower().lstrip("v")
+    behind = bool(latest) and is_release(version) and str(latest).lower().lstrip("v") != str(version).lower().lstrip("v")
     since = prev.get("behind_since") if isinstance(prev, dict) else None
     return {"checked_at": today, "latest": latest, "default_branch_commit": head[:40] if head else None,
             "behind_since": (since or today) if behind else None}
@@ -224,6 +223,7 @@ def main(argv: list[str]) -> int:
     datetime.date.fromisoformat(today)
     given = json.load(open(opt["--facts"], encoding="utf-8")) if "--facts" in opt else None
     d = os.path.join(root, ROWS)
+    read: list[tuple[str, str]] = []
     for name in sorted(os.listdir(d)) if os.path.isdir(d) else []:
         if not name.endswith(".json"):
             continue
@@ -258,12 +258,15 @@ def main(argv: list[str]) -> int:
         with open(p, "w", encoding="utf-8") as f:
             json.dump(row, f, indent=1, ensure_ascii=False)
             f.write("\n")
-        flag = {True: "README shows the badge", False: "README badge missing (flagged)", None: "README not read"}
-        if not (row.get("evidence") or row.get("attestation")):
-            flag[False] = "no result yet, so no badge is due"
-        print(f"{row['slug']}: latest {row['release']['latest']}, tested {row['version']}; {note}; "
-              f"{flag[row['release']['readme_badge']]}")
-    return subprocess.run([sys.executable, os.path.join(ROOT, "tools", "matrix_rows.py"), "--write", "--root", root]).returncode
+        read.append((str(row["slug"]), f"latest {row['release']['latest']}, tested {row['version']}; {note}"))
+    rc = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "matrix_rows.py"), "--write", "--root", root]).returncode
+    # what the log says of a badge is the word that the table has just been given: one rule, in one place
+    page = os.path.join(root, "docs", "site", "matrix", "rows.json")
+    table = json.load(open(page, encoding="utf-8"))["rows"] if rc == 0 and os.path.isfile(page) else []
+    words = {r["slug"]: r["readme_badge"] for r in table}
+    for slug, said in read:
+        print(f"{slug}: {said}; badge in README: {words.get(slug, 'the row is not in the table')}")
+    return rc
 
 
 if __name__ == "__main__":
