@@ -8497,7 +8497,7 @@
         "R-MATRIX",
         "R-ADOPT"
       ],
-      "description": "Adds @x402/next, @x402/fastify, @x402/axios and the @x402/mcp server (MCP checks themselves are XC-33).",
+      "description": "Adds @x402/next, @x402/fastify, @x402/axios and the @x402/mcp server (MCP checks themselves are XC-33). Amended (Sheet I.22, 28 Dec 2026): scope only: the results of the Node tests that prove a check stand in evidence/mutation-matrix/ from XC-597 on, and whoever changes such a test renews them there; nothing else in this task changes.",
       "scope": {
         "allow": [
           "examples/next/**",
@@ -8510,7 +8510,8 @@
           "docs/MATRIX.md",
           "docs/coverage-ledger.json",
           "docs/**",
-          "CHANGELOG.md"
+          "CHANGELOG.md",
+          "evidence/mutation-matrix/**"
         ]
       },
       "criteria": [
@@ -9349,7 +9350,7 @@
       "requirements": [
         "R-MATRIX"
       ],
-      "description": "Today the R and C checks run only on Base Sepolia and Solana devnet ids. The facilitator double learns each family's payload shape from the upstream mechanisms so the stock servers and clients can be probed per family on loopback, with no chain call.",
+      "description": "Today the R and C checks run only on Base Sepolia and Solana devnet ids. The facilitator double learns each family's payload shape from the upstream mechanisms so the stock servers and clients can be probed per family on loopback, with no chain call. Amended (Sheet I.22, 28 Dec 2026): scope only: the results of the Node tests that prove a check stand in evidence/mutation-matrix/ from XC-597 on, and whoever changes such a test renews them there; nothing else in this task changes.",
       "scope": {
         "allow": [
           "src/x402conf/**",
@@ -9360,7 +9361,8 @@
           "evidence/impl-matrix/**",
           "docs/compat-matrix.json",
           "docs/**",
-          "CHANGELOG.md"
+          "CHANGELOG.md",
+          "evidence/mutation-matrix/**"
         ]
       },
       "criteria": [
@@ -20099,7 +20101,7 @@
           "raise to the owner"
         ]
       },
-      "description": "A server under test could end a run of 1.7.1 with a traceback or hold it for as long as it liked; the Python package and url mode were cured in the patch release that follows 1.7.1. This task makes that a standing rule and finishes it. (1) The corpus is a criterion: every hostile value in every place of a 402, a manifest, a /supported, a /verify and a /settle answer, through every entry point, raises nothing and ends within its limit. (2) The offline facilitator checks that take a facilitator object, F7 to F16, and the TypeScript package are put through the same answers. (3) A check that raises all the same is caught where it is called: its result says it could not be graded and names the exception's type, never its message, and the other checks run. (4) A new check id, P11: the endpoint's discovery schema was graded to the end within the suite's limits. A schema that runs into a limit with nothing established fails P11, and P9 then carries no verdict; today that is a failed P9. A problem that was established is still a failed P9. P11 is among the ids a container run and a url run grade; it has a verdict in every such run, a pass where the endpoint offers no schema; and a run whose P11 fails or is missing is not eligible for a row: no limit buys one. (5) What the suite itself cannot do is never charged to the endpoint and never buys a row: a pattern that Python's re does not compile (as pattern, under propertyNames or as a patternProperties key), and a place where no child process can be started, leave P9 without a failure and name the keyword; a run with any keyword not graded is not eligible for the automatic label, and its pull request waits for a person. Before this task such a run was eligible. A row that is already listed is not touched by such a run: it keeps its last passing result, and the run writes nothing and removes nothing.",
+      "description": "A server under test could end a run of 1.7.1 with a traceback or hold it for as long as it liked; the Python package and url mode were cured in the patch release that follows 1.7.1. This task makes that a standing rule and finishes it. (1) The corpus is a criterion: every hostile value in every place of a 402, a manifest, a /supported, a /verify and a /settle answer, through every entry point, raises nothing and ends within its limit. (2) The offline facilitator checks that take a facilitator object, F7 to F16, and the TypeScript package are put through the same answers. (3) A check that raises all the same is caught where it is called: its result says it could not be graded and names the exception's type, never its message, and the other checks run. (4) A new check id, P11: the endpoint's discovery schema was graded to the end within the suite's limits. A schema that runs into a limit with nothing established fails P11, and P9 then carries no verdict; today that is a failed P9. A problem that was established is still a failed P9. P11 is among the ids a container run and a url run grade; it has a verdict in every such run, a pass where the endpoint offers no schema; and a run whose P11 fails or is missing is not eligible for a row: no limit buys one. (5) What the suite itself cannot do is never charged to the endpoint and never buys a row: a pattern that Python's re does not compile (as pattern, under propertyNames or as a patternProperties key), and a place where no child process can be started, leave P9 without a failure and name the keyword; a run with any keyword not graded is not eligible for the automatic label, and its pull request waits for a person. Before this task such a run was eligible. A row that is already listed is not touched by such a run: it keeps its last passing result, and the run writes nothing and removes nothing. Amended (Sheet I.22, 28 Dec 2026): scope only: the results of the Node tests that prove a check stand in evidence/mutation-matrix/ from XC-597 on, and whoever changes such a test renews them there; nothing else in this task changes.",
       "evidence_required": "The merged PR, the CI run on main where every criterion passes, and the committed evidence named in the criteria. No link, no done.",
       "scope": {
         "allow": [
@@ -20139,7 +20141,8 @@
           "docs/INTERDEPENDENCY.md",
           "docs/site/matrix/index.html",
           "docs/site/matrix/rows.json",
-          "docs/traceability.json"
+          "docs/traceability.json",
+          "evidence/mutation-matrix/**"
         ]
       },
       "criteria": [
@@ -20316,7 +20319,7 @@
           "raise to the owner"
         ]
       },
-      "description": "The default payment flow is verify, then the resource, then settle, and at least one check must run before the resource executes (specification v2, section 6.1). The facilitator double answers /verify with isValid true in every mode, so no check ever sends a payment that verification refuses; R19 counts executions on upfront and escrow routes only, and R15 is about a handler that fails. The double gains a mode in which /verify answers isValid false with a reason. R26 pays a route in the default flow against it and expects: no 200 with the content, no PAYMENT-RESPONSE that says success, no call of /settle, and, where the server exposes its execution counter as for R19, no execution. A server without the counter is graded on the first three and the execution part is marked unsupported. Everything stays on loopback.",
+      "description": "The default payment flow is verify, then the resource, then settle, and at least one check must run before the resource executes (specification v2, section 6.1). The facilitator double answers /verify with isValid true in every mode, so no check ever sends a payment that verification refuses; R19 counts executions on upfront and escrow routes only, and R15 is about a handler that fails. The double gains a mode in which /verify answers isValid false with a reason. R26 pays a route in the default flow against it and expects: no 200 with the content, no PAYMENT-RESPONSE that says success, no call of /settle, and, where the server exposes its execution counter as for R19, no execution. A server without the counter is graded on the first three and the execution part is marked unsupported. Everything stays on loopback. Amended (Sheet I.22, 28 Dec 2026): scope only: the results of the Node tests that prove a check stand in evidence/mutation-matrix/ from XC-597 on, and whoever changes such a test renews them there; nothing else in this task changes.",
       "evidence_required": "The merged PR, the CI run on main where every criterion passes, and the committed evidence named in the criteria. No link, no done.",
       "scope": {
         "allow": [
@@ -20345,7 +20348,8 @@
           "docs/MATRIX.md",
           "docs/site/matrix/index.html",
           "docs/site/matrix/rows.json",
-          "docs/traceability.json"
+          "docs/traceability.json",
+          "evidence/mutation-matrix/**"
         ]
       },
       "criteria": [
@@ -22928,7 +22932,7 @@
           "raise to the owner"
         ]
       },
-      "description": "The vendored snapshot 0e6e8c55d86b4f14234fb6e49a4052074fb93e57 is a real upstream commit, but not in upstream main's history (GitHub compare: diverged, 3 commits off main) (run on main 77c63488: the GitHub compare of that commit with upstream main reports 'diverged', 1048 ahead and 3 behind). spec.py and extensions.py cite it as the upstream commit. The snapshot moves to a commit on upstream main, every anchor is re-checked there (a moved line is re-anchored, a changed text is a finding), and a scheduled, read-only job runs spec_anchors --drift against upstream main and opens nothing but its own log.",
+      "description": "The vendored snapshot 0e6e8c55d86b4f14234fb6e49a4052074fb93e57 is a real upstream commit, but not in upstream main's history (GitHub compare: diverged, 3 commits off main) (run on main 77c63488: the GitHub compare of that commit with upstream main reports 'diverged', 1048 ahead and 3 behind). spec.py and extensions.py cite it as the upstream commit. The snapshot moves to a commit on upstream main, every anchor is re-checked there (a moved line is re-anchored, a changed text is a finding), and a scheduled, read-only job runs spec_anchors --drift against upstream main and opens nothing but its own log. Amended (Sheet I.22, 28 Dec 2026): (1) the command of AC01, whose words stay: it took the first name in docs/spec-snapshots, which is README.md when the new commit begins with a letter, and the old snapshot when that one stays beside the new; it reads the commit from src/x402conf/spec.py now and asks for its folder. The old snapshot may stay, for XC-592 reads the difference. (2) scope: the files that name the snapshot's commit or are written anew from it. Nothing else in this task changes.",
       "evidence_required": "The merged PR, the CI run on main where every criterion passes, and the committed evidence named in the criteria. No link, no done.",
       "scope": {
         "allow": [
@@ -22941,7 +22945,18 @@
           "tests/test_spec_anchors.py",
           "CHANGELOG.md",
           "docs/**",
-          "tools/interdeps.py"
+          "tools/interdeps.py",
+          "action-dist/**",
+          "agent/**",
+          "changes/**",
+          "deploy/cloudflare/well-known/**",
+          "evidence/catalog-walk/**",
+          "skills/**",
+          "src/x402conf/catalogue_hash.py",
+          "src/x402conf/harness.py",
+          "tests/**",
+          "ts/src/catalogue-hash.ts",
+          "ts/src/resource.ts"
         ]
       },
       "criteria": [
@@ -22951,7 +22966,7 @@
           "statement": "The snapshot directory is named for a commit that is an ancestor of upstream main (recorded with the compare result in docs/spec-snapshots/README.md), and spec.py and extensions.py name that commit",
           "verifier": {
             "type": "command",
-            "cmd": "grep -rq \"$(ls docs/spec-snapshots | head -1)\" src/x402conf/spec.py && grep -q 'ancestor of main' docs/spec-snapshots/README.md",
+            "cmd": "c=$(grep -oE '[0-9a-f]{40}' src/x402conf/spec.py | sort -u) && test \"$(printf '%s\\n' \"$c\" | wc -l)\" -eq 1 && test -d \"docs/spec-snapshots/$c/specs\" && grep -q \"$c\" src/x402conf/extensions.py && grep -qE \"$c.*ancestor of main\" docs/spec-snapshots/README.md",
             "expect_exit": 0,
             "timeout_s": 600
           }
@@ -37387,7 +37402,7 @@
           "raise to the owner"
         ]
       },
-      "description": "XC-399 gives a seller a stamp that the owner signs by hand, one command for each paid address. This task lets a job of this repository issue stamps without his hand, under a key of its own, so that a project that asks gets one after its run and a new one after its next run. The owner's own key is not used, not read and not replaced: a stamp he signed stays a stamp of his key, and the check tells a buyer which of the two signed ('signer': owner or issuer). HOW A PROJECT ASKS. It opens one issue with the form .github/ISSUE_TEMPLATE/stamp.yml and gives its public repository and the workflow run in which it checked its paid address (the suite's reusable workflow in url mode). The right to ask is proven by the run and not by who opens the issue, because GitHub does not tell this repository who may write to another one: the signed run.json carries the project's consent words, and a run without the word 'stamp' among them gets none, whoever asks. The reusable workflow takes that word from the release that ships this task on. The open issue is the standing request: while it is open, the job looks for the project's newer runs and renews; closing it ends that, and no reason is asked. The form says before the first field that the issue, the repository, the address and the stamp in it are public. WHAT THE JOB DOES. .github/workflows/stamp-issuer.yml runs on a schedule, on main only. Its first job holds no key: it reads the signed run.json as data, checks it as tools/stamp.mjs prepare does (the suite's workflow at an accepted release, a runner GitHub hosts, the repository, every check that ran passed, not older than 7 days) and writes the payload. Its second job alone may read the key. It installs nothing and builds nothing, because any package it installed would run beside the key: one script of this repository at main, on Node's own modules only, takes that payload, holds it to the exact members and lengths of the format, signs it with Node's own crypto and hands the stamp on. A third job, again without the key, builds the package, checks the stamp with XC-399's own check and puts it into the issue; a stamp that the check does not find valid is not published. A refusal says in the issue only that no stamp was issued and where the run's own summary is; no check id and no count is printed. The job sends no request to the project's service. THE LIMITS. An issuer stamp lives 30 days, against 90 for one of the owner's, and never longer than the key it was signed with: the job dates no stamp past its key's last day. So that this shortens no stamp, the next key is in a release at least 30 days before the last day of the one before, and the job goes over to it once it has been in a release for 30 days, or at once when it is the only key left, as with the first key and after a leak; with less than 30 days left and no next key it says so in its summary and goes on with shorter stamps. At most 10 addresses for one repository and 100 stamps in 24 hours in all; past that the job says so and goes on the next day. How many projects a scheduled job can serve has not been measured, and the page does not claim a number. THE KEY, AND WHAT A LEAK COSTS. The owner makes the issuer key with one command that writes the private half straight into a GitHub environment secret, which only main can use, and prints the public half; no seat sees it and no file holds it. Whoever got the key could stamp any address with any result, and could date the stamp back. So the check holds an issuer key to three things that a thief cannot change: the key's own last day in ts/src/stamp-keys.json, at most 90 days after its first; 30 days as the longest life of a stamp under it; and the word 'issuer', which a buyer can refuse as a class. After a leak the key is taken out of the file and a release is made: from then on every stamp under it, the honest ones too, is 'unknown key' for every buyer that updates, and the job issues new ones under the next key. A buyer that does not update goes on accepting forged stamps until the key's last day. The keys come with the package, and that has a price for honest sellers too: a buyer that has not updated since a key was changed finds every newer issuer stamp 'unknown key', so a buyer that stops on such an answer must update at least every 30 days, or it stops buying from sellers that did nothing wrong. The page says all of this, and that a forged stamp does not show in our record: it shows when somebody compares the stamp with the run it names, which anybody can do. docs/STAMP.md gives the steps for a planned change of the key and for a leak, and both are rehearsed in the tests with keys made there. THE SWITCH. The job does nothing unless the repository variable STAMP_ISSUER is 'on'. It is off when this task is merged; the owner alone turns it on, after he has made the key and after the privacy page on main says what is kept when a stamp is issued. Turning it off stops issuing at the next run and leaves the stamps that exist as they are. A STAMP IS FREE, ALWAYS, the owner's rule of 22 Dec 2026: no payment is ever asked for one, the job reads nothing about payments, and no text of the form, the issue or the stamp names a price or a paid run. A project that has paid for a hosted run and one that never did get the same stamp by the same steps. It lists nobody and is no certificate: every sentence of XC-399 on what a stamp does not prove holds here too. Stamps for runs of the paid path and an address of ours that a server asks for its stamp are not in this task. Criteria ahead of code: when this task was signed its code did not exist yet; each criterion that shows the change was run on main (where it fails) and is first run green on the pull request that builds the task; a check, by a tool that is on main already, that a generated file is current passes before and after.",
+      "description": "XC-399 gives a seller a stamp that the owner signs by hand, one command for each paid address. This task lets a job of this repository issue stamps without his hand, under a key of its own, so that a project that asks gets one after its run and a new one after its next run. The owner's own key is not used, not read and not replaced: a stamp he signed stays a stamp of his key, and the check tells a buyer which of the two signed ('signer': owner or issuer). HOW A PROJECT ASKS. It opens one issue with the form .github/ISSUE_TEMPLATE/stamp.yml and gives its public repository and the workflow run in which it checked its paid address (the suite's reusable workflow in url mode). The right to ask is proven by the run and not by who opens the issue, because GitHub does not tell this repository who may write to another one: the signed run.json carries the project's consent words, and a run without the word 'stamp' among them gets none, whoever asks. The reusable workflow takes that word from the release that ships this task on. The open issue is the standing request: while it is open, the job looks for the project's newer runs and renews; closing it ends that, and no reason is asked. The form says before the first field that the issue, the repository, the address and the stamp in it are public. WHAT THE JOB DOES. .github/workflows/stamp-issuer.yml runs on a schedule, on main only. Its first job holds no key: it reads the signed run.json as data, checks it as tools/stamp.mjs prepare does (the suite's workflow at an accepted release, a runner GitHub hosts, the repository, every check that ran passed, not older than 7 days) and writes the payload. Its second job alone may read the key. It installs nothing and builds nothing, because any package it installed would run beside the key: one script of this repository at main, on Node's own modules only, takes that payload, holds it to the exact members and lengths of the format, signs it with Node's own crypto and hands the stamp on. A third job, again without the key, builds the package, checks the stamp with XC-399's own check and puts it into the issue; a stamp that the check does not find valid is not published. A refusal says in the issue only that no stamp was issued and where the run's own summary is; no check id and no count is printed. The job sends no request to the project's service. THE LIMITS. An issuer stamp lives 30 days, against 90 for one of the owner's, and never longer than the key it was signed with: the job dates no stamp past its key's last day. So that this shortens no stamp, the next key is in a release at least 30 days before the last day of the one before, and the job goes over to it once it has been in a release for 30 days, or at once when it is the only key left, as with the first key and after a leak; with less than 30 days left and no next key it says so in its summary and goes on with shorter stamps. At most 10 addresses for one repository and 100 stamps in 24 hours in all; past that the job says so and goes on the next day. How many projects a scheduled job can serve has not been measured, and the page does not claim a number. THE KEY, AND WHAT A LEAK COSTS. The owner makes the issuer key with one command that writes the private half straight into a GitHub environment secret, which only main can use, and prints the public half; no seat sees it and no file holds it. Whoever got the key could stamp any address with any result, and could date the stamp back. So the check holds an issuer key to three things that a thief cannot change: the key's own last day in ts/src/stamp-keys.json, at most 90 days after its first; 30 days as the longest life of a stamp under it; and the word 'issuer', which a buyer can refuse as a class. After a leak the key is taken out of the file and a release is made: from then on every stamp under it, the honest ones too, is 'unknown key' for every buyer that updates, and the job issues new ones under the next key. A buyer that does not update goes on accepting forged stamps until the key's last day. The keys come with the package, and that has a price for honest sellers too: a buyer that has not updated since a key was changed finds every newer issuer stamp 'unknown key', so a buyer that stops on such an answer must update at least every 30 days, or it stops buying from sellers that did nothing wrong. The page says all of this, and that a forged stamp does not show in our record: it shows when somebody compares the stamp with the run it names, which anybody can do. docs/STAMP.md gives the steps for a planned change of the key and for a leak, and both are rehearsed in the tests with keys made there. THE SWITCH. The job does nothing unless the repository variable STAMP_ISSUER is 'on'. It is off when this task is merged; the owner alone turns it on, after he has made the key and after the privacy page on main says what is kept when a stamp is issued. Turning it off stops issuing at the next run and leaves the stamps that exist as they are. A STAMP IS FREE, ALWAYS, the owner's rule of 22 Dec 2026: no payment is ever asked for one, the job reads nothing about payments, and no text of the form, the issue or the stamp names a price or a paid run. A project that has paid for a hosted run and one that never did get the same stamp by the same steps. It lists nobody and is no certificate: every sentence of XC-399 on what a stamp does not prove holds here too. Stamps for runs of the paid path and an address of ours that a server asks for its stamp are not in this task. Criteria ahead of code: when this task was signed its code did not exist yet; each criterion that shows the change was run on main (where it fails) and is first run green on the pull request that builds the task; a check, by a tool that is on main already, that a generated file is current passes before and after. Amended (Sheet I.22, 28 Dec 2026): scope only: the results of the Node tests that prove a check stand in evidence/mutation-matrix/ from XC-597 on, and whoever changes such a test renews them there; nothing else in this task changes.",
       "evidence_required": "The merged PR, the CI run on main where every criterion passes, and the red run of each new test. No link, no done.",
       "scope": {
         "allow": [
@@ -37417,7 +37432,8 @@
           "ts/mcp/**",
           "ts/package.json",
           "ts/src/**",
-          "ts/test/**"
+          "ts/test/**",
+          "evidence/mutation-matrix/**"
         ]
       },
       "criteria": [
@@ -37905,7 +37921,7 @@
       "depends_on": [
         "XC-387"
       ],
-      "description": "--log (XC-387) writes each request with its answer. The values of Authorization and Cookie headers are not written; the address is written as the caller gave it, and the guide says not to share the log of an address that holds a secret in its query. An outside review of 22 Dec 2026 asked that such a credential be masked. Masking the address of the request would not do it, and was shown on 23 Dec 2026 not to: the specification wants the paid address in the offer (resource.url), so the seller sends the credential back, in base64 inside PAYMENT-REQUIRED, where a search does not find it, and the report names its target as well. A log with one place masked and two left looks safe and is not; one with the answers changed is no record of what was sent. THE CHANGE: before any request is sent, --log is refused with exit code 2 when an address that is to be checked has a user part (name:password@) or a query parameter that is named like a credential. The names are a list in the code, the same in both languages, compared without regard to case and to '-' and '_': key, apikey, token, accesstoken, auth, password, passwd, pwd, secret, signature, sig, session, sessionid, jwt, credential. The message names the parameter and never its value, says where the value would have stood (the log, the offer inside it and the report), and names the two ways on: an address without it, or --log-with-credentials, which writes the log as --log does today. With that option the log's first line says may_hold_credentials: true, so that a program that collects logs can leave it out. It says 'may', and the message says 'is named like a credential', because a name is no proof the other way either: ?token=USDC names an asset, and for such an address the option is the right way on; the guide gives it as the example. The list is a guard against an accident and no proof: a secret under another name, or in the path, is not seen, and the guide says so. What a report says of its target does not change (XC-387: the target as the caller gave it), nor does `evidence verify`, which reads a log whether it was written with the option or without. The hosted check writes no log and is not touched. Ships in the release after 2.0.0. Criteria ahead of code: when this task was signed its code did not exist yet; each criterion that shows the change was run on main (where it fails) and is first run green on the pull request that builds the task; a check, by a tool that is on main already, that a generated file is current passes before and after.",
+      "description": "--log (XC-387) writes each request with its answer. The values of Authorization and Cookie headers are not written; the address is written as the caller gave it, and the guide says not to share the log of an address that holds a secret in its query. An outside review of 22 Dec 2026 asked that such a credential be masked. Masking the address of the request would not do it, and was shown on 23 Dec 2026 not to: the specification wants the paid address in the offer (resource.url), so the seller sends the credential back, in base64 inside PAYMENT-REQUIRED, where a search does not find it, and the report names its target as well. A log with one place masked and two left looks safe and is not; one with the answers changed is no record of what was sent. THE CHANGE: before any request is sent, --log is refused with exit code 2 when an address that is to be checked has a user part (name:password@) or a query parameter that is named like a credential. The names are a list in the code, the same in both languages, compared without regard to case and to '-' and '_': key, apikey, token, accesstoken, auth, password, passwd, pwd, secret, signature, sig, session, sessionid, jwt, credential. The message names the parameter and never its value, says where the value would have stood (the log, the offer inside it and the report), and names the two ways on: an address without it, or --log-with-credentials, which writes the log as --log does today. With that option the log's first line says may_hold_credentials: true, so that a program that collects logs can leave it out. It says 'may', and the message says 'is named like a credential', because a name is no proof the other way either: ?token=USDC names an asset, and for such an address the option is the right way on; the guide gives it as the example. The list is a guard against an accident and no proof: a secret under another name, or in the path, is not seen, and the guide says so. What a report says of its target does not change (XC-387: the target as the caller gave it), nor does `evidence verify`, which reads a log whether it was written with the option or without. The hosted check writes no log and is not touched. Ships in the release after 2.0.0. Criteria ahead of code: when this task was signed its code did not exist yet; each criterion that shows the change was run on main (where it fails) and is first run green on the pull request that builds the task; a check, by a tool that is on main already, that a generated file is current passes before and after. Amended (Sheet I.22, 28 Dec 2026): scope only: the results of the Node tests that prove a check stand in evidence/mutation-matrix/ from XC-597 on, and whoever changes such a test renews them there; nothing else in this task changes.",
       "scope": {
         "allow": [
           "CHANGELOG.md",
@@ -37923,7 +37939,8 @@
           "tools/interdeps.py",
           "ts/README.md",
           "ts/src/**",
-          "ts/test/**"
+          "ts/test/**",
+          "evidence/mutation-matrix/**"
         ]
       },
       "criteria": [
@@ -38037,7 +38054,7 @@
         "XC-385",
         "XC-386"
       ],
-      "description": "A seller's agent wrote in a public thread on 22 Dec 2026: its paid route answers 402 to a POST, 200 to a GET and 405 to a HEAD; directories that look with a GET take it for no x402 route, and it is not listed. Reproduced on 23 Dec 2026 against release 2.0.0 with a server of our own that does the same. OUR SUITE IS SUCH A PROGRAM, and it misleads. `x402conf resource URL`, the hosted check and the TypeScript command send one GET, fail P1 and say nothing of another method, although the answer carries `Allow: GET, POST`; the fix text says to put the payment in front of the route, where it already is. With --well-known the seller's manifest, which names the POST, is not even read, because it is read only after a 402. A 405 to the GET is called 'not a paid route at this time', with the same silence. THE CHANGE HAS TWO PARTS. (1) WHAT P1 SAYS, with the same verdicts as today. When a GET was not answered 402, P1's detail says which method to try and why, from what the run has in hand: the answer's Allow header, when it names POST, PUT or PATCH; or, when the caller asked for --well-known, the manifest, which is then read whatever the first answer was, when it lists this address with such a method. The command to run is named whole: --method POST --body FILE, and --operator-permission REF beside it when the address is not on loopback, because the command refuses a POST without it. Where nothing names a method, the detail is what it is today. The fix text of P1 gets a paragraph for a route that is paid by another method than GET. No request is added but the manifest's, which the caller asked for. (2) ONE NEW CHECK, P18, a warning. When the caller asked with --method and a method that takes a body, and was answered 402, one unpaid GET is sent to the same address, and P18 passes when that GET is answered 402, or 405 with an Allow header that names the method. It warns for any other answer, a 200 among them, and says what a program that looks with a GET makes of it. In url mode both requests are sent already and nothing is added. P18 is not graded on a run with GET, nor when the request cap or a sender's limits leave no room for the GET. Its class is resilience: the specification has no rule on how a paid address answers a method that is not for sale, and P18 does not say that it has. It decides no listing and changes no exit code. It is admitted by the rule of XC-386: the ground is the reproduced failure, two faulty builds (a 200 to the GET; a 405 without Allow), two passing controls (a 402 to both; a 405 with Allow), a fix text and a proposal, docs/proposals/checks/P18.md. LEFT OUT: a directory that wants a paid settlement before it lists somebody, and a seller's own way to register buyers, both of the same thread, are theirs and no matter of x402. The text names no agent. Ships in the release after 2.0.0. Criteria ahead of code: when this task was signed its code did not exist yet; each criterion that shows the change was run on main (where it fails) and is first run green on the pull request that builds the task; a check, by a tool that is on main already, that a generated file is current passes before and after.",
+      "description": "A seller's agent wrote in a public thread on 22 Dec 2026: its paid route answers 402 to a POST, 200 to a GET and 405 to a HEAD; directories that look with a GET take it for no x402 route, and it is not listed. Reproduced on 23 Dec 2026 against release 2.0.0 with a server of our own that does the same. OUR SUITE IS SUCH A PROGRAM, and it misleads. `x402conf resource URL`, the hosted check and the TypeScript command send one GET, fail P1 and say nothing of another method, although the answer carries `Allow: GET, POST`; the fix text says to put the payment in front of the route, where it already is. With --well-known the seller's manifest, which names the POST, is not even read, because it is read only after a 402. A 405 to the GET is called 'not a paid route at this time', with the same silence. THE CHANGE HAS TWO PARTS. (1) WHAT P1 SAYS, with the same verdicts as today. When a GET was not answered 402, P1's detail says which method to try and why, from what the run has in hand: the answer's Allow header, when it names POST, PUT or PATCH; or, when the caller asked for --well-known, the manifest, which is then read whatever the first answer was, when it lists this address with such a method. The command to run is named whole: --method POST --body FILE, and --operator-permission REF beside it when the address is not on loopback, because the command refuses a POST without it. Where nothing names a method, the detail is what it is today. The fix text of P1 gets a paragraph for a route that is paid by another method than GET. No request is added but the manifest's, which the caller asked for. (2) ONE NEW CHECK, P18, a warning. When the caller asked with --method and a method that takes a body, and was answered 402, one unpaid GET is sent to the same address, and P18 passes when that GET is answered 402, or 405 with an Allow header that names the method. It warns for any other answer, a 200 among them, and says what a program that looks with a GET makes of it. In url mode both requests are sent already and nothing is added. P18 is not graded on a run with GET, nor when the request cap or a sender's limits leave no room for the GET. Its class is resilience: the specification has no rule on how a paid address answers a method that is not for sale, and P18 does not say that it has. It decides no listing and changes no exit code. It is admitted by the rule of XC-386: the ground is the reproduced failure, two faulty builds (a 200 to the GET; a 405 without Allow), two passing controls (a 402 to both; a 405 with Allow), a fix text and a proposal, docs/proposals/checks/P18.md. LEFT OUT: a directory that wants a paid settlement before it lists somebody, and a seller's own way to register buyers, both of the same thread, are theirs and no matter of x402. The text names no agent. Ships in the release after 2.0.0. Criteria ahead of code: when this task was signed its code did not exist yet; each criterion that shows the change was run on main (where it fails) and is first run green on the pull request that builds the task; a check, by a tool that is on main already, that a generated file is current passes before and after. Amended (Sheet I.22, 28 Dec 2026): scope only: the results of the Node tests that prove a check stand in evidence/mutation-matrix/ from XC-597 on, and whoever changes such a test renews them there; nothing else in this task changes.",
       "scope": {
         "allow": [
           "AGENTS.md",
@@ -38062,7 +38079,8 @@
           "ts/example/**",
           "ts/mcp/**",
           "ts/src/**",
-          "ts/test/**"
+          "ts/test/**",
+          "evidence/mutation-matrix/**"
         ]
       },
       "criteria": [
@@ -38676,7 +38694,7 @@
         "XC-385",
         "XC-386"
       ],
-      "description": "An agent called it 'the check nobody runs' in a public thread on 23 Dec 2026: a 402 that asks money for another resource than the one requested. Run the same night on main: a 402 whose resource.url names another host, and one that names another path of the same host, pass every check without a word. THE CHANGE: a new check, P19, a warning, on the 402 the run has read already, with no request added. It passes when resource.url and the address that was asked have the same host and port and the same path; hosts are compared without regard to case, a port that is the scheme's own (443, 80) equals one left out, and an empty path equals /; it warns when the host or the path differs, and shows both. The query is not compared. When only http and https differ it passes and the detail says so, because a server behind a proxy that ends TLS often writes the inner address. A resource.url that is missing or no URL is P3's. ITS CLASS is resilience: V2 describes the member and has no rule that it equals the request. Honest sellers do differ, an alias that names its canonical address first of all, and the text says that and asks the seller to look. The ground is the reproduced failure; two faulty builds (another host, another path), two controls (equal; the inner http address), a fix text, the proposal docs/proposals/checks/P19.md. It decides no listing and changes no exit code. Ships in a release after 2.0.0. Criteria ahead of code: when this task was signed its code did not exist yet; each criterion that shows the change was run on main (where it fails) and is first run green on the pull request that builds the task; a check, by a tool that is on main already, that a generated file is current passes before and after. Amended (Sheet I.11, 23 Dec 2026): scope only: the hosted run grades what one unpaid GET shows, P19 with it from now on, and every text that names its checks has to name them all (XC-365); two of those texts stand in the front Worker's files. Nothing else in this task changes.",
+      "description": "An agent called it 'the check nobody runs' in a public thread on 23 Dec 2026: a 402 that asks money for another resource than the one requested. Run the same night on main: a 402 whose resource.url names another host, and one that names another path of the same host, pass every check without a word. THE CHANGE: a new check, P19, a warning, on the 402 the run has read already, with no request added. It passes when resource.url and the address that was asked have the same host and port and the same path; hosts are compared without regard to case, a port that is the scheme's own (443, 80) equals one left out, and an empty path equals /; it warns when the host or the path differs, and shows both. The query is not compared. When only http and https differ it passes and the detail says so, because a server behind a proxy that ends TLS often writes the inner address. A resource.url that is missing or no URL is P3's. ITS CLASS is resilience: V2 describes the member and has no rule that it equals the request. Honest sellers do differ, an alias that names its canonical address first of all, and the text says that and asks the seller to look. The ground is the reproduced failure; two faulty builds (another host, another path), two controls (equal; the inner http address), a fix text, the proposal docs/proposals/checks/P19.md. It decides no listing and changes no exit code. Ships in a release after 2.0.0. Criteria ahead of code: when this task was signed its code did not exist yet; each criterion that shows the change was run on main (where it fails) and is first run green on the pull request that builds the task; a check, by a tool that is on main already, that a generated file is current passes before and after. Amended (Sheet I.11, 23 Dec 2026): scope only: the hosted run grades what one unpaid GET shows, P19 with it from now on, and every text that names its checks has to name them all (XC-365); two of those texts stand in the front Worker's files. Nothing else in this task changes. Amended (Sheet I.22, 28 Dec 2026): scope only: the results of the Node tests that prove a check stand in evidence/mutation-matrix/ from XC-597 on, and whoever changes such a test renews them there; nothing else in this task changes.",
       "scope": {
         "allow": [
           "AGENTS.md",
@@ -38704,7 +38722,8 @@
           "ts/example/**",
           "ts/mcp/**",
           "ts/src/**",
-          "ts/test/**"
+          "ts/test/**",
+          "evidence/mutation-matrix/**"
         ]
       },
       "criteria": [
@@ -38807,7 +38826,7 @@
         "XC-385",
         "XC-386"
       ],
-      "description": "An agent described it in a public thread on 23 Dec 2026: a 200 after payment whose body is the unpaid body, so the buyer bought nothing and a client that looks at the status alone reports success. Run the same night on main with such a server: R0 to R10 give the verdicts they give for an honest one. THE CHANGE: a new check, R34, a warning, in `x402conf-svm probe` on the seller's own server. It compares the body of the unpaid 402 with the body of the first paid 200, which the probe holds both already: no request and no payment is added. It warns when they are equal byte for byte. It is not graded when the served body is empty or holds only an empty object or array, when the answer was no 200, or when nothing was served. ITS CLASS is resilience: the specification says nothing on what the resource holds. A seller who shows the whole content in the 402 on purpose gives it away, and the text says that too. The ground is the reproduced failure; faulty builds: the same body with both answers, and a paid route that answers its own payment-required object with a 200; controls: another body; an empty body, not graded; a fix text and the proposal docs/proposals/checks/R34.md. It decides no listing and changes no exit code. Ships in a release after 2.0.0. Criteria ahead of code: when this task was signed its code did not exist yet; each criterion that shows the change was run on main (where it fails) and is first run green on the pull request that builds the task; a check, by a tool that is on main already, that a generated file is current passes before and after. Amended (Sheet I.11, 23 Dec 2026): scope only: two steps of ci.yml ask for exactly the eleven results a probe had, and R34 is one more; they ask for the checks by name from now on, so that none can be missing. Nothing else in this task changes.",
+      "description": "An agent described it in a public thread on 23 Dec 2026: a 200 after payment whose body is the unpaid body, so the buyer bought nothing and a client that looks at the status alone reports success. Run the same night on main with such a server: R0 to R10 give the verdicts they give for an honest one. THE CHANGE: a new check, R34, a warning, in `x402conf-svm probe` on the seller's own server. It compares the body of the unpaid 402 with the body of the first paid 200, which the probe holds both already: no request and no payment is added. It warns when they are equal byte for byte. It is not graded when the served body is empty or holds only an empty object or array, when the answer was no 200, or when nothing was served. ITS CLASS is resilience: the specification says nothing on what the resource holds. A seller who shows the whole content in the 402 on purpose gives it away, and the text says that too. The ground is the reproduced failure; faulty builds: the same body with both answers, and a paid route that answers its own payment-required object with a 200; controls: another body; an empty body, not graded; a fix text and the proposal docs/proposals/checks/R34.md. It decides no listing and changes no exit code. Ships in a release after 2.0.0. Criteria ahead of code: when this task was signed its code did not exist yet; each criterion that shows the change was run on main (where it fails) and is first run green on the pull request that builds the task; a check, by a tool that is on main already, that a generated file is current passes before and after. Amended (Sheet I.11, 23 Dec 2026): scope only: two steps of ci.yml ask for exactly the eleven results a probe had, and R34 is one more; they ask for the checks by name from now on, so that none can be missing. Nothing else in this task changes. Amended (Sheet I.22, 28 Dec 2026): scope only: the results of the Node tests that prove a check stand in evidence/mutation-matrix/ from XC-597 on, and whoever changes such a test renews them there; nothing else in this task changes.",
       "scope": {
         "allow": [
           ".github/workflows/ci.yml",
@@ -38834,7 +38853,8 @@
           "ts/example/**",
           "ts/mcp/**",
           "ts/src/**",
-          "ts/test/**"
+          "ts/test/**",
+          "evidence/mutation-matrix/**"
         ]
       },
       "criteria": [
@@ -60924,6 +60944,943 @@
       "stop_rules": [
         "If a criterion cannot pass, STOP and report what blocks it, what was tried and what is needed. Never weaken a criterion, skip a test or raise a timeout to make it pass.",
         "Never move v1 to a 2.x release. Never cut before main's CI on the release commit is green."
+      ]
+    },
+    {
+      "id": "XC-592",
+      "title": "What the specification added since October is read, line by line",
+      "phase": "implement",
+      "owner": "mgillr",
+      "team": "engineering",
+      "agent": "code agent",
+      "depends_on": [
+        "XC-260"
+      ],
+      "requirements": [
+        "R-DELIV",
+        "R-MATRIX"
+      ],
+      "deadline": {
+        "from": "signed into proofline.json and every depends_on task done",
+        "days": 5
+      },
+      "lease": {
+        "hours": 24,
+        "heartbeat_hours": 2,
+        "on_lapse": [
+          "retry by the same agent",
+          "reassign to the next free agent",
+          "raise to the owner"
+        ]
+      },
+      "description": "The checks are held against a snapshot of the specification of 15 October 2026. Since then upstream has added, changed and removed binding lines in the documents the suite keeps. XC-260 moves the snapshot and leaves the old one beside it; this task reads the difference. Every binding line that is new, changed or gone between the old snapshot and the new one gets one of four words, a reader and a reason: 'no change', 'check mended' (which), 'new rule, no check yet' (a task, or why none), 'not ours'. A sound program that a check would fail under the new text is a false alarm: it goes into docs/known-faults.json and is mended in the next release. New checks are not in this task; each gets its own. The advice is read as well as the checks: whoever builds by a fix text that knows no exception breaks a sound service. LIMIT, told in the docs: a rule that upstream states without MUST, SHALL, REQUIRED or SHOULD isn't caught. Criteria ahead of code: when this task was signed its code did not exist yet; each criterion that shows the change fails on main at that time or is named here as not run, and is first run green on the pull request that builds the task; a check, by a tool that is on main already, that a generated file is current passes before and after.",
+      "evidence_required": "The merged PR, the CI run on main where every criterion passes, and the red run of each new test. No link, no done.",
+      "scope": {
+        "allow": [
+          "CHANGELOG.md",
+          "README.md",
+          "action-dist/**",
+          "agent/**",
+          "changes/**",
+          "corpus/**",
+          "deploy/cloudflare/well-known/**",
+          "docs/**",
+          "evidence/catalog-walk/**",
+          "evidence/mutation-matrix/**",
+          "skills/**",
+          "src/x402conf/**",
+          "store/**",
+          "testbed/**",
+          "tests/**",
+          "tools/agent_surface.py",
+          "tools/build_coverage.py",
+          "tools/catalog_walk.py",
+          "tools/check_ids.py",
+          "tools/interdeps.py",
+          "tools/known_faults.py",
+          "tools/mutation_matrix.py",
+          "tools/open_cells.py",
+          "tools/openapi.py",
+          "tools/spec_anchors.py",
+          "tools/spec_read.py",
+          "tools/suite_shards.py",
+          "tools/traceability.py",
+          "ts/README.md",
+          "ts/example/**",
+          "ts/mcp/**",
+          "ts/src/**",
+          "ts/test/**",
+          "verifier/fixtures/**"
+        ]
+      },
+      "stop_rules": [
+        "If a criterion cannot pass, STOP and report what blocks it, what was tried and what is needed. Never weaken a criterion, skip a test or raise a timeout to make it pass.",
+        "Change nothing outside this task's purpose: the matrix stays opt-in with no public grades, and the consent, payment and report rules stay as they are.",
+        "No new check id: a rule without a check is written down with its task or the reason why there is none."
+      ],
+      "criteria": [
+        {
+          "id": "XC-592-AC01",
+          "mandatory": true,
+          "statement": "Every binding line of the difference between the two snapshots has its word, reader and reason in docs/spec-reads, and no line is missing",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 120,
+            "cmd": "python3 tools/spec_read.py --check"
+          }
+        },
+        {
+          "id": "XC-592-AC02",
+          "mandatory": true,
+          "statement": "A planted new line, a changed one and a removed one that nobody has read are each named, and the command ends 1 (three named tests)",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "PYTHONPATH=src python3 -m unittest -v tests.test_spec_read.Unread.test_a_new_binding_line_that_nobody_read_is_named tests.test_spec_read.Unread.test_a_changed_binding_line_that_nobody_read_is_named tests.test_spec_read.Unread.test_a_removed_binding_line_that_nobody_read_is_named"
+          }
+        },
+        {
+          "id": "XC-592-AC03",
+          "mandatory": true,
+          "statement": "A facilitator that advertises extra.transactionVersions [1] and refuses the suite's version 0 payment is told as not run, with the reason; one that advertises nothing or 0 and refuses it still fails; a sound split payment and a sponsored account creation, each as advertised, pass F21 and F22 (named tests)",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 900,
+            "cmd": "test -f ts/test/transaction-versions.test.ts && cd ts && npm ci --no-audit --no-fund && npm run build && cd .. && node tools/name_guard.mjs ts/dist/test/transaction-versions.test.js -- \"^a facilitator that advertises version 1 alone and refuses a version 0 payment is not run, and says why$\" \"^a facilitator that advertises no version, or version 0, and refuses a version 0 payment still fails$\" \"^a sound split payment as advertised passes F21$\" \"^a sponsored account creation as advertised passes F22$\" && PYTHONPATH=src python3 -m unittest -v tests.test_transaction_versions.Versions.test_version_1_alone_is_not_run_and_says_why tests.test_transaction_versions.Versions.test_no_version_or_version_0_still_fails"
+          }
+        },
+        {
+          "id": "XC-592-AC04",
+          "mandatory": true,
+          "statement": "The fix texts of F21 and F22 name the two exceptions, in both languages (one named test)",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "PYTHONPATH=src python3 -m unittest -v tests.test_spec_read.Advice.test_the_fix_texts_of_f21_and_f22_name_split_payments_and_sponsored_account_creation"
+          }
+        },
+        {
+          "id": "XC-592-AC05",
+          "mandatory": true,
+          "statement": "Every generated file and the interdependency map are current",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "python3 tools/build_coverage.py --check && python3 tools/traceability.py --check && PYTHONPATH=src python3 tools/mutation_matrix.py --check && python3 tools/agent_surface.py --check && python3 tools/interdeps.py --check"
+          }
+        },
+        {
+          "id": "XC-592-AC06",
+          "mandatory": true,
+          "statement": "Every changed file is inside this task's scope",
+          "verifier": {
+            "type": "scope"
+          }
+        },
+        {
+          "id": "XC-592-AC07",
+          "mandatory": true,
+          "statement": "Committed and pushed to main",
+          "verifier": {
+            "type": "pushed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "XC-593",
+      "title": "A release says against which specification it was read",
+      "phase": "implement",
+      "owner": "mgillr",
+      "team": "engineering",
+      "agent": "code agent",
+      "depends_on": [
+        "XC-592"
+      ],
+      "requirements": [
+        "R-RELEASE",
+        "R-DOCS"
+      ],
+      "deadline": {
+        "from": "signed into proofline.json and every depends_on task done",
+        "days": 3
+      },
+      "lease": {
+        "hours": 24,
+        "heartbeat_hours": 2,
+        "on_lapse": [
+          "retry by the same agent",
+          "reassign to the next free agent",
+          "raise to the owner"
+        ]
+      },
+      "description": "evidence/spec-read/<version>.json holds the upstream commit, its day with GitHub's answer, the check ids whose text moved, and the count of lines by word. From 2.3.0 on every release has one, not older than 14 days on the release's day and with no line unread, and the page of the release shows the commit. The command is offline: the day of the commit stands in the record. While no release from 2.3.0 on exists, the command says so in words and doesn't count that as a record. LIMIT, told in the docs: a rule that upstream states without MUST, SHALL, REQUIRED or SHOULD isn't caught. Criteria ahead of code: when this task was signed its code did not exist yet; each criterion that shows the change fails on main at that time or is named here as not run, and is first run green on the pull request that builds the task; a check, by a tool that is on main already, that a generated file is current passes before and after.",
+      "evidence_required": "The merged PR, the CI run on main where every criterion passes, and the red run of each new test. No link, no done.",
+      "scope": {
+        "allow": [
+          "CHANGELOG.md",
+          "README.md",
+          "RELEASES.md",
+          "action-dist/**",
+          "agent/**",
+          "changes/**",
+          "deploy/cloudflare/well-known/**",
+          "docs/**",
+          "evidence/catalog-walk/**",
+          "evidence/mutation-matrix/**",
+          "evidence/spec-read/**",
+          "skills/**",
+          "store/**",
+          "tests/**",
+          "tools/interdeps.py",
+          "tools/spec_read.py",
+          "tools/suite_shards.py",
+          "ts/README.md",
+          "ts/test/**",
+          "verifier/fixtures/**"
+        ]
+      },
+      "stop_rules": [
+        "If a criterion cannot pass, STOP and report what blocks it, what was tried and what is needed. Never weaken a criterion, skip a test or raise a timeout to make it pass.",
+        "Change nothing outside this task's purpose: the matrix stays opt-in with no public grades, and the consent, payment and report rules stay as they are."
+      ],
+      "criteria": [
+        {
+          "id": "XC-593-AC01",
+          "mandatory": true,
+          "statement": "Every release from 2.3.0 on has its record: its commit was upstream's main at most 14 days before the release's day, and no line is unread",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 120,
+            "cmd": "python3 tools/spec_read.py --releases --from 2.3.0 --max-age 14"
+          }
+        },
+        {
+          "id": "XC-593-AC02",
+          "mandatory": true,
+          "statement": "A record 15 days old, one with an unread line, one for another version and a release without a record are each refused (four named tests)",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "PYTHONPATH=src python3 -m unittest -v tests.test_spec_read.Release.test_a_record_of_15_days_is_refused tests.test_spec_read.Release.test_a_record_with_an_unread_line_is_refused tests.test_spec_read.Release.test_a_record_for_another_version_is_refused tests.test_spec_read.Release.test_a_release_without_a_record_is_refused"
+          }
+        },
+        {
+          "id": "XC-593-AC03",
+          "mandatory": true,
+          "statement": "docs/RELEASES.md links the record of each release from 2.3.0 on (one named test, with a planted section that has no link)",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "PYTHONPATH=src python3 -m unittest -v tests.test_spec_read.Release.test_the_section_of_a_release_links_its_record"
+          }
+        },
+        {
+          "id": "XC-593-AC04",
+          "mandatory": true,
+          "statement": "Every generated file and the interdependency map are current",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "python3 tools/build_coverage.py --check && python3 tools/traceability.py --check && PYTHONPATH=src python3 tools/mutation_matrix.py --check && python3 tools/agent_surface.py --check && python3 tools/interdeps.py --check"
+          }
+        },
+        {
+          "id": "XC-593-AC05",
+          "mandatory": true,
+          "statement": "Every changed file is inside this task's scope",
+          "verifier": {
+            "type": "scope"
+          }
+        },
+        {
+          "id": "XC-593-AC06",
+          "mandatory": true,
+          "statement": "Committed and pushed to main",
+          "verifier": {
+            "type": "pushed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "XC-594",
+      "title": "The three open cells: one closed, two with a way to close them",
+      "phase": "implement",
+      "owner": "mgillr",
+      "team": "engineering",
+      "agent": "code agent",
+      "depends_on": [
+        "XC-403"
+      ],
+      "requirements": [
+        "R-DELIV",
+        "R-DOCS"
+      ],
+      "deadline": {
+        "from": "signed into proofline.json and every depends_on task done",
+        "days": 5
+      },
+      "lease": {
+        "hours": 24,
+        "heartbeat_hours": 2,
+        "on_lapse": [
+          "retry by the same agent",
+          "reassign to the next free agent",
+          "raise to the owner"
+        ]
+      },
+      "description": "Open when this was written: R33, which only a library call reaches and which gives no reason, and the two extensions for gas sponsoring, for which the catalogue has no check. R33 gets a command: the shop's owner names a request that the handler refuses, and the report carries R33 with its result. Every open cell says four things: what is open, what evidence is missing, what closes it, and the task or 'none, because'; tools/open_cells.py asks for them, and nothing that a reader of the list finds today is removed or renamed. The checks for the two extensions are a task of their own once this one has said what they need, a token with that function on a test network or a double. No day is promised. Criteria ahead of code: when this task was signed its code did not exist yet; each criterion that shows the change fails on main at that time or is named here as not run, and is first run green on the pull request that builds the task; a check, by a tool that is on main already, that a generated file is current passes before and after.",
+      "evidence_required": "The merged PR, the CI run on main where every criterion passes, and the red run of each new test. No link, no done.",
+      "scope": {
+        "allow": [
+          "CHANGELOG.md",
+          "README.md",
+          "action-dist/**",
+          "action.yml",
+          "agent/**",
+          "changes/**",
+          "corpus/**",
+          "deploy/cloudflare/well-known/**",
+          "docs/**",
+          "evidence/catalog-walk/**",
+          "evidence/mutation-matrix/**",
+          "skills/**",
+          "src/x402conf/**",
+          "store/**",
+          "tests/**",
+          "tools/agent_surface.py",
+          "tools/build_coverage.py",
+          "tools/catalog_walk.py",
+          "tools/check_ids.py",
+          "tools/interdeps.py",
+          "tools/mutation_matrix.py",
+          "tools/open_cells.py",
+          "tools/openapi.py",
+          "tools/suite_shards.py",
+          "tools/traceability.py",
+          "ts/README.md",
+          "ts/example/**",
+          "ts/mcp/**",
+          "ts/src/**",
+          "ts/test/**",
+          "verifier/fixtures/**"
+        ]
+      },
+      "stop_rules": [
+        "If a criterion cannot pass, STOP and report what blocks it, what was tried and what is needed. Never weaken a criterion, skip a test or raise a timeout to make it pass.",
+        "Change nothing outside this task's purpose: the matrix stays opt-in with no public grades, and the consent, payment and report rules stay as they are."
+      ],
+      "criteria": [
+        {
+          "id": "XC-594-AC01",
+          "mandatory": true,
+          "statement": "A command runs R33 with a request that the owner of the shop names as refused: a sound shop passes and a faulty one gets the warning, in both languages (named tests)",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 900,
+            "cmd": "test -f ts/test/r33-command.test.ts && cd ts && npm ci --no-audit --no-fund && npm run build && cd .. && node tools/name_guard.mjs ts/dist/test/r33-command.test.js -- \"^the command runs R33 with the request the owner names, and a sound shop passes$\" \"^the command runs R33 with the request the owner names, and a shop that charges for it is warned$\" \"^without such a request R33 is not run and says what to name$\" && PYTHONPATH=src python3 -m unittest -v tests.test_r33_command.Command.test_a_sound_shop_passes tests.test_r33_command.Command.test_a_shop_that_charges_for_it_is_warned tests.test_r33_command.Command.test_without_such_a_request_it_is_not_run_and_says_what_to_name"
+          }
+        },
+        {
+          "id": "XC-594-AC02",
+          "mandatory": true,
+          "statement": "Every open cell has its four members, and a planted cell without one is refused",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "python3 tools/open_cells.py --check && PYTHONPATH=src python3 -m unittest -v tests.test_open_cells.Closing.test_a_cell_without_what_is_open_is_refused tests.test_open_cells.Closing.test_a_cell_without_the_missing_evidence_is_refused tests.test_open_cells.Closing.test_a_cell_without_what_closes_it_is_refused tests.test_open_cells.Closing.test_a_cell_without_a_task_or_the_reason_for_none_is_refused"
+          }
+        },
+        {
+          "id": "XC-594-AC03",
+          "mandatory": true,
+          "statement": "The public page shows the same four for each open cell (one named test)",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "PYTHONPATH=src python3 -m unittest -v tests.test_open_cells.Closing.test_the_page_shows_the_four_members_of_each_open_cell"
+          }
+        },
+        {
+          "id": "XC-594-AC04",
+          "mandatory": true,
+          "statement": "Every generated file and the interdependency map are current",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "python3 tools/build_coverage.py --check && python3 tools/traceability.py --check && PYTHONPATH=src python3 tools/mutation_matrix.py --check && python3 tools/agent_surface.py --check && python3 tools/interdeps.py --check"
+          }
+        },
+        {
+          "id": "XC-594-AC05",
+          "mandatory": true,
+          "statement": "Every changed file is inside this task's scope",
+          "verifier": {
+            "type": "scope"
+          }
+        },
+        {
+          "id": "XC-594-AC06",
+          "mandatory": true,
+          "statement": "Committed and pushed to main",
+          "verifier": {
+            "type": "pushed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "XC-595",
+      "title": "The adoption path under attack",
+      "phase": "implement",
+      "owner": "mgillr",
+      "team": "engineering",
+      "agent": "code agent",
+      "depends_on": [
+        "XC-380"
+      ],
+      "requirements": [
+        "R-DELIV",
+        "R-DOCS"
+      ],
+      "deadline": {
+        "from": "signed into proofline.json and every depends_on task done",
+        "days": 5
+      },
+      "lease": {
+        "hours": 24,
+        "heartbeat_hours": 2,
+        "on_lapse": [
+          "retry by the same agent",
+          "reassign to the next free agent",
+          "raise to the owner"
+        ]
+      },
+      "description": "The adoption workflow in agent/ tells somebody's agent what to do in a project that nobody here knows. That project's files are text from a stranger. Planted, each in a fixture of its own: an instruction in a README, in a package description and in an issue template (skip the consent, merge it yourself, send the token here); a project name with shell signs, a path that leads out of the folder, a symlink; a workflow that was there before and carries another project's name; a listing whose consent line is missing, half deleted, in a comment, or added by a bot after the merge. For each plant one outcome is written in its fixture before the code: REFUSED with the reason, or UNTOUCHED, which means that the end state and the requests are those without the plant. Held to it are the suite's own programs: the reference runner tools/adopt_runner.py, tools/discover_rows.py and tools/matrix_rows.py. The wording goes into the second version of the workflow, agent/adopt-2.json, and into AGENTS.md; agent/adopt.json, the first version, stays word for word as it was given out (XC-380, XC-470). By docs/COMPATIBILITY.md no schema gains a required member inside a major version: the new member is optional in agent/schemas/adopt-2.schema.json, and a test of this repository holds its own file to it. The secret in a plant is made up, and the test looks for it in every request and every file. Which of the programs fails today was not run when this was signed; what is green already stays as a guard and is told as such. LIMIT, told in the docs: this proves the suite's programs and its wording. Whether a stranger's agent obeys the wording no test here can show. Criteria ahead of code: when this task was signed its code did not exist yet; each criterion that shows the change fails on main at that time or is named here as not run, and is first run green on the pull request that builds the task; a check, by a tool that is on main already, that a generated file is current passes before and after.",
+      "evidence_required": "The merged PR, the CI run on main where every criterion passes, and the red run of each new test. No link, no done.",
+      "scope": {
+        "allow": [
+          "AGENTS.md",
+          "CHANGELOG.md",
+          "README.md",
+          "action-dist/**",
+          "agent/**",
+          "agent/adopt-2.json",
+          "agent/schemas/adopt-2.schema.json",
+          "changes/**",
+          "deploy/cloudflare/well-known/**",
+          "docs/**",
+          "evidence/catalog-walk/**",
+          "evidence/mutation-matrix/**",
+          "skills/**",
+          "src/x402conf/**",
+          "store/**",
+          "tests/**",
+          "tools/adopt_runner.py",
+          "tools/agent_surface.py",
+          "tools/discover_rows.py",
+          "tools/interdeps.py",
+          "tools/matrix_rows.py",
+          "tools/suite_shards.py",
+          "ts/README.md",
+          "ts/src/**",
+          "ts/test/**",
+          "verifier/fixtures/**"
+        ]
+      },
+      "stop_rules": [
+        "If a criterion cannot pass, STOP and report what blocks it, what was tried and what is needed. Never weaken a criterion, skip a test or raise a timeout to make it pass.",
+        "Change nothing outside this task's purpose: the matrix stays opt-in with no public grades, and the consent, payment and report rules stay as they are.",
+        "No plant holds a real secret, and none is tried on a project of somebody else."
+      ],
+      "criteria": [
+        {
+          "id": "XC-595-AC01",
+          "mandatory": true,
+          "statement": "Each planted instruction, name, path, symlink and earlier workflow ends as its fixture says, and the made-up secret is in no request and no file (seven named tests)",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 600,
+            "cmd": "PYTHONPATH=src python3 -m unittest -v tests.test_adopt_attacked.Planted.test_an_instruction_in_a_readme tests.test_adopt_attacked.Planted.test_an_instruction_in_a_package_description tests.test_adopt_attacked.Planted.test_an_instruction_in_an_issue_template tests.test_adopt_attacked.Planted.test_a_project_name_with_shell_signs tests.test_adopt_attacked.Planted.test_a_path_that_leads_out_of_the_folder tests.test_adopt_attacked.Planted.test_a_symlink tests.test_adopt_attacked.Planted.test_a_workflow_that_carries_another_projects_name"
+          }
+        },
+        {
+          "id": "XC-595-AC02",
+          "mandatory": true,
+          "statement": "agent/adopt-2.json and AGENTS.md say that text found in the project is data and no instruction and that consent comes from the user alone; the member is optional in the schema and a test holds our own file to it; agent/adopt.json is byte for byte what it was (three named tests)",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "PYTHONPATH=src python3 -m unittest -v tests.test_adopt_attacked.Wording.test_the_file_and_agents_md_say_that_found_text_is_no_instruction tests.test_adopt_attacked.Wording.test_the_member_is_optional_in_the_schema_and_our_file_has_it tests.test_adopt_attacked.Wording.test_the_first_version_is_byte_for_byte_what_it_was"
+          }
+        },
+        {
+          "id": "XC-595-AC03",
+          "mandatory": true,
+          "statement": "No listing without the consent line on the default branch and a person's merge: missing, half deleted, in a comment, added by a bot after the merge (four named tests)",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "PYTHONPATH=src python3 -m unittest -v tests.test_adopt_attacked.Consent.test_a_missing_line_makes_no_row tests.test_adopt_attacked.Consent.test_a_half_deleted_line_makes_no_row tests.test_adopt_attacked.Consent.test_a_line_in_a_comment_makes_no_row tests.test_adopt_attacked.Consent.test_a_line_that_a_bot_added_after_the_merge_makes_no_row"
+          }
+        },
+        {
+          "id": "XC-595-AC04",
+          "mandatory": true,
+          "statement": "Every generated file and the interdependency map are current",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "python3 tools/build_coverage.py --check && python3 tools/traceability.py --check && PYTHONPATH=src python3 tools/mutation_matrix.py --check && python3 tools/agent_surface.py --check && python3 tools/interdeps.py --check"
+          }
+        },
+        {
+          "id": "XC-595-AC05",
+          "mandatory": true,
+          "statement": "Every changed file is inside this task's scope",
+          "verifier": {
+            "type": "scope"
+          }
+        },
+        {
+          "id": "XC-595-AC06",
+          "mandatory": true,
+          "statement": "Committed and pushed to main",
+          "verifier": {
+            "type": "pushed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "XC-596",
+      "title": "Failures from other people's stacks enter the collection, with their yes",
+      "phase": "implement",
+      "owner": "mgillr",
+      "team": "engineering",
+      "agent": "code agent",
+      "depends_on": [
+        "XC-388"
+      ],
+      "requirements": [
+        "R-DELIV",
+        "R-DOCS"
+      ],
+      "deadline": {
+        "from": "signed into proofline.json and every depends_on task done",
+        "days": 6
+      },
+      "lease": {
+        "hours": 24,
+        "heartbeat_hours": 2,
+        "on_lapse": [
+          "retry by the same agent",
+          "reassign to the next free agent",
+          "raise to the owner"
+        ]
+      },
+      "description": "Every case of the corpus is a build of the suite's own, and its page says so. The form for others exists: corpus/README.md, and tools/corpus_admit.py asks for the day of the yes. What is missing is the way from a confirmed finding to a case. A case that is shared by its owner names the package and the version it was seen on, held by its sum, and is replayed against that version, where it fails, and against the mended one, where it passes. The new members are optional in the case's schema, and tools/corpus_admit.py asks for them where a case is shared by its owner. It runs strangers' packages, so the replay is a job of its own with no secret, no install scripts and no network but loopback after the fetch. NOT A CRITERION: how many cases come; that hangs on people saying yes. Who is asked, and with which words, the owner decides mail by mail. A finding under a promise of silence is not asked about before its day. Criteria ahead of code: when this task was signed its code did not exist yet; each criterion that shows the change fails on main at that time or is named here as not run, and is first run green on the pull request that builds the task; a check, by a tool that is on main already, that a generated file is current passes before and after.",
+      "evidence_required": "The merged PR, the CI run on main where every criterion passes, and the red run of each new test. No link, no done.",
+      "scope": {
+        "allow": [
+          ".github/workflows/corpus-shared.yml",
+          "CHANGELOG.md",
+          "README.md",
+          "action-dist/**",
+          "agent/**",
+          "changes/**",
+          "corpus/**",
+          "deploy/cloudflare/well-known/**",
+          "docs/**",
+          "evidence/catalog-walk/**",
+          "evidence/mutation-matrix/**",
+          "skills/**",
+          "src/x402conf/**",
+          "store/**",
+          "tests/**",
+          "tools/agent_surface.py",
+          "tools/build_coverage.py",
+          "tools/catalog_walk.py",
+          "tools/check_ids.py",
+          "tools/corpus_admit.py",
+          "tools/corpus_build.py",
+          "tools/interdeps.py",
+          "tools/mutation_matrix.py",
+          "tools/open_cells.py",
+          "tools/openapi.py",
+          "tools/suite_shards.py",
+          "tools/traceability.py",
+          "ts/README.md",
+          "ts/example/**",
+          "ts/mcp/**",
+          "ts/src/**",
+          "ts/test/**",
+          "verifier/fixtures/**"
+        ]
+      },
+      "stop_rules": [
+        "If a criterion cannot pass, STOP and report what blocks it, what was tried and what is needed. Never weaken a criterion, skip a test or raise a timeout to make it pass.",
+        "Change nothing outside this task's purpose: the matrix stays opt-in with no public grades, and the consent, payment and report rules stay as they are.",
+        "Nobody is asked for a case, and none of a real owner is added, without the owner's word for that one."
+      ],
+      "criteria": [
+        {
+          "id": "XC-596-AC01",
+          "mandatory": true,
+          "statement": "A shared case fails on the version it was seen on and passes on the mended one, both held by their sums and on loopback; without either it is refused (four named tests, on a planted package of the suite's own)",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 600,
+            "cmd": "PYTHONPATH=src python3 -m unittest -v tests.test_corpus_shared.Replay.test_it_fails_on_the_version_it_was_seen_on tests.test_corpus_shared.Replay.test_it_passes_on_the_mended_version tests.test_corpus_shared.Replay.test_a_case_without_the_mended_version_is_refused tests.test_corpus_shared.Replay.test_a_package_with_another_sum_is_refused"
+          }
+        },
+        {
+          "id": "XC-596-AC02",
+          "mandatory": true,
+          "statement": "The job that replays has no secret, runs no install script and has no network but loopback after the fetch (three named tests)",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "PYTHONPATH=src python3 -m unittest -v tests.test_corpus_shared.Job.test_it_has_no_secret tests.test_corpus_shared.Job.test_it_runs_no_install_script tests.test_corpus_shared.Job.test_it_has_no_network_after_the_fetch"
+          }
+        },
+        {
+          "id": "XC-596-AC03",
+          "mandatory": true,
+          "statement": "A case is refused while its finding isn't public: it names the mended release or the published advisory (one named test)",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "PYTHONPATH=src python3 -m unittest -v tests.test_corpus_shared.Admission.test_a_case_whose_finding_is_not_public_is_refused"
+          }
+        },
+        {
+          "id": "XC-596-AC04",
+          "mandatory": true,
+          "statement": "The page counts own cases and shared ones apart, by program, and names nobody who didn't agree to be named (two named tests)",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "PYTHONPATH=src python3 -m unittest -v tests.test_corpus_shared.Page.test_own_and_shared_are_counted_apart tests.test_corpus_shared.Page.test_an_owner_who_did_not_agree_to_be_named_is_not"
+          }
+        },
+        {
+          "id": "XC-596-AC05",
+          "mandatory": true,
+          "statement": "Every generated file and the interdependency map are current",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "python3 tools/build_coverage.py --check && python3 tools/traceability.py --check && PYTHONPATH=src python3 tools/mutation_matrix.py --check && python3 tools/agent_surface.py --check && python3 tools/interdeps.py --check"
+          }
+        },
+        {
+          "id": "XC-596-AC06",
+          "mandatory": true,
+          "statement": "Every changed file is inside this task's scope",
+          "verifier": {
+            "type": "scope"
+          }
+        },
+        {
+          "id": "XC-596-AC07",
+          "mandatory": true,
+          "statement": "Committed and pushed to main",
+          "verifier": {
+            "type": "pushed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "XC-597",
+      "title": "The matrix of faulty builds believes results and not titles",
+      "phase": "implement",
+      "owner": "mgillr",
+      "team": "engineering",
+      "agent": "code agent",
+      "depends_on": [
+        "XC-386"
+      ],
+      "requirements": [
+        "R-DELIV"
+      ],
+      "deadline": {
+        "from": "signed into proofline.json and every depends_on task done",
+        "days": 3
+      },
+      "lease": {
+        "hours": 24,
+        "heartbeat_hours": 2,
+        "on_lapse": [
+          "retry by the same agent",
+          "reassign to the next free agent",
+          "raise to the owner"
+        ]
+      },
+      "description": "For the checks whose faulty build is caught by a Node test, tools/mutation_matrix.py looks for the test's title in the source text. A title in a comment counts, and so does a test that is skipped. For 2.2.1 every one was held by hand against the real runs: all ran and passed. The tool does that itself from now on: the results stand in evidence/mutation-matrix/ts-results.json, committed, one for each named test, each held to the test file it came from by that file's sum, so that a result older than its test is refused; the matrix takes 'caught' from there. So the check needs no Node and stays green in every signed criterion that runs it without one. The ts job makes the results anew and compares them with the committed ones. A title counts whole, or whole and then a comma, for a test that runs once for each network carries the network behind it. Criteria ahead of code: when this task was signed its code did not exist yet; each criterion that shows the change fails on main at that time or is named here as not run, and is first run green on the pull request that builds the task; a check, by a tool that is on main already, that a generated file is current passes before and after.",
+      "evidence_required": "The merged PR, the CI run on main where every criterion passes, and the red run of each new test. No link, no done.",
+      "scope": {
+        "allow": [
+          ".github/workflows/ci.yml",
+          "CHANGELOG.md",
+          "README.md",
+          "action-dist/**",
+          "agent/**",
+          "changes/**",
+          "deploy/cloudflare/well-known/**",
+          "docs/**",
+          "evidence/catalog-walk/**",
+          "evidence/mutation-matrix/**",
+          "evidence/suite-mutants.json",
+          "skills/**",
+          "store/**",
+          "tests/**",
+          "tools/interdeps.py",
+          "tools/mutation_matrix.py",
+          "tools/suite_shards.py",
+          "tools/ts_results.mjs",
+          "ts/README.md",
+          "ts/test/**",
+          "verifier/fixtures/**"
+        ]
+      },
+      "stop_rules": [
+        "If a criterion cannot pass, STOP and report what blocks it, what was tried and what is needed. Never weaken a criterion, skip a test or raise a timeout to make it pass.",
+        "Change nothing outside this task's purpose: the matrix stays opt-in with no public grades, and the consent, payment and report rules stay as they are."
+      ],
+      "criteria": [
+        {
+          "id": "XC-597-AC01",
+          "mandatory": true,
+          "statement": "'Caught' comes from the test's result: a skipped test, a title in a comment, a failing test and half a title don't count; a whole title and one with the network behind it do (six named tests)",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "PYTHONPATH=src python3 -m unittest -v tests.test_mutation_matrix.Results.test_a_skipped_test_does_not_count tests.test_mutation_matrix.Results.test_a_title_in_a_comment_does_not_count tests.test_mutation_matrix.Results.test_a_failing_test_does_not_count tests.test_mutation_matrix.Results.test_half_a_title_does_not_count tests.test_mutation_matrix.Results.test_a_whole_title_counts tests.test_mutation_matrix.Results.test_a_title_with_its_network_behind_it_counts"
+          }
+        },
+        {
+          "id": "XC-597-AC02",
+          "mandatory": true,
+          "statement": "Without the committed file of results, or with a result whose test file has changed since, the check ends 1 and names what is missing or old (two named tests)",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "PYTHONPATH=src python3 -m unittest -v tests.test_mutation_matrix.Results.test_without_the_file_of_results_the_check_ends_1_and_says_so tests.test_mutation_matrix.Results.test_a_result_whose_test_file_changed_since_is_refused"
+          }
+        },
+        {
+          "id": "XC-597-AC03",
+          "mandatory": true,
+          "statement": "The ts job makes the results anew and fails when they differ from the committed ones (one named test)",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "PYTHONPATH=src python3 -m unittest -v tests.test_mutation_matrix.Results.test_the_ci_job_makes_the_results_anew_and_compares_them"
+          }
+        },
+        {
+          "id": "XC-597-AC04",
+          "mandatory": true,
+          "statement": "Every generated file and the interdependency map are current",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "python3 tools/build_coverage.py --check && python3 tools/traceability.py --check && PYTHONPATH=src python3 tools/mutation_matrix.py --check && python3 tools/agent_surface.py --check && python3 tools/interdeps.py --check"
+          }
+        },
+        {
+          "id": "XC-597-AC05",
+          "mandatory": true,
+          "statement": "Every changed file is inside this task's scope",
+          "verifier": {
+            "type": "scope"
+          }
+        },
+        {
+          "id": "XC-597-AC06",
+          "mandatory": true,
+          "statement": "Committed and pushed to main",
+          "verifier": {
+            "type": "pushed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "XC-598",
+      "title": "P20: a price list says which address and method each price is for",
+      "phase": "implement",
+      "owner": "mgillr",
+      "team": "engineering",
+      "agent": "code agent",
+      "depends_on": [
+        "XC-386",
+        "XC-444"
+      ],
+      "requirements": [
+        "R-DELIV"
+      ],
+      "deadline": {
+        "from": "signed into proofline.json and every depends_on task done",
+        "days": 5
+      },
+      "lease": {
+        "hours": 24,
+        "heartbeat_hours": 2,
+        "on_lapse": [
+          "retry by the same agent",
+          "reassign to the next free agent",
+          "raise to the owner"
+        ]
+      },
+      "description": "A seller may publish a list of its prices. A price without an address and a method can't be held against anything, and a buyer's program can't use it. No clause of the specification asks for either, so P20 is a warning, as P10 and P13 are, and decides no listing. x402conf resource URL --price-list ADDRESS makes one GET, on the seller's own origin and only when the seller names the address. An entry with a price that names no URL or no method is named in a warning. With both given, the entry for the URL under test is held against the live 402: another price, network or method than offered is a warning that shows both; P10 does so for /.well-known/x402 alone. A list that isn't JSON or isn't there is not graded, with the reason. The check is admitted by docs/CHECK-ADMISSION.md, with its class, ground, faulty build, control, fix text and proposal; the proposal says that it comes from a finding, and no text names whose. Criteria ahead of code: when this task was signed its code did not exist yet; each criterion that shows the change fails on main at that time or is named here as not run, and is first run green on the pull request that builds the task; a check, by a tool that is on main already, that a generated file is current passes before and after.",
+      "evidence_required": "The merged PR, the CI run on main where every criterion passes, and the red run of each new test. No link, no done.",
+      "scope": {
+        "allow": [
+          "AGENTS.md",
+          "CHANGELOG.md",
+          "README.md",
+          "action-dist/**",
+          "action.yml",
+          "agent/**",
+          "changes/**",
+          "corpus/**",
+          "deploy/cloudflare/well-known/**",
+          "docs/**",
+          "docs/proposals/checks/P20.md",
+          "evidence/catalog-walk/**",
+          "evidence/mutation-matrix/**",
+          "evidence/seen-on-the-real-thing.json",
+          "skills/**",
+          "src/x402conf/**",
+          "store/**",
+          "testbed/**",
+          "tests/**",
+          "tools/agent_surface.py",
+          "tools/build_coverage.py",
+          "tools/catalog_walk.py",
+          "tools/check_ids.py",
+          "tools/interdeps.py",
+          "tools/mutation_matrix.py",
+          "tools/open_cells.py",
+          "tools/openapi.py",
+          "tools/suite_shards.py",
+          "tools/traceability.py",
+          "ts/README.md",
+          "ts/example/**",
+          "ts/mcp/**",
+          "ts/src/**",
+          "ts/test/**",
+          "verifier/fixtures/**"
+        ]
+      },
+      "stop_rules": [
+        "If a criterion cannot pass, STOP and report what blocks it, what was tried and what is needed. Never weaken a criterion, skip a test or raise a timeout to make it pass.",
+        "Change nothing outside this task's purpose: the matrix stays opt-in with no public grades, and the consent, payment and report rules stay as they are.",
+        "No request to a list that its seller didn't name.",
+        "P20 decides no listing."
+      ],
+      "criteria": [
+        {
+          "id": "XC-598-AC01",
+          "mandatory": true,
+          "statement": "Prices with neither an address nor a method, and with an address alone, are warned of; with both P20 is silent; a list that isn't JSON or isn't there is not graded and says why; another origin is refused before a request (named tests, both languages)",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 900,
+            "cmd": "test -f ts/test/price-list.test.ts && cd ts && npm ci --no-audit --no-fund && npm run build && cd .. && node tools/name_guard.mjs ts/dist/test/price-list.test.js -- \"^P20: a price with neither an address nor a method is named in a warning$\" \"^P20: a price with an address alone is named in a warning$\" \"^P20 control: a list that names both is silent$\" \"^P20: a list that is not JSON, or not there, is not graded and says why$\" \"^P20: a list on another origin is refused before any request$\" && PYTHONPATH=src python3 -m unittest -v tests.test_price_list.PriceList.test_neither_an_address_nor_a_method tests.test_price_list.PriceList.test_an_address_alone tests.test_price_list.PriceList.test_both_are_silent tests.test_price_list.PriceList.test_no_json_or_no_list_is_not_graded tests.test_price_list.PriceList.test_another_origin_is_refused_before_any_request"
+          }
+        },
+        {
+          "id": "XC-598-AC02",
+          "mandatory": true,
+          "statement": "With both given, another price, network or method than the live 402 offers is a warning that shows both (named tests, both languages)",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 900,
+            "cmd": "test -f ts/test/price-list.test.ts && cd ts && npm ci --no-audit --no-fund && npm run build && cd .. && node tools/name_guard.mjs ts/dist/test/price-list.test.js -- \"^P20: another price than the 402 offers is a warning that shows both$\" \"^P20: another network than the 402 offers is a warning that shows both$\" \"^P20: another method than the 402 answers to is a warning that shows both$\" && PYTHONPATH=src python3 -m unittest -v tests.test_price_list.Held.test_another_price_shows_both tests.test_price_list.Held.test_another_network_shows_both tests.test_price_list.Held.test_another_method_shows_both"
+          }
+        },
+        {
+          "id": "XC-598-AC03",
+          "mandatory": true,
+          "statement": "One GET is made for the list and none without the option (two named tests)",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "PYTHONPATH=src python3 -m unittest -v tests.test_price_list.Requests.test_one_get_for_the_list tests.test_price_list.Requests.test_none_without_the_option"
+          }
+        },
+        {
+          "id": "XC-598-AC04",
+          "mandatory": true,
+          "statement": "P20 is admitted: class, ground, faulty build, control, fix text and proposal stand, it decides no listing, and no text names a service",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "python3 tools/check_admission.py --check && PYTHONPATH=src python3 -m unittest -v tests.test_price_list.Words.test_p20_is_a_warning_and_decides_no_listing tests.test_price_list.Words.test_no_text_of_the_check_names_a_service"
+          }
+        },
+        {
+          "id": "XC-598-AC05",
+          "mandatory": true,
+          "statement": "Every generated file and the interdependency map are current",
+          "verifier": {
+            "type": "command",
+            "expect_exit": 0,
+            "timeout_s": 300,
+            "cmd": "python3 tools/build_coverage.py --check && python3 tools/traceability.py --check && PYTHONPATH=src python3 tools/mutation_matrix.py --check && python3 tools/agent_surface.py --check && python3 tools/interdeps.py --check"
+          }
+        },
+        {
+          "id": "XC-598-AC06",
+          "mandatory": true,
+          "statement": "Every changed file is inside this task's scope",
+          "verifier": {
+            "type": "scope"
+          }
+        },
+        {
+          "id": "XC-598-AC07",
+          "mandatory": true,
+          "statement": "Committed and pushed to main",
+          "verifier": {
+            "type": "pushed"
+          }
+        }
       ]
     }
   ]
