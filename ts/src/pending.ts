@@ -178,9 +178,11 @@ async function probePendingRun(url: string, double: Double, opts: PendingOptions
     else if (!lost.surfaced && !quiet("a payment whose settlement got no answer", lost, settled)) problems.push("the unanswered settlement was refused without surfacing the payment");
     if (wrong.length) problems.push(`the content was served more than once for one payment: ${wrong.join("; ")}`);
     // XC-458: "duplicate" says seen, and not paid. A shop that asked /settle again and heard no more than that has to find the transfer on
-    // the chain before it serves, and here there is none: a 409 that names the payment and offers nothing new is right, and is told.
+    // the chain before it serves, and here there is none: a refusal that names the payment and offers nothing new is right, and is told. The
+    // status is the shop's (409, or 503 with Retry-After): the spec names none. Not 402: that asks the buyer to pay. Terms
+    // repeated in the body behind another status decide nothing: a buyer's program follows an offer behind a 402.
     // One of the two may have got a limit or silence: that is named below. Where both did, nobody told the buyer anything.
-    const rightly = (a: Answer) => a.status === 409 && a.surfaced && !a.offer, limited = (a: Answer) => (a.status === 0 || isLimit(a.status)) && !a.surfaced;
+    const rightly = (a: Answer) => a.status >= 400 && a.status !== 402 && !a.served && a.surfaced && !a.offer, limited = (a: Answer) => (a.status === 0 || isLimit(a.status)) && !a.surfaced;
     const toldDuplicate = settleCalls() > callsBeforeRetry && [retry, again].some(rightly) && [retry, again].every((a) => rightly(a) || limited(a));
     if (settled > 0 && grants === 0 && toldDuplicate) {
       scenarios.late_success.outcome = "settled, not served, named";
