@@ -95,6 +95,7 @@ For some projects the suite checks did not apply yet; those runs used my own cas
 | Imference | the test route imference.com/ondemand/test/generate; the Imference-mcp (f8b7aead) and imference-desktop (fe2c1a14) clients, tested with my own cases | 10, 11, 15 and 16 December 2026 |
 | apix402data.com | 2 routes on apix402data.com (15 December); the apix402data-mcp router at 8861aea6, tested with my own cases on my own machine (16 December); 6 paid routes on apix402data.com (19 December) | 15, 16 and 19 December 2026 |
 | Libertatem ([libertatem.pro](https://libertatem.pro)) | the paid routes on ai.libertatem.pro, api.polym.uk and api.x402intel.uk, unpaid (120 requests) | 17 December 2026 |
+| ARL Protocol | its x402 seller, packages/x402-seller at commit cc612929, run locally | 28 December 2026 |
 
 ## Listed matrix projects
 
