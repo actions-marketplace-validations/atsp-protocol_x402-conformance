@@ -6,8 +6,7 @@
 For each matrix/rows/<slug>.json whose repo is on github.com it reads, through the GitHub API only (`gh api`, no
 request to any x402 endpoint): the latest release (or the newest tag when there is none), its commit, and the
 default-branch commit. It records them in the row's `release` (checked_at, latest, default_branch_commit,
-behind_since), which tools/matrix_rows.py turns into the release-alignment column and the badge (current, behind,
-stale after 30 days).
+behind_since). The page doesn't show whether a row is behind a release.
 
 It also reads the project's public README through the API (a plain read, no referrer, nothing embedded) and records
 readme_badge: true when it links the row, the badge or the row's evidence, false when it does not, which flags the row.

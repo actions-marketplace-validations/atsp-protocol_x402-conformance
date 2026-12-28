@@ -18,7 +18,7 @@
   "testnet"
  ],
  "testnet_endpoint": "https://facilitator-testnet.allotr.xyz",
- "version": "ede3c51",
+ "version": "27f2c1b",
  "contact": "@0xAlpErTunga",
  "consent": {
   "listing": true,
@@ -35,5 +35,10 @@
  "tier": null,
  "attestation": null,
  "program_start": null,
- "program_end": null
+ "program_end": null,
+ "maintainer": {
+  "kind": "facilitator",
+  "facilitator": "https://facilitator-testnet.allotr.xyz",
+  "testnet_id": "eip155:84532"
+ }
 }
