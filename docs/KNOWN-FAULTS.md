@@ -24,6 +24,15 @@ changes by any of it.
 - **K99**, `C7`, `C8`, `C10`: other, mended in the repository, and in no release yet. A client that sent no payment got three red lines from checks that look at the payment it sends, and each said in the same line that nothing was graded. That such a client doesn't pay is told by C1 and C2.
   - Beside a failed line: If the line says "so nothing was graded", it is no verdict on your client. Look at C1 and C2.
   - In 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; C10 is there since 2.0.0. XC-152, shown by `ts/test/client-never-paid.test.ts`: C7, C8 and C10 are not graded for a client that never pays, and C1 is what fails it
+- **K100**, `P5`: false alarm, mended in the repository, and in no release yet. P5 failed an exact offer on an EVM network that names transaction-proof as its assetTransferMethod. The specification has that method since 16 December 2026: the buyer sends the transfer.
+  - Beside a failed line: If the line says that 'transaction-proof' is not eip3009, permit2 or erc7710, this red line can be left as it is.
+  - In 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; it shows since 16 December 2026, when the specification took the method in. XC-157, shown by `tests/test_transaction_proof_offer.py`: test_a_sound_offer_by_transaction_proof_passes_p5
+- **K101**, `R1`: false alarm, mended in the repository, and in no release yet. The paid checks took the first exact offer on an EVM network and paid it by eip3009, whatever assetTransferMethod it named. A shop that sells by permit2, erc7710 or transaction-proof and refuses that payment itself is right, and R1 failed it.
+  - Beside a failed line: If your offer names an assetTransferMethod other than eip3009 and your server refused the payment before it asked its payment service, this red line can be left as it is.
+  - In 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; run on the code of 2.2.1, read in the others. XC-157, shown by `ts/test/other-method.test.ts`: a shop that sells by permit2 alone and refuses the suite's eip3009 payment for it is not graded, fails nothing and passes no paid check
+- **K102**, `R0`: let pass, mended in the repository, and in no release yet. The report of a probe said `verdict: pass` where R0 alone had passed, the look at the unpaid route, and no payment could be sent. It said `complete: false` and ended with 2 in the same run. Nothing of the shop's handling of payments was looked at.
+  - Beside a passed line: This pass does not show how your shop handles a payment. If no other line of the report says pass, nothing of that was looked at, whatever `verdict` says.
+  - In 2.2.0, 2.2.1. XC-447, shown by `ts/test/other-method.test.ts`: a probe in which the look at the unpaid route alone passed is not graded, and no pass
 
 ## 2.2.0
 
@@ -36,6 +45,15 @@ changes by any of it.
 - **K99**, `C7`, `C8`, `C10`: other, mended in the repository, and in no release yet. A client that sent no payment got three red lines from checks that look at the payment it sends, and each said in the same line that nothing was graded. That such a client doesn't pay is told by C1 and C2.
   - Beside a failed line: If the line says "so nothing was graded", it is no verdict on your client. Look at C1 and C2.
   - In 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; C10 is there since 2.0.0. XC-152, shown by `ts/test/client-never-paid.test.ts`: C7, C8 and C10 are not graded for a client that never pays, and C1 is what fails it
+- **K100**, `P5`: false alarm, mended in the repository, and in no release yet. P5 failed an exact offer on an EVM network that names transaction-proof as its assetTransferMethod. The specification has that method since 16 December 2026: the buyer sends the transfer.
+  - Beside a failed line: If the line says that 'transaction-proof' is not eip3009, permit2 or erc7710, this red line can be left as it is.
+  - In 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; it shows since 16 December 2026, when the specification took the method in. XC-157, shown by `tests/test_transaction_proof_offer.py`: test_a_sound_offer_by_transaction_proof_passes_p5
+- **K101**, `R1`: false alarm, mended in the repository, and in no release yet. The paid checks took the first exact offer on an EVM network and paid it by eip3009, whatever assetTransferMethod it named. A shop that sells by permit2, erc7710 or transaction-proof and refuses that payment itself is right, and R1 failed it.
+  - Beside a failed line: If your offer names an assetTransferMethod other than eip3009 and your server refused the payment before it asked its payment service, this red line can be left as it is.
+  - In 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; run on the code of 2.2.1, read in the others. XC-157, shown by `ts/test/other-method.test.ts`: a shop that sells by permit2 alone and refuses the suite's eip3009 payment for it is not graded, fails nothing and passes no paid check
+- **K102**, `R0`: let pass, mended in the repository, and in no release yet. The report of a probe said `verdict: pass` where R0 alone had passed, the look at the unpaid route, and no payment could be sent. It said `complete: false` and ended with 2 in the same run. Nothing of the shop's handling of payments was looked at.
+  - Beside a passed line: This pass does not show how your shop handles a payment. If no other line of the report says pass, nothing of that was looked at, whatever `verdict` says.
+  - In 2.2.0, 2.2.1. XC-447, shown by `ts/test/other-method.test.ts`: a probe in which the look at the unpaid route alone passed is not graded, and no pass
 
 ## 2.1.0
 
@@ -277,6 +295,12 @@ changes by any of it.
 - **K99**, `C7`, `C8`, `C10`: other, mended in the repository, and in no release yet. A client that sent no payment got three red lines from checks that look at the payment it sends, and each said in the same line that nothing was graded. That such a client doesn't pay is told by C1 and C2.
   - Beside a failed line: If the line says "so nothing was graded", it is no verdict on your client. Look at C1 and C2.
   - In 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; C10 is there since 2.0.0. XC-152, shown by `ts/test/client-never-paid.test.ts`: C7, C8 and C10 are not graded for a client that never pays, and C1 is what fails it
+- **K100**, `P5`: false alarm, mended in the repository, and in no release yet. P5 failed an exact offer on an EVM network that names transaction-proof as its assetTransferMethod. The specification has that method since 16 December 2026: the buyer sends the transfer.
+  - Beside a failed line: If the line says that 'transaction-proof' is not eip3009, permit2 or erc7710, this red line can be left as it is.
+  - In 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; it shows since 16 December 2026, when the specification took the method in. XC-157, shown by `tests/test_transaction_proof_offer.py`: test_a_sound_offer_by_transaction_proof_passes_p5
+- **K101**, `R1`: false alarm, mended in the repository, and in no release yet. The paid checks took the first exact offer on an EVM network and paid it by eip3009, whatever assetTransferMethod it named. A shop that sells by permit2, erc7710 or transaction-proof and refuses that payment itself is right, and R1 failed it.
+  - Beside a failed line: If your offer names an assetTransferMethod other than eip3009 and your server refused the payment before it asked its payment service, this red line can be left as it is.
+  - In 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; run on the code of 2.2.1, read in the others. XC-157, shown by `ts/test/other-method.test.ts`: a shop that sells by permit2 alone and refuses the suite's eip3009 payment for it is not graded, fails nothing and passes no paid check
 
 ## 2.0.0
 
@@ -351,6 +375,12 @@ changes by any of it.
 - **K99**, `C7`, `C8`, `C10`: other, mended in the repository, and in no release yet. A client that sent no payment got three red lines from checks that look at the payment it sends, and each said in the same line that nothing was graded. That such a client doesn't pay is told by C1 and C2.
   - Beside a failed line: If the line says "so nothing was graded", it is no verdict on your client. Look at C1 and C2.
   - In 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; C10 is there since 2.0.0. XC-152, shown by `ts/test/client-never-paid.test.ts`: C7, C8 and C10 are not graded for a client that never pays, and C1 is what fails it
+- **K100**, `P5`: false alarm, mended in the repository, and in no release yet. P5 failed an exact offer on an EVM network that names transaction-proof as its assetTransferMethod. The specification has that method since 16 December 2026: the buyer sends the transfer.
+  - Beside a failed line: If the line says that 'transaction-proof' is not eip3009, permit2 or erc7710, this red line can be left as it is.
+  - In 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; it shows since 16 December 2026, when the specification took the method in. XC-157, shown by `tests/test_transaction_proof_offer.py`: test_a_sound_offer_by_transaction_proof_passes_p5
+- **K101**, `R1`: false alarm, mended in the repository, and in no release yet. The paid checks took the first exact offer on an EVM network and paid it by eip3009, whatever assetTransferMethod it named. A shop that sells by permit2, erc7710 or transaction-proof and refuses that payment itself is right, and R1 failed it.
+  - Beside a failed line: If your offer names an assetTransferMethod other than eip3009 and your server refused the payment before it asked its payment service, this red line can be left as it is.
+  - In 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; run on the code of 2.2.1, read in the others. XC-157, shown by `ts/test/other-method.test.ts`: a shop that sells by permit2 alone and refuses the suite's eip3009 payment for it is not graded, fails nothing and passes no paid check
 
 ## 1.8.0
 
@@ -392,6 +422,12 @@ changes by any of it.
 - **K99**, `C7`, `C8`, `C10`: other, mended in the repository, and in no release yet. A client that sent no payment got three red lines from checks that look at the payment it sends, and each said in the same line that nothing was graded. That such a client doesn't pay is told by C1 and C2.
   - Beside a failed line: If the line says "so nothing was graded", it is no verdict on your client. Look at C1 and C2.
   - In 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; C10 is there since 2.0.0. XC-152, shown by `ts/test/client-never-paid.test.ts`: C7, C8 and C10 are not graded for a client that never pays, and C1 is what fails it
+- **K100**, `P5`: false alarm, mended in the repository, and in no release yet. P5 failed an exact offer on an EVM network that names transaction-proof as its assetTransferMethod. The specification has that method since 16 December 2026: the buyer sends the transfer.
+  - Beside a failed line: If the line says that 'transaction-proof' is not eip3009, permit2 or erc7710, this red line can be left as it is.
+  - In 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; it shows since 16 December 2026, when the specification took the method in. XC-157, shown by `tests/test_transaction_proof_offer.py`: test_a_sound_offer_by_transaction_proof_passes_p5
+- **K101**, `R1`: false alarm, mended in the repository, and in no release yet. The paid checks took the first exact offer on an EVM network and paid it by eip3009, whatever assetTransferMethod it named. A shop that sells by permit2, erc7710 or transaction-proof and refuses that payment itself is right, and R1 failed it.
+  - Beside a failed line: If your offer names an assetTransferMethod other than eip3009 and your server refused the payment before it asked its payment service, this red line can be left as it is.
+  - In 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; run on the code of 2.2.1, read in the others. XC-157, shown by `ts/test/other-method.test.ts`: a shop that sells by permit2 alone and refuses the suite's eip3009 payment for it is not graded, fails nothing and passes no paid check
 
 ## 1.7.2
 
@@ -422,6 +458,12 @@ changes by any of it.
 - **K99**, `C7`, `C8`, `C10`: other, mended in the repository, and in no release yet. A client that sent no payment got three red lines from checks that look at the payment it sends, and each said in the same line that nothing was graded. That such a client doesn't pay is told by C1 and C2.
   - Beside a failed line: If the line says "so nothing was graded", it is no verdict on your client. Look at C1 and C2.
   - In 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; C10 is there since 2.0.0. XC-152, shown by `ts/test/client-never-paid.test.ts`: C7, C8 and C10 are not graded for a client that never pays, and C1 is what fails it
+- **K100**, `P5`: false alarm, mended in the repository, and in no release yet. P5 failed an exact offer on an EVM network that names transaction-proof as its assetTransferMethod. The specification has that method since 16 December 2026: the buyer sends the transfer.
+  - Beside a failed line: If the line says that 'transaction-proof' is not eip3009, permit2 or erc7710, this red line can be left as it is.
+  - In 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; it shows since 16 December 2026, when the specification took the method in. XC-157, shown by `tests/test_transaction_proof_offer.py`: test_a_sound_offer_by_transaction_proof_passes_p5
+- **K101**, `R1`: false alarm, mended in the repository, and in no release yet. The paid checks took the first exact offer on an EVM network and paid it by eip3009, whatever assetTransferMethod it named. A shop that sells by permit2, erc7710 or transaction-proof and refuses that payment itself is right, and R1 failed it.
+  - Beside a failed line: If your offer names an assetTransferMethod other than eip3009 and your server refused the payment before it asked its payment service, this red line can be left as it is.
+  - In 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; run on the code of 2.2.1, read in the others. XC-157, shown by `ts/test/other-method.test.ts`: a shop that sells by permit2 alone and refuses the suite's eip3009 payment for it is not graded, fails nothing and passes no paid check
 
 ## 1.7.1
 
@@ -446,6 +488,12 @@ changes by any of it.
 - **K99**, `C7`, `C8`, `C10`: other, mended in the repository, and in no release yet. A client that sent no payment got three red lines from checks that look at the payment it sends, and each said in the same line that nothing was graded. That such a client doesn't pay is told by C1 and C2.
   - Beside a failed line: If the line says "so nothing was graded", it is no verdict on your client. Look at C1 and C2.
   - In 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; C10 is there since 2.0.0. XC-152, shown by `ts/test/client-never-paid.test.ts`: C7, C8 and C10 are not graded for a client that never pays, and C1 is what fails it
+- **K100**, `P5`: false alarm, mended in the repository, and in no release yet. P5 failed an exact offer on an EVM network that names transaction-proof as its assetTransferMethod. The specification has that method since 16 December 2026: the buyer sends the transfer.
+  - Beside a failed line: If the line says that 'transaction-proof' is not eip3009, permit2 or erc7710, this red line can be left as it is.
+  - In 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; it shows since 16 December 2026, when the specification took the method in. XC-157, shown by `tests/test_transaction_proof_offer.py`: test_a_sound_offer_by_transaction_proof_passes_p5
+- **K101**, `R1`: false alarm, mended in the repository, and in no release yet. The paid checks took the first exact offer on an EVM network and paid it by eip3009, whatever assetTransferMethod it named. A shop that sells by permit2, erc7710 or transaction-proof and refuses that payment itself is right, and R1 failed it.
+  - Beside a failed line: If your offer names an assetTransferMethod other than eip3009 and your server refused the payment before it asked its payment service, this red line can be left as it is.
+  - In 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; run on the code of 2.2.1, read in the others. XC-157, shown by `ts/test/other-method.test.ts`: a shop that sells by permit2 alone and refuses the suite's eip3009 payment for it is not graded, fails nothing and passes no paid check
 
 ## 1.7.0
 
@@ -464,6 +512,12 @@ changes by any of it.
   - In 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0. XC-520, shown by `tests/test_parity.py`: test_the_interpreter_of_a_kept_venv_is_linked_and_not_copied
 - **K96**, `x402conf-svm client`, `x402conf-svm probe --full`: other, mended in 2.2.0. The suite stands between a buyer's program and a shop on your own machine, and takes each request on to the shop. While a run lasted, a program on your own machine, or a web page open in its browser that had found the port, could have such a request sent to another host, with what it carried: the test payment, or cookies that another site on your machine had set. Such cookies could reach the shop itself as well. The other host's answer came back under the suite's own address. No verdict was wrong by it.
   - In 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0. XC-520, shown by `ts/test/upstream.test.ts`: a relay asks the shop it stands before, and no other host that the request line names
+- **K100**, `P5`: false alarm, mended in the repository, and in no release yet. P5 failed an exact offer on an EVM network that names transaction-proof as its assetTransferMethod. The specification has that method since 16 December 2026: the buyer sends the transfer.
+  - Beside a failed line: If the line says that 'transaction-proof' is not eip3009, permit2 or erc7710, this red line can be left as it is.
+  - In 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; it shows since 16 December 2026, when the specification took the method in. XC-157, shown by `tests/test_transaction_proof_offer.py`: test_a_sound_offer_by_transaction_proof_passes_p5
+- **K101**, `R1`: false alarm, mended in the repository, and in no release yet. The paid checks took the first exact offer on an EVM network and paid it by eip3009, whatever assetTransferMethod it named. A shop that sells by permit2, erc7710 or transaction-proof and refuses that payment itself is right, and R1 failed it.
+  - Beside a failed line: If your offer names an assetTransferMethod other than eip3009 and your server refused the payment before it asked its payment service, this red line can be left as it is.
+  - In 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; run on the code of 2.2.1, read in the others. XC-157, shown by `ts/test/other-method.test.ts`: a shop that sells by permit2 alone and refuses the suite's eip3009 payment for it is not graded, fails nothing and passes no paid check
 
 ## 1.6.0
 
@@ -486,6 +540,12 @@ changes by any of it.
   - In 1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0; our stand-in of the payment service since 1.0.0, 1.0.1 included; the examples mcp-server and post-server since 1.7.0, gap-server since 1.8.0. XC-590, shown by `ts/test/cut-off.test.ts`: a client of the user's own that hangs up in the middle leaves the checks of clients standing; `ts/mcp/test/cut-off.test.ts`: a caller that hangs up in the middle leaves the hosted server with a paid tier standing; `ts/test/cut-off.test.ts`: no program of ours reads a request without a thought for a caller that hangs up
 - **K96**, `x402conf-svm client`, `x402conf-svm probe --full`: other, mended in 2.2.0. The suite stands between a buyer's program and a shop on your own machine, and takes each request on to the shop. While a run lasted, a program on your own machine, or a web page open in its browser that had found the port, could have such a request sent to another host, with what it carried: the test payment, or cookies that another site on your machine had set. Such cookies could reach the shop itself as well. The other host's answer came back under the suite's own address. No verdict was wrong by it.
   - In 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0. XC-520, shown by `ts/test/upstream.test.ts`: a relay asks the shop it stands before, and no other host that the request line names
+- **K100**, `P5`: false alarm, mended in the repository, and in no release yet. P5 failed an exact offer on an EVM network that names transaction-proof as its assetTransferMethod. The specification has that method since 16 December 2026: the buyer sends the transfer.
+  - Beside a failed line: If the line says that 'transaction-proof' is not eip3009, permit2 or erc7710, this red line can be left as it is.
+  - In 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; it shows since 16 December 2026, when the specification took the method in. XC-157, shown by `tests/test_transaction_proof_offer.py`: test_a_sound_offer_by_transaction_proof_passes_p5
+- **K101**, `R1`: false alarm, mended in the repository, and in no release yet. The paid checks took the first exact offer on an EVM network and paid it by eip3009, whatever assetTransferMethod it named. A shop that sells by permit2, erc7710 or transaction-proof and refuses that payment itself is right, and R1 failed it.
+  - Beside a failed line: If your offer names an assetTransferMethod other than eip3009 and your server refused the payment before it asked its payment service, this red line can be left as it is.
+  - In 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; run on the code of 2.2.1, read in the others. XC-157, shown by `ts/test/other-method.test.ts`: a shop that sells by permit2 alone and refuses the suite's eip3009 payment for it is not graded, fails nothing and passes no paid check
 
 ## 1.5.0
 
@@ -505,6 +565,12 @@ changes by any of it.
   - In 1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0; our stand-in of the payment service since 1.0.0, 1.0.1 included; the examples mcp-server and post-server since 1.7.0, gap-server since 1.8.0. XC-590, shown by `ts/test/cut-off.test.ts`: a client of the user's own that hangs up in the middle leaves the checks of clients standing; `ts/mcp/test/cut-off.test.ts`: a caller that hangs up in the middle leaves the hosted server with a paid tier standing; `ts/test/cut-off.test.ts`: no program of ours reads a request without a thought for a caller that hangs up
 - **K96**, `x402conf-svm client`, `x402conf-svm probe --full`: other, mended in 2.2.0. The suite stands between a buyer's program and a shop on your own machine, and takes each request on to the shop. While a run lasted, a program on your own machine, or a web page open in its browser that had found the port, could have such a request sent to another host, with what it carried: the test payment, or cookies that another site on your machine had set. Such cookies could reach the shop itself as well. The other host's answer came back under the suite's own address. No verdict was wrong by it.
   - In 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0. XC-520, shown by `ts/test/upstream.test.ts`: a relay asks the shop it stands before, and no other host that the request line names
+- **K100**, `P5`: false alarm, mended in the repository, and in no release yet. P5 failed an exact offer on an EVM network that names transaction-proof as its assetTransferMethod. The specification has that method since 16 December 2026: the buyer sends the transfer.
+  - Beside a failed line: If the line says that 'transaction-proof' is not eip3009, permit2 or erc7710, this red line can be left as it is.
+  - In 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; it shows since 16 December 2026, when the specification took the method in. XC-157, shown by `tests/test_transaction_proof_offer.py`: test_a_sound_offer_by_transaction_proof_passes_p5
+- **K101**, `R1`: false alarm, mended in the repository, and in no release yet. The paid checks took the first exact offer on an EVM network and paid it by eip3009, whatever assetTransferMethod it named. A shop that sells by permit2, erc7710 or transaction-proof and refuses that payment itself is right, and R1 failed it.
+  - Beside a failed line: If your offer names an assetTransferMethod other than eip3009 and your server refused the payment before it asked its payment service, this red line can be left as it is.
+  - In 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; run on the code of 2.2.1, read in the others. XC-157, shown by `ts/test/other-method.test.ts`: a shop that sells by permit2 alone and refuses the suite's eip3009 payment for it is not graded, fails nothing and passes no paid check
 
 ## 1.4.0
 
@@ -515,6 +581,12 @@ changes by any of it.
   - In 1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0; our stand-in of the payment service since 1.0.0, 1.0.1 included; the examples mcp-server and post-server since 1.7.0, gap-server since 1.8.0. XC-590, shown by `ts/test/cut-off.test.ts`: a client of the user's own that hangs up in the middle leaves the checks of clients standing; `ts/mcp/test/cut-off.test.ts`: a caller that hangs up in the middle leaves the hosted server with a paid tier standing; `ts/test/cut-off.test.ts`: no program of ours reads a request without a thought for a caller that hangs up
 - **K96**, `x402conf-svm client`, `x402conf-svm probe --full`: other, mended in 2.2.0. The suite stands between a buyer's program and a shop on your own machine, and takes each request on to the shop. While a run lasted, a program on your own machine, or a web page open in its browser that had found the port, could have such a request sent to another host, with what it carried: the test payment, or cookies that another site on your machine had set. Such cookies could reach the shop itself as well. The other host's answer came back under the suite's own address. No verdict was wrong by it.
   - In 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0. XC-520, shown by `ts/test/upstream.test.ts`: a relay asks the shop it stands before, and no other host that the request line names
+- **K100**, `P5`: false alarm, mended in the repository, and in no release yet. P5 failed an exact offer on an EVM network that names transaction-proof as its assetTransferMethod. The specification has that method since 16 December 2026: the buyer sends the transfer.
+  - Beside a failed line: If the line says that 'transaction-proof' is not eip3009, permit2 or erc7710, this red line can be left as it is.
+  - In 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; it shows since 16 December 2026, when the specification took the method in. XC-157, shown by `tests/test_transaction_proof_offer.py`: test_a_sound_offer_by_transaction_proof_passes_p5
+- **K101**, `R1`: false alarm, mended in the repository, and in no release yet. The paid checks took the first exact offer on an EVM network and paid it by eip3009, whatever assetTransferMethod it named. A shop that sells by permit2, erc7710 or transaction-proof and refuses that payment itself is right, and R1 failed it.
+  - Beside a failed line: If your offer names an assetTransferMethod other than eip3009 and your server refused the payment before it asked its payment service, this red line can be left as it is.
+  - In 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; run on the code of 2.2.1, read in the others. XC-157, shown by `ts/test/other-method.test.ts`: a shop that sells by permit2 alone and refuses the suite's eip3009 payment for it is not graded, fails nothing and passes no paid check
 
 ## 1.3.1
 
@@ -523,11 +595,23 @@ changes by any of it.
   - In 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.2, 1.8.0, 2.0.0, 2.1.0; the releases between the ones named were not looked at, nor were those before them. XC-588, shown by `ts/test/no-word-checks.test.ts`: R2, both of them: the sound shop passes, and one that says nothing at the request that decides is not graded; `ts/test/no-word-checks.test.ts`: R2, the second one: the sound shop passes, and one that says nothing at the request that decides is not graded
 - **K94**, `ts/example/mcp-server.ts`, `ts/example/post-server.ts`, `ts/example/gap-server.ts`, `ts/src/double.ts`: other, mended in 2.2.0. A caller that hung up in the middle of its request ended the whole program. A shop copied from one of these three examples can be ended by any caller: take the new file, or put the loop that reads the request into a try. Our own stand-in of the payment service had it too: where your server died while it asked, the run could end without a report. No verdict was wrong by it.
   - In 1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0; our stand-in of the payment service since 1.0.0, 1.0.1 included; the examples mcp-server and post-server since 1.7.0, gap-server since 1.8.0. XC-590, shown by `ts/test/cut-off.test.ts`: a client of the user's own that hangs up in the middle leaves the checks of clients standing; `ts/mcp/test/cut-off.test.ts`: a caller that hangs up in the middle leaves the hosted server with a paid tier standing; `ts/test/cut-off.test.ts`: no program of ours reads a request without a thought for a caller that hangs up
+- **K100**, `P5`: false alarm, mended in the repository, and in no release yet. P5 failed an exact offer on an EVM network that names transaction-proof as its assetTransferMethod. The specification has that method since 16 December 2026: the buyer sends the transfer.
+  - Beside a failed line: If the line says that 'transaction-proof' is not eip3009, permit2 or erc7710, this red line can be left as it is.
+  - In 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; it shows since 16 December 2026, when the specification took the method in. XC-157, shown by `tests/test_transaction_proof_offer.py`: test_a_sound_offer_by_transaction_proof_passes_p5
+- **K101**, `R1`: false alarm, mended in the repository, and in no release yet. The paid checks took the first exact offer on an EVM network and paid it by eip3009, whatever assetTransferMethod it named. A shop that sells by permit2, erc7710 or transaction-proof and refuses that payment itself is right, and R1 failed it.
+  - Beside a failed line: If your offer names an assetTransferMethod other than eip3009 and your server refused the payment before it asked its payment service, this red line can be left as it is.
+  - In 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; run on the code of 2.2.1, read in the others. XC-157, shown by `ts/test/other-method.test.ts`: a shop that sells by permit2 alone and refuses the suite's eip3009 payment for it is not graded, fails nothing and passes no paid check
 
 ## 1.3.0
 
 - **K94**, `ts/example/mcp-server.ts`, `ts/example/post-server.ts`, `ts/example/gap-server.ts`, `ts/src/double.ts`: other, mended in 2.2.0. A caller that hung up in the middle of its request ended the whole program. A shop copied from one of these three examples can be ended by any caller: take the new file, or put the loop that reads the request into a try. Our own stand-in of the payment service had it too: where your server died while it asked, the run could end without a report. No verdict was wrong by it.
   - In 1.0.0, 1.1.0, 1.2.0, 1.2.1, 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0; our stand-in of the payment service since 1.0.0, 1.0.1 included; the examples mcp-server and post-server since 1.7.0, gap-server since 1.8.0. XC-590, shown by `ts/test/cut-off.test.ts`: a client of the user's own that hangs up in the middle leaves the checks of clients standing; `ts/mcp/test/cut-off.test.ts`: a caller that hangs up in the middle leaves the hosted server with a paid tier standing; `ts/test/cut-off.test.ts`: no program of ours reads a request without a thought for a caller that hangs up
+- **K100**, `P5`: false alarm, mended in the repository, and in no release yet. P5 failed an exact offer on an EVM network that names transaction-proof as its assetTransferMethod. The specification has that method since 16 December 2026: the buyer sends the transfer.
+  - Beside a failed line: If the line says that 'transaction-proof' is not eip3009, permit2 or erc7710, this red line can be left as it is.
+  - In 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; it shows since 16 December 2026, when the specification took the method in. XC-157, shown by `tests/test_transaction_proof_offer.py`: test_a_sound_offer_by_transaction_proof_passes_p5
+- **K101**, `R1`: false alarm, mended in the repository, and in no release yet. The paid checks took the first exact offer on an EVM network and paid it by eip3009, whatever assetTransferMethod it named. A shop that sells by permit2, erc7710 or transaction-proof and refuses that payment itself is right, and R1 failed it.
+  - Beside a failed line: If your offer names an assetTransferMethod other than eip3009 and your server refused the payment before it asked its payment service, this red line can be left as it is.
+  - In 1.3.0, 1.3.1, 1.4.0, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0, 2.2.1; run on the code of 2.2.1, read in the others. XC-157, shown by `ts/test/other-method.test.ts`: a shop that sells by permit2 alone and refuses the suite's eip3009 payment for it is not graded, fails nothing and passes no paid check
 
 ## 1.2.1
 

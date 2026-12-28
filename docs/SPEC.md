@@ -10,10 +10,15 @@ https://solana.com/docs/payments/agentic-payments/x402.
 **Since 2026-12-28 every normative check is anchored at x402-foundation/x402 commit
 `06279b235a501893a82f545719de3f7ff8a5498a`**, main's head on that day: its text is in `docs/spec-snapshots/`, and
 [the page beside it](spec-snapshots/README.md) names each quote whose words had changed since October. What the other
-binding lines added since then mean for the checks is read one by one in XC-592 and isn't said here. The older folder
+binding lines added since then mean for the checks was read one by one, as the next paragraph says. The older folder
 `docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/` stays for that reading; it is named after a commit that
 isn't in the history of upstream's main, and its 18 files are byte-identical to the same paths at `faa1c694` (checked 2026-12-14). The
 `upto` and `batch-settlement` scheme texts (U1 to U3, B1 to B4) are quoted as they stand at `faa1c694` too.
+
+What came between the two snapshots is read line by line: `docs/spec-reads/` has a word and a reason for every line with MUST, SHALL,
+REQUIRED or SHOULD that is new, changed or gone (no change, check mended, new rule without a check yet, not ours), and
+`python3 tools/spec_read.py --check` names each one that nobody read. The limit: a rule that upstream states without one of these words
+isn't caught.
 
 Re-checked on 2026-10-22 against x402-foundation/x402 commit `11022577a931`, then the latest change to
 `specs/x402-specification-v2.md`. It fixes a broken link to §9 and an Express API name, and changes no normative

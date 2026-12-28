@@ -10,7 +10,7 @@ import { funnelFooter, makeReport, warningsOf } from "../src/index.js";
 import { whyNoBadge } from "../src/corpus.js";
 
 const CLI = new URL("../src/cli.js", import.meta.url).pathname;
-const failed = { check: "P5 x", pass: false };
+const failed = { check: "P3 x", pass: false };   // a check that no known fault of this release speaks of
 const lint = { check: "P13 a lint", pass: false, severity: "warning" as const, detail: { problems: ["a first problem", "b"] } };
 const aside = { check: "P1 x", pass: false, status: "not_applicable" as const, detail: { warning: "not a paid route" } };
 const told = { check: "X2 x", pass: true, detail: { warnings: ["a  sentence\nin two lines", { warning: "one more" }] } };

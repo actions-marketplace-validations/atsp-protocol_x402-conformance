@@ -20,6 +20,11 @@ from x402conf.svm_double import NETWORK, wire_of
 FAULT, RPC = os.environ.get("FAULT", ""), os.environ.get("X402_RPC_URL", "")
 SEED = svm.throwaway_key()
 FEE_PAYER = svm.b58encode(svm.public(SEED))
+# extra.transactionVersions as it is advertised (SVM exact 1.5), in JSON; unset, it isn't.
+# FAULT=not_version_0 refuses the versions 0
+VERSIONS = os.environ.get("VERSIONS", "")
+# TERMS=1: it takes split payments and pays for a recipient's token account, and says so (SVM exact 5)
+TERMS = os.environ.get("TERMS", "") == "1"
 settled: dict[str, str] = {}
 good: dict[str, str] = {}      # the ones that went through, for the service that gives its answer again
 pending: dict[str, str] = {}
@@ -41,6 +46,49 @@ def rpc(method: str, *params: Any) -> Any:
     return said["result"]
 
 
+def legs(offer: Any) -> list[tuple[str, int]] | None:
+    """Who gets how much of a payment: the splits, and the rest to payTo. None where the splits are no splits (5.1, 5.2)."""
+    splits = offer["extra"].get("splits") or []
+    try:
+        named = [(str(s["payTo"]), int(s["amount"])) for s in splits]
+    except (KeyError, TypeError, ValueError):
+        return None
+    rest = int(offer["amount"]) - sum(n for _, n in named)
+    whose = [offer["payTo"], *(who for who, _ in named)]
+    sound = rest > 0 and all(n > 0 for _, n in named) and len(set(whose)) == len(whose)
+    return [(offer["payTo"], rest), *named] if sound else None
+
+
+def created(w: Any, offer: Any) -> str | None:
+    """5.4: the fee payer may pay for the account of a marked recipient, and may stand nowhere else."""
+    marked = [s["payTo"] for s in offer["extra"].get("splits") or [] if s.get("ataCreationRequired")]
+    marked += [offer["payTo"]] if offer["extra"].get("ataCreationRequired") else []
+    mint = offer["asset"]
+    sound = [[FEE_PAYER, svm.token_account(who, mint), who, mint, svm.SYSTEM_PROGRAM, svm.TOKEN_PROGRAM] for who in marked]
+    for program, accounts, data in w.instructions:
+        if program == svm.ATA_PROGRAM and (data != b"\1" or accounts not in sound):
+            return "split_ata_creation_not_authorized"
+        if program != svm.ATA_PROGRAM and FEE_PAYER in accounts:
+            return "invalid_exact_svm_payload_transaction_fee_payer_transferring_funds"
+    return None
+
+
+def of_terms(w: Any, offer: Any) -> str | None:
+    """A payment with splits or a paid account: one transfer for each leg, exact, and nothing else."""
+    want = legs(offer)
+    if want is None:
+        return "invalid_exact_svm_splits_invalid"
+    if (why := created(w, offer)) is not None:
+        return why
+    moves = sorted((a[1], a[2], struct.unpack("<QB", d[1:10])[0]) for q, a, d in w.instructions
+                   if q == svm.TOKEN_PROGRAM and d[:1] == b"\x0c")
+    known = (svm.TOKEN_PROGRAM, svm.BUDGET_PROGRAM, svm.MEMO_PROGRAM, svm.ATA_PROGRAM)
+    if any(q not in known for q, _, _ in w.instructions):
+        return "invalid_exact_svm_payload_unknown_instruction"
+    sound = sorted((offer["asset"], svm.token_account(who, offer["asset"]), n) for who, n in want)
+    return None if moves == sound else "invalid_exact_svm_payload_transaction_instructions_length"
+
+
 def refusal(p: Any, offer: Any) -> str | None:
     if not isinstance(p, dict) or not isinstance(offer, dict) or p.get("x402Version") != 2:
         return "invalid_payload"
@@ -53,12 +101,16 @@ def refusal(p: Any, offer: Any) -> str | None:
         w = wire_of(p["payload"]["transaction"])
     except (KeyError, TypeError, ValueError, IndexError):
         return "invalid_payload"
+    if FAULT == "not_version_0":   # w is a version 0: wire_of reads no other
+        return "unsupported_transaction_version"
     if w.keys[0] != FEE_PAYER or (w.signers > 2 and FAULT != "more_signers"):
         return "invalid_exact_svm_payload_signers"
     signed = all(svm.verify(svm.b58decode(k).rjust(32, b"\0"), w.message, s)
                  for k, s in list(zip(w.keys, w.signatures, strict=False))[1:w.signers])
     if not signed and FAULT != "signer":
         return "invalid_exact_svm_payload_signature"
+    if TERMS and (offer["extra"].get("splits") or offer["extra"].get("ataCreationRequired")):
+        return of_terms(w, offer)
     if FAULT != "fee_payer" and any(FEE_PAYER in accounts for _, accounts, _ in w.instructions):
         return "invalid_exact_svm_payload_transaction_fee_payer_transferring_funds"
     # any_instruction looks at the token program, the accounts and the amount, and not at what the instruction does
@@ -159,7 +211,11 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(raw)
 
     def do_GET(self) -> None:  # noqa: N802
-        extra = {} if FAULT == "no_fee_payer" else {"extra": {"feePayer": FEE_PAYER}}
+        extra: dict[str, Any] = {} if FAULT == "no_fee_payer" else {"extra": {"feePayer": FEE_PAYER}}
+        if TERMS:
+            extra["extra"].update(maxSplits=8, ataCreationSponsored=True)
+        if VERSIONS:
+            extra["extra"]["transactionVersions"] = json.loads(VERSIONS)
         self.say(200, {"kinds": [{"x402Version": 2, "scheme": "exact", "network": NETWORK, **extra}], "extensions": [],
                        "signers": {"solana:*": [FEE_PAYER]}})
 

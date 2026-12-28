@@ -329,14 +329,16 @@ class SvmPayer(Payer):
     # each is made for the run where it has to be a real key: nobody holds one of these
     elsewhere, no_chain = "solana:4uhcVJyU9pJkvQyS88uRDiswHXSCkY3z", "solana:" + "9" * 32
 
-    def __init__(self, chain: SvmDouble, fee_payer: str) -> None:
+    def __init__(self, chain: SvmDouble, fee_payer: str, versions: list[int] | None = None) -> None:
+        """versions: extra.transactionVersions of /supported, which a server copies into its offer (SVM exact 1.5)."""
         self.chain, self.fee_payer = chain, fee_payer
         self.seed, self.forger = svm.throwaway_key(), svm.throwaway_key()
         self.address = svm.b58encode(svm.public(self.seed))
         self.recipient, self.stranger, self.no_code, self.another_token = (
             svm.b58encode(svm.public(svm.throwaway_key())) for _ in range(4))
         self.offer = {"scheme": "exact", "network": SVM_NETWORK, "amount": "10000", "asset": SVM_TOKEN, "payTo": self.recipient,
-                      "maxTimeoutSeconds": 60, "extra": {"feePayer": fee_payer}}
+                      "maxTimeoutSeconds": 60,
+                      "extra": {"feePayer": fee_payer, **({} if versions is None else {"transactionVersions": versions})}}
         for who in (self.recipient, self.stranger):
             chain.owner_of(who)
 
@@ -1136,9 +1138,15 @@ def graded(wire: Wire, payer: Payer | None, late: float = LATE_S, beside: SvmDou
                 for cid in PAID:
                     skipped.setdefault(cid, []).append(str(controls[network]["reason"]))
                 continue
-            r = Run(wire.beside(beside), SvmPayer(beside, fee), late)
+            who, extra = fee
+            if (no := no_version_0(extra)) is not None:
+                controls[network] = no
+                for cid in PAID:
+                    skipped.setdefault(cid, []).append(str(no["reason"]))
+                continue
+            r = Run(wire.beside(beside), SvmPayer(beside, who, extra.get("transactionVersions")), late)
             beside.fund(r.p.address)
-            beside.fund(fee, 10**6)   # money of its own, that F22 tries to move
+            beside.fund(who, 10**6)   # money of its own, that F22 tries to move
         else:
             r = Run(wire, payer or Payer(), late)
         ids: tuple[str, ...] = ALONE if network == here[0] else ()
@@ -1190,8 +1198,8 @@ def together(by: dict[str, Json]) -> Json:
     return {**worst, "detail": detail}
 
 
-def fee_payer(wire: Wire) -> str | None:
-    """Who pays the fees on Solana devnet, as /supported says it: extra.feePayer of the exact kind."""
+def fee_payer(wire: Wire) -> tuple[str, Json] | None:
+    """Who pays the fees on Solana devnet, as /supported says it: extra.feePayer of the exact kind, and that extra whole."""
     _, doc = wire.get("/supported")
     kinds = doc.get("kinds") if isinstance(doc, dict) else None
     for k in kinds if isinstance(kinds, list) else []:
@@ -1199,11 +1207,31 @@ def fee_payer(wire: Wire) -> str | None:
         extra = k.get("extra") if ours else None
         who = extra.get("feePayer") if isinstance(extra, dict) else None
         try:
-            if isinstance(who, str) and len(who) <= 44 and len(svm.b58decode(who)) == 32:   # 32 bytes are 44 letters at most
-                return who
+            # 32 bytes are 44 letters at most
+            if isinstance(extra, dict) and isinstance(who, str) and len(who) <= 44 and len(svm.b58decode(who)) == 32:
+                return who, extra
         except ValueError:
             continue
     return None
+
+
+def no_version_0(extra: Json) -> Json | None:
+    """SVM exact 1.5: why a payment of this command, a message of version 0, can't be asked of who advertises this, or None.
+    Without the field the accepted set is [0]. A field with anything but the integers 0 and 1 is invalid, and a client signs
+    nothing then."""
+    if "transactionVersions" not in extra:
+        return None
+    said = extra["transactionVersions"]
+    if not isinstance(said, list) or not said or any(type(v) is not int or v not in (0, 1) for v in said):
+        return {"reason": f"extra.transactionVersions of the exact kind on {SVM_NETWORK} is invalid: a list of "
+                          "the integers 0 and 1, with one of them at least (SVM exact 1.5). A client has to sign nothing then, "
+                          "so no payment was sent",
+                "advertised": said, "next": "name the versions there that your service accepts, or leave the field out for [0]"}
+    if 0 in said:
+        return None
+    return {"reason": f"the exact kind on {SVM_NETWORK} takes transaction version 1 alone (extra.transactionVersions in "
+                      "/supported), and this command writes version 0: such a service has to refuse it, so no payment was sent",
+            "advertised": said, "next": "nothing to mend: this command can't write version 1 yet"}
 
 
 def title(cid: str) -> str:

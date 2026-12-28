@@ -2674,6 +2674,99 @@ export const DATA: unknown = {
      "name": "C7, C8 and C10 are not graded for a client that never pays, and C1 is what fails it"
     }
    ]
+  },
+  {
+   "id": "K100",
+   "releases": [
+    "1.3.0",
+    "1.3.1",
+    "1.4.0",
+    "1.5.0",
+    "1.6.0",
+    "1.7.0",
+    "1.7.1",
+    "1.7.2",
+    "1.8.0",
+    "2.0.0",
+    "2.1.0",
+    "2.2.0",
+    "2.2.1"
+   ],
+   "releases_note": "it shows since 16 December 2026, when the specification took the method in",
+   "kind": "false alarm",
+   "where": [
+    "P5"
+   ],
+   "wrong": "P5 failed an exact offer on an EVM network that names transaction-proof as its assetTransferMethod. The specification has that method since 16 December 2026: the buyer sends the transfer.",
+   "beside": [
+    "fail"
+   ],
+   "sentence": "If the line says that 'transaction-proof' is not eip3009, permit2 or erc7710, this red line can be left as it is.",
+   "task": "XC-157",
+   "tests": [
+    {
+     "file": "tests/test_transaction_proof_offer.py",
+     "name": "test_a_sound_offer_by_transaction_proof_passes_p5"
+    }
+   ]
+  },
+  {
+   "id": "K101",
+   "releases": [
+    "1.3.0",
+    "1.3.1",
+    "1.4.0",
+    "1.5.0",
+    "1.6.0",
+    "1.7.0",
+    "1.7.1",
+    "1.7.2",
+    "1.8.0",
+    "2.0.0",
+    "2.1.0",
+    "2.2.0",
+    "2.2.1"
+   ],
+   "releases_note": "run on the code of 2.2.1, read in the others",
+   "kind": "false alarm",
+   "where": [
+    "R1"
+   ],
+   "wrong": "The paid checks took the first exact offer on an EVM network and paid it by eip3009, whatever assetTransferMethod it named. A shop that sells by permit2, erc7710 or transaction-proof and refuses that payment itself is right, and R1 failed it.",
+   "beside": [
+    "fail"
+   ],
+   "sentence": "If your offer names an assetTransferMethod other than eip3009 and your server refused the payment before it asked its payment service, this red line can be left as it is.",
+   "task": "XC-157",
+   "tests": [
+    {
+     "file": "ts/test/other-method.test.ts",
+     "name": "a shop that sells by permit2 alone and refuses the suite's eip3009 payment for it is not graded, fails nothing and passes no paid check"
+    }
+   ]
+  },
+  {
+   "id": "K102",
+   "releases": [
+    "2.2.0",
+    "2.2.1"
+   ],
+   "kind": "let pass",
+   "where": [
+    "R0"
+   ],
+   "wrong": "The report of a probe said `verdict: pass` where R0 alone had passed, the look at the unpaid route, and no payment could be sent. It said `complete: false` and ended with 2 in the same run. Nothing of the shop's handling of payments was looked at.",
+   "beside": [
+    "pass"
+   ],
+   "sentence": "This pass does not show how your shop handles a payment. If no other line of the report says pass, nothing of that was looked at, whatever `verdict` says.",
+   "task": "XC-447",
+   "tests": [
+    {
+     "file": "ts/test/other-method.test.ts",
+     "name": "a probe in which the look at the unpaid route alone passed is not graded, and no pass"
+    }
+   ]
   }
  ]
 };

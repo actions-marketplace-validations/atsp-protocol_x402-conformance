@@ -8,7 +8,7 @@ import { BASE_SEPOLIA, DEVNET, NETWORKS, type Double, type Mode } from "./double
 import { refuseRoute, routeInit, tagMethod, type Result, type RouteRequest } from "./probe.js";
 import { fetchNoFollow, isRedirect, redirectDetail } from "./nofollow.js";
 import { answered, isLimit, NO_WORD } from "./no-word.js";
-import { encodePaymentSignatureHeader, facilitatorCallsSince, signedExactPayload, whyNotPaid, type OperatorPermission } from "./signer.js";
+import { encodePaymentSignatureHeader, facilitatorCallsSince, signedExactPayload, whyNotPaid, type OperatorPermission, payableFirst } from "./signer.js";
 
 export const R27 = "R27 a refused or failed /verify buys nothing: no content, no successful PAYMENT-RESPONSE, no /settle and no handler execution";
 export const VERIFY_FAULTS: readonly Mode[] = ["verify_timeout", "verify_502", "verify_non_json", "verify_truncated", "verify_dropped", "verify_refused"];
@@ -44,7 +44,7 @@ async function run(url: string, double: Double, opts: VerifyFaultOptions): Promi
   const ph = first?.headers.get("payment-required");
   let required: any = null;
   try { required = ph ? decodePaymentRequiredHeader(ph) : null; } catch { required = null; }
-  const accepted = required?.accepts?.find((a: any) => a.scheme === "exact" && want.includes(a.network));
+  const accepted = payableFirst(required?.accepts)?.find((a: any) => a.scheme === "exact" && want.includes(a.network));
   if (first?.status !== 402 || !accepted) {
     return [res(false, "unsupported", { status: first?.status ?? null, error: "the route did not answer 402 with an exact offer on a gradable network" })];
   }

@@ -248,10 +248,19 @@ export type Word = "served" | "refused" | "nothing";
 export const wordOf = (status: number, refusedByService = false): Word => status >= 200 && status < 300 ? "served"
   : noWord(status, { paidAddress: true, refusedByService }) ? "nothing" : "refused";
 
+/** upto on EVM: why the offer can't be paid by this suite, or null. Its payments are Permit2's, which is also what an offer without the member
+ * means; eip3009 is a method of its own, and a shop that offers that alone has to refuse them (scheme_upto_evm.md, Asset Transfer Method). */
+export const whyNotPermit2 = (accepted: any): string | null => {
+  const method = accepted?.extra?.assetTransferMethod;
+  return accepted?.scheme !== "upto" || !isEvm(String(accepted?.network)) || method === undefined || method === "permit2" ? null
+    : `the upto offer asks for assetTransferMethod ${JSON.stringify(method)}, and this suite pays upto on EVM by permit2 alone: nothing was paid`;
+};
+
 async function offer(url: string, scheme: string, network: string | undefined, t: number) {
   const r = await get(url, {}, t);
-  const accepted = (r.required?.accepts ?? []).find((a: any) => a?.scheme === scheme
+  const ours = (r.required?.accepts ?? []).filter((a: any) => a?.scheme === scheme
     && (network ? a.network === network : a.network === DEVNET || a.network === BASE_SEPOLIA));
+  const accepted = ours.find((a: any) => whyNotPermit2(a) === null) ?? ours[0];
   return { status: r.status, required: r.required, accepted };
 }
 
@@ -285,7 +294,7 @@ export async function probeUpto(url: string, double: SchemeDouble, opts: UptoOpt
     ...(flow === undefined ? { note: `no extra.paymentFlow: ${allowed[0]} by default (P7 warns where V2 6.1 asks for it)` } : {}),
     ...(u3err ? { error: u3err } : {}) } };
   // XC-157: a host off loopback gets no payment without the operator's written permission; U3 reads the offer only.
-  const offHost = whyNotTestNetwork(accepted) ?? whyNotSentTo(url, opts.operatorPermission);
+  const offHost = whyNotTestNetwork(accepted) ?? whyNotSentTo(url, opts.operatorPermission) ?? whyNotPermit2(accepted);
   if (offHost) return [...unsupported([U1, U2], { network, reason: offHost }), u3, ...unsupported([U4], { network, reason: offHost })];
   if (atomicUnits(accepted) === null) return [...unsupported([U1, U2], { network, reason: NO_AMOUNT }), u3, ...unsupported([U4], { network, reason: NO_AMOUNT })];
   const header = encodePaymentSignatureHeader({ x402Version: 2, resource: o.required.resource, accepted,

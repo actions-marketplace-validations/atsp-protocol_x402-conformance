@@ -299,6 +299,12 @@
      },
      "fix": "For USDC on Base Sepolia, `\"extra\": {\"name\": \"USDC\", \"version\": \"2\"}`. For Solana, take the fee payer from your facilitator's `GET /supported`. https://github.com/atsp-protocol/x402-conformance/blob/main/docs/FIXES.md#p5",
      "id": "P5",
+     "known_fault": [
+      {
+       "id": "K100",
+       "sentence": "If the line says that 'transaction-proof' is not eip3009, permit2 or erc7710, this red line can be left as it is."
+      }
+     ],
      "pass": false,
      "profile": "normative",
      "severity": "error",

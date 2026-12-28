@@ -278,6 +278,8 @@ COMPONENTS: list[tuple[str, str, tuple[str, ...], str]] = [
      "how the project is run, and the tool that writes and checks the stable check-id registry"),
     ("spec-anchors", "code", ("tools/spec_anchors.py", ".github/workflows/spec-drift.yml"),
      "pins each normative check id to a line of the vendored upstream spec and checks the USENIX crosswalk"),
+    ("spec-read", "code", ("tools/spec_read.py", "docs/spec-reads/**"),
+     "what the specification added, changed or dropped between two snapshots: a word and a reason for each binding line"),
     ("interdeps-map", "doc", ("docs/INTERDEPENDENCY.md",), "this map"),
     ("interdeps-tests", "test", ("tests/test_interdeps.py", "tests/test_interdeps_shipped_ranges.py"), "the generator's tests"),
     ("adoption-kits", "code", ("tools/adoption_kits.py", "kits/**"),

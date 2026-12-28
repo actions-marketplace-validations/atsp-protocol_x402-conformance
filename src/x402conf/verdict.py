@@ -63,7 +63,9 @@ def ungraded(kind: str, results: Sequence[Mapping[str, Any]]) -> list[str]:
 def members(kind: str, results: Sequence[Mapping[str, Any]], error: str | None, note: str = EXIT_CODE_NOTE) -> dict[str, Any]:
     states = [str(r.get("status")) for r in results]
     failed = any(r.get("status") == "fail" and r.get("severity") != "warning" for r in results)
-    verdict = "fail" if failed else "not_graded" if error or "pass" not in states else "pass"
+    # R0 is the look at the unpaid route: where it alone passed, nothing that was paid could be graded: no pass (K102)
+    passed = any(r.get("status") == "pass" and check_id(str(r.get("check", ""))) != "R0" for r in results)
+    verdict = "fail" if failed else "not_graded" if error or not passed else "pass"
     return {"verdict": verdict,
             "complete": not error and bool(states) and all(s in ("pass", "fail", "not_applicable") for s in states),
             "not_tested": [*ungraded(kind, results), *NOT_TESTED.get(kind, (MONEY,))], "exit_code_note": note}

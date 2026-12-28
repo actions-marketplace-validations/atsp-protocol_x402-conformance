@@ -13,7 +13,7 @@ import { refuseRoute, routeInit, type Result, type RouteRequest } from "./probe.
 import { digestOf, FROM_THE_RECORD, namedTransaction, notFromTheRecord } from "./stored-answer.js";
 import { answered, noWord, NO_WORD } from "./no-word.js";
 import { fetchNoFollow, isRedirect, redirectDetail } from "./nofollow.js";
-import { encodePaymentSignatureHeader, facilitatorCallsSince, REFUSED, refusedBeforeFacilitator, signedExactPayload, type OperatorPermission, whyNotPaid } from "./signer.js";
+import { encodePaymentSignatureHeader, facilitatorCallsSince, REFUSED, refusedBeforeFacilitator, signedExactPayload, type OperatorPermission, whyNotPaid, payableFirst } from "./signer.js";
 
 export const R28 = "R28 concurrent requests carrying one identical signed payment are served at most once and settled at most once";
 export const R35 = "R35 concurrent requests carrying one identical signed payment cause one settlement, and one is served or each served copy is the stored answer that names it";
@@ -43,7 +43,7 @@ export async function probeIdenticalPayment(url: string, double: Double, opts: S
   let required: any = null;
   try { required = ph ? decodePaymentRequiredHeader(ph) : null; } catch { required = null; }
   const want = opts.network ? [opts.network] : [...NETWORKS];
-  const accepted = required?.accepts?.find((a: any) => a.scheme === "exact" && want.includes(a.network));
+  const accepted = payableFirst(required?.accepts)?.find((a: any) => a.scheme === "exact" && want.includes(a.network));
   if (first?.status !== 402 || !accepted) return both("unsupported", { status: first?.status ?? null,
     error: "the route did not answer 402 with an exact offer on a gradable network" });
   const notPaid = whyNotPaid(accepted, url, opts.operatorPermission);
