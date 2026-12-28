@@ -74,12 +74,12 @@
           "text": "The settlement result MUST include a non-empty commitment identifier on success. This identifier is meaningful to the network binding; a token, a voucher ID, channel receipt hash, account ledger reference, or equivalent.",
           "sha256": "9e22ac44c9c5a040cc1fffa26e8d8045b2ee814e468c56f411347d70603bb3f5",
           "file": "specs/schemes/batch-settlement/scheme_batch_settlement.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
             21,
             21
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/schemes/batch-settlement/scheme_batch_settlement.md#L21-L21"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/schemes/batch-settlement/scheme_batch_settlement.md#L21-L21"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -330,12 +330,12 @@
           "text": "Extensions enable modular optional functionality beyond core payment mechanics. Servers advertise supported extensions in `PaymentRequired`, and clients echo them in `PaymentPayload`. The client must include at least the info received; it may append additional info but cannot delete or overwrite existing info.",
           "sha256": "2cda3037cf951049ffefae864176e06ef695794064245badff0318b3bde9a24a",
           "file": "specs/x402-specification-v2.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
             150,
             150
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/x402-specification-v2.md#L150-L150"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/x402-specification-v2.md#L150-L150"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -941,12 +941,12 @@
           "text": "- **Domain Binding**: The `domain` field prevents signature reuse across different services. The Server MUST validate `domain` and the `uri` origin against its configured public origin, not against request-derived values such as the `Host` header — otherwise a signature made for another site could be replayed against the Server. Behind a TLS-terminating reverse proxy, the configured origin should be the browser-visible URL, not the upstream listener address. The Client MUST refuse to sign a SIWX challenge unless the challenge `domain` and `uri` origin match the origin of the resource URL that returned the 402 response (the final URL after redirects). EIP-4361 `resources` are associated URIs that MAY be cross-origin and are not required to match that origin.",
           "sha256": "1bb3616ff1e1750a84fc5887884155d08394fd5616155e9136f49e9c61a08f9b",
           "file": "specs/extensions/sign-in-with-x.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
             315,
             315
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/extensions/sign-in-with-x.md#L315-L315"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/extensions/sign-in-with-x.md#L315-L315"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -1190,15 +1190,15 @@
         "tests_that": "A client signs no payment for a `paymentFlow` it does not know, and takes `authorization` where the same price is offered as `upfront` too. `checkClientFlows` runs a seller of its own: an offer without a flow first, which the client must pay, then one offer whose flow nobody has, then `upfront` and `authorization` side by side. A warning in its first release, and the result says which of the two it was",
         "text": "V2 6.1: \"Clients MUST NOT construct a payment for a `paymentFlow` they do not recognize, and SHOULD skip such `accepts[]` entries when selecting\"; and \"clients SHOULD prefer `authorization`\"",
         "quote": {
-          "text": "Omitting `extra.assetTransferMethod` or `extra.paymentFlow` means the mechanism default when resolving. When the resolved payment flow is not `authorization`, `PaymentRequired` `accepts[].extra.paymentFlow` MUST be present so clients can reason about pre-handler fund commitment without scheme-specific knowledge (for example, distinguishing an SVM upto `escrow` default from an EVM upto `authorization` default). `authorization` MAY be omitted or explicit. Resource servers MUST reject unsupported `assetTransferMethod` / payment flow combinations. Clients MUST NOT construct a payment for a `paymentFlow` they do not recognize, and SHOULD skip such `accepts[]` entries when selecting. When a resource offers both `authorization` (post-handler settlement) and a pre-handler-settlement flow (`upfront` or `escrow`) for the same request, clients SHOULD prefer `authorization`.",
-          "sha256": "f82af1fe94ac7806ced0d7739cbd37346391b3d09deb19b03aea58f47f6b0247",
+          "text": "Omitting `extra.assetTransferMethod` or `extra.paymentFlow` means the mechanism default when resolving. When the resolved payment flow is not `authorization`, `PaymentRequired` `accepts[].extra.paymentFlow` MUST be present so clients can reason about pre-handler fund commitment without scheme-specific knowledge (for example, distinguishing an SVM upto `escrow` default from an EVM upto `authorization` default). `authorization` MAY be omitted or explicit. Resource servers MUST reject unsupported `assetTransferMethod` / payment flow combinations. Clients MUST NOT construct a payment for an `assetTransferMethod` they do not implement or a `paymentFlow` they do not recognize, and SHOULD skip such `accepts[]` entries when selecting. When a resource offers both `authorization` (post-handler settlement) and a pre-handler-settlement flow (`upfront` or `escrow`) for the same request, clients SHOULD prefer `authorization`.",
+          "sha256": "3979ef81302c7f126f4f89efcb53d400701090f0f19778c834c6c25e33a76dd3",
           "file": "specs/x402-specification-v2.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            289,
-            289
+            291,
+            291
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/x402-specification-v2.md#L289-L289"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/x402-specification-v2.md#L291-L291"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -1489,12 +1489,12 @@
           "text": "**Mechanism**: `PAYMENT-SIGNATURE` header containing base64-encoded JSON\n**Data Format**: Base64-encoded `PaymentPayload` schema",
           "sha256": "0e4f04c9c894790835394128bd598217cd3d28c3b1fcfae3cb38bc0ad065c510",
           "file": "specs/transports-v2/http.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            59,
-            60
+            68,
+            69
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/transports-v2/http.md#L59-L60"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/transports-v2/http.md#L68-L69"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -1543,15 +1543,15 @@
         "tests_that": "`GET /discovery/resources?limit=2` answers `{ x402Version: 2, items, pagination: { limit, offset, total } }` with at most two items; `GET /discovery/search?query=…` answers `{ x402Version: 2, resources }`, with `partialResults` a boolean and `pagination` null or `{ limit, cursor }` when present; every item carries `resource`, `type`, a numeric `x402Version`, a non-empty `accepts` of complete `PaymentRequirements` and an ISO 8601 `lastUpdated`; `?network=N` returns only items that offer N. GET only. A facilitator that serves neither endpoint (a 4xx) is unsupported",
         "text": "V2 §8.1 \"List discoverable x402 resources\", its parameters (`network`, `limit` \"Maximum number of results to return (1-100)\") and response; §8.3 Discovered Resource Fields, each \"Required\"; bazaar extension, `GET /discovery/search`: \"Response shape mirrors the list endpoint with a `resources` array and optional `pagination`\"",
         "quote": {
-          "text": "8.1 GET /discovery/resources\n\nList discoverable x402 resources from the Bazaar.\n\n**Request Parameters:**\n\n| Parameter | Type     | Required | Description                                 | Default |\n| --------- | -------- | -------- | ------------------------------------------- | ------- |\n| `type`    | `string` | Optional | Filter by resource type (e.g., \"http\")      | -       |\n| `payTo`   | `string` | Optional | Filter by payment recipient address          | -       |\n| `scheme`  | `string` | Optional | Filter by payment scheme (e.g., \"exact\")    | -       |\n| `network` | `string` | Optional | Filter by payment network (e.g., \"eip155:8453\") | -   |\n| `extensions` | `string` | Optional | Filter by extension key present on each resource | -       |\n| `limit`   | `number` | Optional | Maximum number of results to return (1-100) | 20      |\n| `offset`  | `number` | Optional | Number of results to skip for pagination    | 0       |",
-          "sha256": "ed849b2e719e26f2383b96f01842b6e26adb9441f777aaaa9d946fae762d2c65",
+          "text": "### 8.1 GET /discovery/resources\n\nList discoverable x402 resources from the Bazaar.\n\n**Request Parameters:**\n\n| Parameter | Type     | Required | Description                                 | Default |\n| --------- | -------- | -------- | ------------------------------------------- | ------- |\n| `type`    | `string` | Optional | Filter by resource type (e.g., \"http\")      | -       |\n| `payTo`   | `string` | Optional | Filter by payment recipient address          | -       |\n| `scheme`  | `string` | Optional | Filter by payment scheme (e.g., \"exact\")    | -       |\n| `network` | `string` | Optional | Filter by payment network (e.g., \"eip155:8453\") | -   |\n| `extensions` | `string` | Optional | Filter by extension key present on each resource | -       |\n| `limit`   | `number` | Optional | Maximum number of results to return (1-100) | 20      |\n| `offset`  | `number` | Optional | Number of results to skip for pagination    | 0       |",
+          "sha256": "df880c3c6b1fcd00091e24ccaacb3ba4d66a073e64e9b253576f72a9d59e4db9",
           "file": "specs/x402-specification-v2.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            500,
-            514
+            502,
+            516
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/x402-specification-v2.md#L500-L514"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/x402-specification-v2.md#L502-L516"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -1608,12 +1608,12 @@
           "text": "- **`invalid_payload`**: Payment payload is malformed or contains invalid data",
           "sha256": "aa2adf08689fadbbae6fc047a9ad434dc9a8272ab6f808f6d1a50ccc8c821c8a",
           "file": "specs/x402-specification-v2.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            600,
-            600
+            605,
+            605
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/x402-specification-v2.md#L600-L600"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/x402-specification-v2.md#L605-L605"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -1713,12 +1713,12 @@
           "text": "Verifies a payment authorization without executing the transaction on the blockchain. `/verify` is **read-only**: it validates payment state but MUST NOT commit payment state or write onchain state. Resource servers invoke `/verify` only when the resolved payment flow's ordering includes it (section 6.1); `upfront` and `escrow` omit it.",
           "sha256": "f6460ee257129b38771447b56d3158ce60cd8569bfb0b95d192a5b9e55e01390",
           "file": "specs/x402-specification-v2.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            307,
-            307
+            309,
+            309
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/x402-specification-v2.md#L307-L307"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/x402-specification-v2.md#L309-L309"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -2058,15 +2058,15 @@
         "tests_that": "Dust and underpayment are rejected",
         "text": "SVM exact §1.1 \"A transfer of at least `PaymentRequirements.amount`\"; §1.4 \"it MUST NOT be less\"",
         "quote": {
-          "text": "A matching transfer MAY exceed `PaymentRequirements.amount` (overpayment is tolerated to accommodate smart wallets with internal fee rounding); it MUST NOT be less.",
-          "sha256": "368697fc1892f0fd13db12810f9fcc9dc3606ae03a29e3c51d7241ecc48ff523",
+          "text": "A matching transfer MUST NOT be less than `PaymentRequirements.amount`. On Path 2 (§3.2) it MAY exceed that amount (overpayment is tolerated to accommodate smart wallets with internal fee rounding); on Path 1 (§3.1) it MUST equal it.",
+          "sha256": "b79168d64a34bc49df3f7223fa1c6a52f014a757adaee23da1b3dce4acb9a8e6",
           "file": "specs/schemes/exact/scheme_exact_svm.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            187,
-            187
+            196,
+            196
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/schemes/exact/scheme_exact_svm.md#L187-L187"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/schemes/exact/scheme_exact_svm.md#L196-L196"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -2116,15 +2116,15 @@
         "tests_that": "`/verify` refuses an EIP-3009 authorization that is expired, not yet valid, or whose validity window exceeds `maxTimeoutSeconds`; an in-window control verifies and settles",
         "text": "Normative. EVM exact, EIP-3009 verify step 3: \"Verify the authorization parameters (Amount, Validity Window) meet the `PaymentRequirements`.\"",
         "quote": {
-          "text": "3.  **Verify** the authorization parameters (Amount, Validity Window) meet the `PaymentRequirements`.",
-          "sha256": "c034dc220c8aae9f8b3cab88762ca29906eba5776681c4e11e9bf7b19127812b",
+          "text": "3. **Verify** the authorization parameters (Amount, Validity Window) meet the `PaymentRequirements`.",
+          "sha256": "385a65aab24a40921496d670d1096557a669fa0bca1e4c3629dbfa4471ad9252",
           "file": "specs/schemes/exact/scheme_exact_evm.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            79,
-            79
+            80,
+            80
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/schemes/exact/scheme_exact_evm.md#L79-L79"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/schemes/exact/scheme_exact_evm.md#L80-L80"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -2175,15 +2175,15 @@
         "tests_that": "An SVM exact payment with zero or more than one matching transfer is rejected; the one-transfer control verifies and settles. An approval (`ApproveChecked`) with the transfer's accounts and amount moves nothing and is no transfer",
         "text": "Normative. SVM exact 1.4: \"exactly one transfer MUST match the requirements ... MUST reject if zero matching transfers ... more than one matching transfer\"",
         "quote": {
-          "text": "### 1.4 Exactly One Matching Transfer (MUST)\n\nAcross all top-level instructions and the full CPI trace, **exactly one** transfer MUST match the requirements (correct mint, correct destination ATA, amount `>=` required). A verifier:\n\n- MUST reject if zero matching transfers are found.\n- MUST reject if more than one matching transfer is found (ambiguous / potential double-payment).\n",
-          "sha256": "214a1458ab7853fb55819006e885e305338b5cabbdf82b4db1997bf090473a1e",
+          "text": "### 1.4 Exactly One Matching Transfer (MUST)\n\nAcross all top-level instructions and the full CPI trace, **exactly one** transfer MUST match the requirements (correct mint, correct destination ATA, and the amount rule below). A verifier:\n\n- MUST reject if zero matching transfers are found.\n- MUST reject if more than one matching transfer is found (ambiguous / potential double-payment).",
+          "sha256": "eeaee2b1344ff9c8f5f36205fd26f71829fe8df2c574ebdb8753aae1280e864e",
           "file": "specs/schemes/exact/scheme_exact_svm.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            180,
-            186
+            187,
+            192
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/schemes/exact/scheme_exact_svm.md#L180-L186"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/schemes/exact/scheme_exact_svm.md#L187-L192"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -2236,12 +2236,12 @@
           "text": "#### 2.1.1 Fee Payer Isolation (MUST)\n\nThe sponsor's signature MUST be used only to authorize payment of transaction fees. Concretely:\n\n- The `feePayer` MUST NOT appear in the `accounts` list of any instruction (top-level or, where resolvable, otherwise referenced), and MUST NOT be invoked as a program.\n- The `feePayer` MUST NOT be used as an authority, source, or delegate for any transfer.",
           "sha256": "26eedb52a2594706581cd138be25352024015bed605cdd78b28ef7d595fd813b",
           "file": "specs/schemes/exact/scheme_exact_svm.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            201,
-            206
+            278,
+            283
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/schemes/exact/scheme_exact_svm.md#L201-L206"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/schemes/exact/scheme_exact_svm.md#L278-L283"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -2293,12 +2293,12 @@
           "text": "The `payload` field must contain:\n\n- `delegationManager`: The address of the ERC-7710 Delegation Manager contract.\n- `permissionContext`: The delegation proof/context required by the specific Delegation Manager implementation.\n- `delegator`: The address of the account that created the delegation.",
           "sha256": "be3531ce76e5b3dd34e2e54f17c6565fb5885a6d7592de00934f537a7f6aee1b",
           "file": "specs/schemes/exact/scheme_exact_evm.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            245,
-            249
+            239,
+            243
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/schemes/exact/scheme_exact_evm.md#L245-L249"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/schemes/exact/scheme_exact_evm.md#L239-L243"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -2350,15 +2350,15 @@
         "tests_that": "`/verify` and `/settle` refuse a payment whose signed content is not the offer, whatever its outer members say: signed by somebody else, for another recipient, for one unit less, for another token or network, or not signed at all (EIP-3009), or a Solana transfer to another recipient; the same payment, signed for the offer, verifies and settles. `/settle` is also asked alone, without a `/verify` before it",
         "text": "Normative. EVM exact, EIP-3009 phase 2: \"**Verify** the signature is valid and recovers to the `authorization.from` address\"; \"**Verify** the authorization parameters (Amount, Validity Window) meet the `PaymentRequirements`\"; \"**Verify** the Token and Network match the requirement\". V2 §9: `invalid_exact_evm_payload_recipient_mismatch`. SVM exact §1.1",
         "quote": {
-          "text": "1.  **Verify** the signature is valid and recovers to the `authorization.from` address.\n2.  **Verify** the `client` has sufficient balance of the `asset`.\n3.  **Verify** the authorization parameters (Amount, Validity Window) meet the `PaymentRequirements`.\n4.  **Verify** the Token and Network match the requirement.",
-          "sha256": "07b17ab469b5d43d0e0f1bbeeba846eb017ef205344969d367f4659ba29376b3",
+          "text": "1. **Verify** the signature is valid and recovers to the `authorization.from` address.\n2. **Verify** the `client` has sufficient balance of the `asset`.\n3. **Verify** the authorization parameters (Amount, Validity Window) meet the `PaymentRequirements`.\n4. **Verify** the Token and Network match the requirement.",
+          "sha256": "e1b01b1ece61c529bfdaaf025440ef1c8c3c9b4b4451ea1d10bc79a4d4f10dc9",
           "file": "specs/schemes/exact/scheme_exact_evm.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            77,
-            80
+            78,
+            81
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/schemes/exact/scheme_exact_evm.md#L77-L80"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/schemes/exact/scheme_exact_evm.md#L78-L81"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -2410,12 +2410,12 @@
           "text": "- **Duplicate delivery**: the network primitive prevents double-spend, not double-delivery. Where a resubmission is indistinguishable from the original, submission returns success to every caller and one payment yields several resources. Such methods MUST deduplicate settlements atomically across every process serving `/settle`, retaining each key until its payment can no longer land.",
           "sha256": "a5381adc9e9aeae19cd7f98758003084de3c71ef50185f3757d8cb734068db91",
           "file": "specs/schemes/exact/scheme_exact.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
             42,
             42
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/schemes/exact/scheme_exact.md#L42-L42"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/schemes/exact/scheme_exact.md#L42-L42"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -2898,12 +2898,12 @@
           "text": "- **`settlement_pending`**: The settlement transaction was broadcast but its confirmation could not be established (e.g. a node/RPC error or timeout while waiting for the receipt). Facilitators MAY return this **non-terminal** code — the transaction may still confirm on chain. A `SettleResponse` with this `errorReason` MUST carry a non-empty `transaction` (the broadcast hash) and `network` so the caller can reconcile on chain before deciding whether to retry.",
           "sha256": "0dd2e2dc1d1201083c1a51bc351f60265d3185717c612cc1621df877f0ef9fcf",
           "file": "specs/x402-specification-v2.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            608,
-            608
+            613,
+            613
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/x402-specification-v2.md#L608-L608"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/x402-specification-v2.md#L613-L613"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -2956,12 +2956,12 @@
           "text": "- **Replay**: the network's own primitive is authoritative. A consumed primitive MUST produce a settlement failure, never a success.",
           "sha256": "eef62b46a8bc899b4f1fc4dd5726976f9a5c9e77519fcc19cea4720fb017c1f2",
           "file": "specs/schemes/exact/scheme_exact.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
             41,
             41
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/schemes/exact/scheme_exact.md#L41-L41"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/schemes/exact/scheme_exact.md#L41-L41"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -3013,12 +3013,12 @@
           "text": "- **`settlement_pending`**: The settlement transaction was broadcast but its confirmation could not be established (e.g. a node/RPC error or timeout while waiting for the receipt). Facilitators MAY return this **non-terminal** code — the transaction may still confirm on chain. A `SettleResponse` with this `errorReason` MUST carry a non-empty `transaction` (the broadcast hash) and `network` so the caller can reconcile on chain before deciding whether to retry.",
           "sha256": "0dd2e2dc1d1201083c1a51bc351f60265d3185717c612cc1621df877f0ef9fcf",
           "file": "specs/x402-specification-v2.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            608,
-            608
+            613,
+            613
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/x402-specification-v2.md#L608-L608"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/x402-specification-v2.md#L613-L613"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -3071,12 +3071,12 @@
           "text": "- **`invalid_transaction_state`**: Blockchain transaction failed or was rejected",
           "sha256": "c9dfee69c670e48b16f30f1de3e2ff6cb031ecedee93721d7a5675f6643c58a8",
           "file": "specs/x402-specification-v2.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            605,
-            605
+            610,
+            610
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/x402-specification-v2.md#L605-L605"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/x402-specification-v2.md#L610-L610"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -3224,12 +3224,12 @@
           "text": "The server indicates payment is required using the HTTP 402 \"Payment Required\" status code.\n\n**Mechanism**: HTTP 402 status code with `PAYMENT-REQUIRED` header",
           "sha256": "f18588517115ae8dc6dd1f6ab6995084ad10d494fe50ac965ef561accc97f4da",
           "file": "specs/transports-v2/http.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
             9,
             11
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/transports-v2/http.md#L9-L11"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/transports-v2/http.md#L9-L11"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -3552,12 +3552,12 @@
           "text": "- `extra.name` (required): The EIP-712 domain name of the token contract. Used for `transferWithAuthorization` signature construction.\n- `extra.version` (required): The EIP-712 domain version of the token contract. Used for `transferWithAuthorization` signature construction.",
           "sha256": "913cc340171a474f306af12fa7c457ac15b4308e3d1ea406aabb5316e5df0243",
           "file": "specs/schemes/exact/scheme_exact_evm.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            72,
-            73
+            73,
+            74
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/schemes/exact/scheme_exact_evm.md#L72-L73"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/schemes/exact/scheme_exact_evm.md#L73-L74"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -3666,12 +3666,12 @@
           "text": "| `PAYMENT-REQUIRED` | Server → Client | Base64-encoded `PaymentRequired` object |",
           "sha256": "d7177a0b6ce7dbaef715dcbd17b8dfad0528e254c4879c3118229ec8649f1065",
           "file": "specs/transports-v2/http.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            168,
-            168
+            177,
+            177
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/transports-v2/http.md#L168-L168"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/transports-v2/http.md#L177-L177"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -3727,12 +3727,12 @@
           "text": "| `x402Version` | `number` | Required | Protocol version identifier (must be 2)                                |\n| `error`       | `string` | Optional | Human-readable error message explaining why payment is required        |\n| `resource`    | `object` | Required | ResourceInfo object describing the protected resource                  |\n| `accepts`     | `array`  | Required | Array of payment requirement objects defining acceptable payment methods |\n| `extensions`  | `object` | Optional | Protocol extensions data                                               |",
           "sha256": "a447a956cf34125d9a864de888ebf54a497fcc5490fd4196081f1a759a628a74",
           "file": "specs/x402-specification-v2.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
             114,
             118
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/x402-specification-v2.md#L114-L118"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/x402-specification-v2.md#L114-L118"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -3788,12 +3788,12 @@
           "text": "| `amount`            | `string` | Required | Required payment amount in atomic token units                                                                             |",
           "sha256": "2f02c00345ba8183a209feecc3a06c6e66785238c34ec8fac18d1680b87a559d",
           "file": "specs/x402-specification-v2.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
             126,
             126
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/x402-specification-v2.md#L126-L126"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/x402-specification-v2.md#L126-L126"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -3850,12 +3850,12 @@
           "text": "- `extra.name` (required): The EIP-712 domain name of the token contract. Used for `transferWithAuthorization` signature construction.\n- `extra.version` (required): The EIP-712 domain version of the token contract. Used for `transferWithAuthorization` signature construction.",
           "sha256": "913cc340171a474f306af12fa7c457ac15b4308e3d1ea406aabb5316e5df0243",
           "file": "specs/schemes/exact/scheme_exact_evm.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            72,
-            73
+            73,
+            74
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/schemes/exact/scheme_exact_evm.md#L72-L73"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/schemes/exact/scheme_exact_evm.md#L73-L74"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -3959,15 +3959,15 @@
         "tests_that": "An offer whose scheme defaults to a non-authorization payment flow declares `extra.paymentFlow` (warning)",
         "text": "V2 §6.1: `extra.paymentFlow` MUST be present when the flow isn't authorization. The upto SVM scheme text lets it be omitted (escrow by default), so this is a warning until the two agree",
         "quote": {
-          "text": "Omitting `extra.assetTransferMethod` or `extra.paymentFlow` means the mechanism default when resolving. When the resolved payment flow is not `authorization`, `PaymentRequired` `accepts[].extra.paymentFlow` MUST be present so clients can reason about pre-handler fund commitment without scheme-specific knowledge (for example, distinguishing an SVM upto `escrow` default from an EVM upto `authorization` default). `authorization` MAY be omitted or explicit. Resource servers MUST reject unsupported `assetTransferMethod` / payment flow combinations. Clients MUST NOT construct a payment for a `paymentFlow` they do not recognize, and SHOULD skip such `accepts[]` entries when selecting. When a resource offers both `authorization` (post-handler settlement) and a pre-handler-settlement flow (`upfront` or `escrow`) for the same request, clients SHOULD prefer `authorization`.",
-          "sha256": "f82af1fe94ac7806ced0d7739cbd37346391b3d09deb19b03aea58f47f6b0247",
+          "text": "Omitting `extra.assetTransferMethod` or `extra.paymentFlow` means the mechanism default when resolving. When the resolved payment flow is not `authorization`, `PaymentRequired` `accepts[].extra.paymentFlow` MUST be present so clients can reason about pre-handler fund commitment without scheme-specific knowledge (for example, distinguishing an SVM upto `escrow` default from an EVM upto `authorization` default). `authorization` MAY be omitted or explicit. Resource servers MUST reject unsupported `assetTransferMethod` / payment flow combinations. Clients MUST NOT construct a payment for an `assetTransferMethod` they do not implement or a `paymentFlow` they do not recognize, and SHOULD skip such `accepts[]` entries when selecting. When a resource offers both `authorization` (post-handler settlement) and a pre-handler-settlement flow (`upfront` or `escrow`) for the same request, clients SHOULD prefer `authorization`.",
+          "sha256": "3979ef81302c7f126f4f89efcb53d400701090f0f19778c834c6c25e33a76dd3",
           "file": "specs/x402-specification-v2.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            289,
-            289
+            291,
+            291
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/x402-specification-v2.md#L289-L289"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/x402-specification-v2.md#L291-L291"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -4024,12 +4024,12 @@
           "text": "The `schema` field contains a JSON Schema (Draft 2020-12) that validates the structure of `info`.\n\n**Requirements:**\n- Must use JSON Schema Draft 2020-12\n- Must define an `input` property (required)\n- May define an `output` property (optional)\n- Must validate that `input.type` equals `\"http\"` (for HTTP endpoints) or `\"mcp\"` (for MCP tools)\n- For HTTP endpoints: Must validate the appropriate `method` enum based on operation type\n- For MCP tools: Must require `toolName` and `inputSchema` fields\n- `$ref` and `$id` values must be same-document JSON Pointer fragments (starting with `#`); external references (`http(s)://`, `file://`, or any other absolute/relative URI) are not allowed\n\nFacilitators **must** validate `info` against `schema` before cataloging. Facilitators **must not** resolve external `$ref`/`$id` values (e.g. by fetching a URL or reading a file) when validating an untrusted `schema`.",
           "sha256": "d4754b12fd900c3895e1d3c7828e1364b4f45359efd83560dc2c95417b1a6aa7",
           "file": "specs/extensions/bazaar.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            312,
-            323
+            318,
+            329
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/extensions/bazaar.md#L312-L323"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/extensions/bazaar.md#L318-L329"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -4081,12 +4081,12 @@
           "text": "The server indicates payment is required using the HTTP 402 \"Payment Required\" status code.\n\n**Mechanism**: HTTP 402 status code with `PAYMENT-REQUIRED` header",
           "sha256": "f18588517115ae8dc6dd1f6ab6995084ad10d494fe50ac965ef561accc97f4da",
           "file": "specs/transports-v2/http.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
             9,
             11
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/transports-v2/http.md#L9-L11"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/transports-v2/http.md#L9-L11"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -4142,12 +4142,12 @@
           "text": "The facilitator provides HTTP REST APIs for payment verification and settlement. This allows resource servers to delegate blockchain operations to trusted third parties or host the endpoints themselves. Note that while the core x402 protocol is transport-agnostic, facilitator APIs are currently standardized as HTTP endpoints.",
           "sha256": "e89d0eb023e9a14d9d5f60baba41bbc56d99af8f14776bbaf92264aec9d1ec7b",
           "file": "specs/x402-specification-v2.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            303,
-            303
+            305,
+            305
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/x402-specification-v2.md#L303-L303"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/x402-specification-v2.md#L305-L305"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -4202,12 +4202,12 @@
           "text": "Servers communicate payment settlement results using the `PAYMENT-RESPONSE` header.",
           "sha256": "4d3a2af9db080042b8626b1f6195f5c7e05a48151839cb808a5693a0c7c79e70",
           "file": "specs/transports-v2/http.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            113,
-            113
+            122,
+            122
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/transports-v2/http.md#L113-L113"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/transports-v2/http.md#L122-L122"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -4261,12 +4261,12 @@
           "text": "| `scheme`            | `string` | Required | Payment scheme identifier (e.g., \"exact\")                                                                                 |\n| `network`           | `string` | Required | Blockchain network identifier in CAIP-2 format (e.g., \"eip155:84532\")                                                     |\n| `amount`            | `string` | Required | Required payment amount in atomic token units                                                                             |\n| `asset`             | `string` | Required | Token contract address or ISO 4217 currency code for fiat     |\n| `payTo`             | `string` | Required | Recipient wallet address or role constant (e.g., \"merchant\")                                                              |",
           "sha256": "7839bab519a0bad0149c85951b69ed66086cfadbeb1e77d6979e1d9c60fae417",
           "file": "specs/x402-specification-v2.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
             124,
             128
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/x402-specification-v2.md#L124-L128"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/x402-specification-v2.md#L124-L128"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -4321,12 +4321,12 @@
           "text": "The `accepted` field contains a `PaymentRequirements` object (see section 5.1.2).",
           "sha256": "599309b8e6a21d54e1fb245a2213031e90c8ec050fe8fef5682de2ec5a49fc71",
           "file": "specs/x402-specification-v2.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
             205,
             205
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/x402-specification-v2.md#L205-L205"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/x402-specification-v2.md#L205-L205"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -4380,12 +4380,12 @@
           "text": "| `scheme`            | `string` | Required | Payment scheme identifier (e.g., \"exact\")                                                                                 |\n| `network`           | `string` | Required | Blockchain network identifier in CAIP-2 format (e.g., \"eip155:84532\")                                                     |\n| `amount`            | `string` | Required | Required payment amount in atomic token units                                                                             |\n| `asset`             | `string` | Required | Token contract address or ISO 4217 currency code for fiat     |\n| `payTo`             | `string` | Required | Recipient wallet address or role constant (e.g., \"merchant\")                                                              |",
           "sha256": "7839bab519a0bad0149c85951b69ed66086cfadbeb1e77d6979e1d9c60fae417",
           "file": "specs/x402-specification-v2.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
             124,
             128
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/x402-specification-v2.md#L124-L128"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/x402-specification-v2.md#L124-L128"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -4938,12 +4938,12 @@
           "text": "| `authorization` (default) | verify → resource → settle → respond        | Read-only verify before the resource executes; funds move only after it completes successfully. |",
           "sha256": "bb08dd44322bd4caf02562163e88b424ccabc7940e99dfa006a2fd1168dc3587",
           "file": "specs/x402-specification-v2.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            295,
-            295
+            297,
+            297
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/x402-specification-v2.md#L295-L295"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/x402-specification-v2.md#L297-L297"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -5196,15 +5196,15 @@
         "tests_that": "On a route whose offer declares `extra.paymentFlow` `upfront` or `escrow`: a payment the check fails is refused and the resource does not execute (another status than 402, and a refusal without a reason, are told); a payment the check passes is served once with one `/settle`; a payment signed for a flow the route did not offer is refused with no `/settle`. The scheme `exact` alone is graded; R55 asks the schemes that hold money in escrow. When the server exposes its execution count, the probe grades it too",
         "text": "V2 §6.1: \"at least one check … MUST run before the resource executes\", and servers \"MUST reject unsupported\" scheme, network and flow combinations; in these flows funds move before the resource runs, so the settle is the gating check",
         "quote": {
-          "text": "Omitting `extra.assetTransferMethod` or `extra.paymentFlow` means the mechanism default when resolving. When the resolved payment flow is not `authorization`, `PaymentRequired` `accepts[].extra.paymentFlow` MUST be present so clients can reason about pre-handler fund commitment without scheme-specific knowledge (for example, distinguishing an SVM upto `escrow` default from an EVM upto `authorization` default). `authorization` MAY be omitted or explicit. Resource servers MUST reject unsupported `assetTransferMethod` / payment flow combinations. Clients MUST NOT construct a payment for a `paymentFlow` they do not recognize, and SHOULD skip such `accepts[]` entries when selecting. When a resource offers both `authorization` (post-handler settlement) and a pre-handler-settlement flow (`upfront` or `escrow`) for the same request, clients SHOULD prefer `authorization`.\n\nThe following flows are defined:\n\n| Flow                  | Ordering                                        | Description                                                                                                                              |\n| --------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |\n| `authorization` (default) | verify → resource → settle → respond        | Read-only verify before the resource executes; funds move only after it completes successfully. |\n| `upfront`             | settle → resource → respond                     | Payment is durably committed before the resource executes, giving the server finality first. Facilitator `/verify` is not part of this ordering; validity is established by settle. Required by networks with no pull-settlement primitive. |\n| `escrow`              | settle → resource → settle → respond            | A first settle commits a deposit or ceiling, the resource executes, and a second settle records the final charge. Facilitator `/verify` is not part of this ordering; the first settle is the pre-resource check. |\n\nInvariant: at least one check — a verify or settle before the resource — MUST run before the resource executes. The resource never executes with nothing checked.",
-          "sha256": "a2a8ee69bcef821ec52d397cd0aabb6f89a15160b7a090c3e5e3e3a0632a7d21",
+          "text": "Omitting `extra.assetTransferMethod` or `extra.paymentFlow` means the mechanism default when resolving. When the resolved payment flow is not `authorization`, `PaymentRequired` `accepts[].extra.paymentFlow` MUST be present so clients can reason about pre-handler fund commitment without scheme-specific knowledge (for example, distinguishing an SVM upto `escrow` default from an EVM upto `authorization` default). `authorization` MAY be omitted or explicit. Resource servers MUST reject unsupported `assetTransferMethod` / payment flow combinations. Clients MUST NOT construct a payment for an `assetTransferMethod` they do not implement or a `paymentFlow` they do not recognize, and SHOULD skip such `accepts[]` entries when selecting. When a resource offers both `authorization` (post-handler settlement) and a pre-handler-settlement flow (`upfront` or `escrow`) for the same request, clients SHOULD prefer `authorization`.\n\nThe following flows are defined:\n\n| Flow                  | Ordering                                        | Description                                                                                                                              |\n| --------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |\n| `authorization` (default) | verify → resource → settle → respond        | Read-only verify before the resource executes; funds move only after it completes successfully. |\n| `upfront`             | settle → resource → respond                     | Payment is durably committed before the resource executes, giving the server finality first. Facilitator `/verify` is not part of this ordering; validity is established by settle. Required by networks with no pull-settlement primitive. |\n| `escrow`              | settle → resource → settle → respond            | A first settle commits a deposit or ceiling, the resource executes, and a second settle records the final charge. Facilitator `/verify` is not part of this ordering; the first settle is the pre-resource check. |\n\nInvariant: at least one check — a verify or settle before the resource — MUST run before the resource executes. The resource never executes with nothing checked.",
+          "sha256": "c6ed033979e432df2025bdfbd8fb9d060593bb4c7abb60c25f38ad26fc66f85b",
           "file": "specs/x402-specification-v2.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            289,
-            299
+            291,
+            301
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/x402-specification-v2.md#L289-L299"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/x402-specification-v2.md#L291-L301"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -5257,15 +5257,15 @@
         "tests_that": "Your resource server serves only on a final, well-formed, first-time settlement, and returns `PAYMENT-RESPONSE`",
         "text": "F3, F5, F6, F8 and F9 above; V2 HTTP transport: \"Servers communicate payment settlement results using the `PAYMENT-RESPONSE` header\". R0, R1, R2, R8, R9 and R10 are normative; R3 to R7 are a resilience profile. R2 to R9 record each paid request's `/verify` and `/settle` calls (`facilitator_calls`); R3 to R9 are `unsupported`, never passed, when their request was not served and made no `/settle` call (the fault was never reached), and content served is a failure whatever the calls. R9 also sends three sound payments of one payer at once, of which `/settle` accepts one: the others get no content",
         "quote": {
-          "text": "**9. Error Handling**\n\nThe x402 protocol defines standard error codes that may be returned by facilitators or resource servers. These error codes help clients understand why a payment failed and take appropriate action.\n\n- **`insufficient_funds`**: Client does not have enough tokens to complete the payment\n- **`invalid_exact_evm_payload_authorization_valid_after`**: Payment authorization is not yet valid (before validAfter timestamp)\n- **`invalid_exact_evm_payload_authorization_valid_before`**: Payment authorization has expired (after validBefore timestamp)\n- **`invalid_exact_evm_payload_authorization_value_mismatch`**: Payment amount does not exactly match the required amount\n- **`invalid_exact_evm_payload_signature`**: Payment authorization signature is invalid or improperly signed\n- **`invalid_exact_evm_payload_recipient_mismatch`**: Recipient address does not match payment requirements\n- **`invalid_network`**: Specified blockchain network is not supported\n- **`invalid_payload`**: Payment payload is malformed or contains invalid data\n- **`invalid_payment_requirements`**: Payment requirements object is invalid or malformed\n- **`invalid_scheme`**: Specified payment scheme is not supported\n- **`unsupported_scheme`**: Payment scheme is not supported by the facilitator\n- **`invalid_x402_version`**: Protocol version is not supported\n- **`invalid_transaction_state`**: Blockchain transaction failed or was rejected\n- **`unexpected_verify_error`**: Unexpected error occurred during payment verification\n- **`unexpected_settle_error`**: Unexpected error occurred during payment settlement\n- **`settlement_pending`**: The settlement transaction was broadcast but its confirmation could not be established (e.g. a node/RPC error or timeout while waiting for the receipt). Facilitators MAY return this **non-terminal** code — the transaction may still confirm on chain. A `SettleResponse` with this `errorReason` MUST carry a non-empty `transaction` (the broadcast hash) and `network` so the caller can reconcile on chain before deciding whether to retry.",
-          "sha256": "9fb85e19dbdfc258f083bcbb8094190c581983e972da9c9fbc04795772921d04",
+          "text": "## 9. Error Handling\n\nThe x402 protocol defines standard error codes that may be returned by facilitators or resource servers. These error codes help clients understand why a payment failed and take appropriate action.\n\nThe optional `invalidMessage` and `errorMessage` fields provide human-readable diagnostics for logs and operators. Their text is free-form and may change across facilitators or releases. When matching specific error conditions, clients MUST use the corresponding `invalidReason` or `errorReason` code and MUST NOT rely on message text.\n\n- **`insufficient_funds`**: Client does not have enough tokens to complete the payment\n- **`invalid_exact_evm_payload_authorization_valid_after`**: Payment authorization is not yet valid (before validAfter timestamp)\n- **`invalid_exact_evm_payload_authorization_valid_before`**: Payment authorization has expired (after validBefore timestamp)\n- **`invalid_exact_evm_payload_authorization_value_mismatch`**: Payment amount does not exactly match the required amount\n- **`invalid_exact_evm_payload_signature`**: Payment authorization signature is invalid or improperly signed\n- **`invalid_exact_evm_payload_recipient_mismatch`**: Recipient address does not match payment requirements\n- **`invalid_exact_evm_facilitator_insufficient_balance`**: The facilitator's own native balance cannot cover the gas for the settlement transaction. The payment itself is valid. Clients SHOULD NOT re-sign the payment; retrying later or using another facilitator may succeed.\n- **`invalid_network`**: Specified blockchain network is not supported\n- **`invalid_payload`**: Payment payload is malformed or contains invalid data\n- **`invalid_payment_requirements`**: Payment requirements object is invalid or malformed\n- **`invalid_scheme`**: Specified payment scheme is not supported\n- **`unsupported_scheme`**: Payment scheme is not supported by the facilitator\n- **`invalid_x402_version`**: Protocol version is not supported\n- **`invalid_transaction_state`**: Blockchain transaction failed or was rejected\n- **`unexpected_verify_error`**: Unexpected error occurred during payment verification\n- **`unexpected_settle_error`**: Unexpected error occurred during payment settlement\n- **`settlement_pending`**: The settlement transaction was broadcast but its confirmation could not be established (e.g. a node/RPC error or timeout while waiting for the receipt). Facilitators MAY return this **non-terminal** code — the transaction may still confirm on chain. A `SettleResponse` with this `errorReason` MUST carry a non-empty `transaction` (the broadcast hash) and `network` so the caller can reconcile on chain before deciding whether to retry.",
+          "sha256": "73857f74505171623267a7b027e2c15f224c8e2a25a9e7efe0a54df4a3d6413f",
           "file": "specs/x402-specification-v2.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            589,
-            608
+            591,
+            613
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/x402-specification-v2.md#L589-L608"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/x402-specification-v2.md#L591-L613"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -6030,15 +6030,15 @@
         "tests_that": "A success `PAYMENT-RESPONSE` has a non-empty transaction and the offer's network; a failed settlement served is caught; failed responses need `errorReason`",
         "text": "Normative. V2 5.3.2 SettlementResponse fields",
         "quote": {
-          "text": "| `success`     | `boolean` | Required | Indicates whether the payment settlement was successful               |\n| `errorReason` | `string`  | Optional | Error reason if settlement failed (omitted if successful)             |\n| `payer`       | `string`  | Optional | Address of the payer's wallet                                         |\n| `transaction` | `string`  | Required | Blockchain transaction hash (empty string if no transaction was broadcast; MUST be non-empty when `errorReason` is `settlement_pending` — see [§9 Error Handling](#9-error-handling)) |\n| `network`     | `string`  | Required | Blockchain network identifier in CAIP-2 format                        |",
-          "sha256": "f332b792d875fdd421210eaae60b4897060e781e60aa78b32b8e8a7cb2250357",
+          "text": "| `success`     | `boolean` | Required | Indicates whether the payment settlement was successful               |\n| `errorReason` | `string`  | Optional | Error reason if settlement failed (omitted if successful)             |\n| `errorMessage` | `string`  | Optional | Human-readable explanation of `errorReason`                          |\n| `payer`       | `string`  | Optional | Address of the payer's wallet                                         |\n| `transaction` | `string`  | Required | Blockchain transaction hash (empty string if no transaction was broadcast; MUST be non-empty when `errorReason` is `settlement_pending` — see §9 Error Handling) |\n| `network`     | `string`  | Required | Blockchain network identifier in CAIP-2 format                        |",
+          "sha256": "aaa1019f27a359caeb7af88f2304b93cd2d020618fe52c5dca809e5fd390924c",
           "file": "specs/x402-specification-v2.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
             246,
-            250
+            251
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/x402-specification-v2.md#L246-L250"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/x402-specification-v2.md#L246-L251"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -6304,12 +6304,12 @@
           "text": "| `authorization` (default) | verify → resource → settle → respond        | Read-only verify before the resource executes; funds move only after it completes successfully. |",
           "sha256": "bb08dd44322bd4caf02562163e88b424ccabc7940e99dfa006a2fd1168dc3587",
           "file": "specs/x402-specification-v2.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            295,
-            295
+            297,
+            297
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/x402-specification-v2.md#L295-L295"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/x402-specification-v2.md#L297-L297"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -7291,15 +7291,15 @@
         "tests_that": "On a route that holds money in escrow (`upto` on Solana, `auth-capture` on Base Sepolia) nothing is served before the deposit is taken (a failure on both), and a request whose handler answered 5xx or threw is not charged (a failure on `upto`, a warning beside the verdict on `auth-capture`). Told and not graded: a hold that is left untouched after a failed handler, and a sale without a charge within the request. Not applicable to a route without such an offer",
         "text": "Normative for the deposit on both schemes and for the charge on `upto`; for the charge on `auth-capture` hardening, since no sentence of its text forbids it. V2 §6.1: `escrow` is \"settle → resource → settle → respond\", and \"at least one check … MUST run before the resource executes\". Read at x402-foundation/x402 commit `4241d56cae2fb7ed06cd18e3a9ff2a3457b1ce54`, since the pinned snapshot doesn't have them: `specs/schemes/upto/scheme_upto_svm.md`: \"the server MUST NOT charge for work it did not deliver\"; `specs/schemes/auth-capture/scheme_auth_capture.md`: \"`authorize` places the hold before the resource runs, then `capture` or `void` afterwards\", and \"if the capture deadline passes with the hold untouched, the client can `reclaim`\"",
         "quote": {
-          "text": "Omitting `extra.assetTransferMethod` or `extra.paymentFlow` means the mechanism default when resolving. When the resolved payment flow is not `authorization`, `PaymentRequired` `accepts[].extra.paymentFlow` MUST be present so clients can reason about pre-handler fund commitment without scheme-specific knowledge (for example, distinguishing an SVM upto `escrow` default from an EVM upto `authorization` default). `authorization` MAY be omitted or explicit. Resource servers MUST reject unsupported `assetTransferMethod` / payment flow combinations. Clients MUST NOT construct a payment for a `paymentFlow` they do not recognize, and SHOULD skip such `accepts[]` entries when selecting. When a resource offers both `authorization` (post-handler settlement) and a pre-handler-settlement flow (`upfront` or `escrow`) for the same request, clients SHOULD prefer `authorization`.\n\nThe following flows are defined:\n\n| Flow                  | Ordering                                        | Description                                                                                                                              |\n| --------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |\n| `authorization` (default) | verify → resource → settle → respond        | Read-only verify before the resource executes; funds move only after it completes successfully. |\n| `upfront`             | settle → resource → respond                     | Payment is durably committed before the resource executes, giving the server finality first. Facilitator `/verify` is not part of this ordering; validity is established by settle. Required by networks with no pull-settlement primitive. |\n| `escrow`              | settle → resource → settle → respond            | A first settle commits a deposit or ceiling, the resource executes, and a second settle records the final charge. Facilitator `/verify` is not part of this ordering; the first settle is the pre-resource check. |\n\nInvariant: at least one check — a verify or settle before the resource — MUST run before the resource executes. The resource never executes with nothing checked.",
-          "sha256": "a2a8ee69bcef821ec52d397cd0aabb6f89a15160b7a090c3e5e3e3a0632a7d21",
+          "text": "Omitting `extra.assetTransferMethod` or `extra.paymentFlow` means the mechanism default when resolving. When the resolved payment flow is not `authorization`, `PaymentRequired` `accepts[].extra.paymentFlow` MUST be present so clients can reason about pre-handler fund commitment without scheme-specific knowledge (for example, distinguishing an SVM upto `escrow` default from an EVM upto `authorization` default). `authorization` MAY be omitted or explicit. Resource servers MUST reject unsupported `assetTransferMethod` / payment flow combinations. Clients MUST NOT construct a payment for an `assetTransferMethod` they do not implement or a `paymentFlow` they do not recognize, and SHOULD skip such `accepts[]` entries when selecting. When a resource offers both `authorization` (post-handler settlement) and a pre-handler-settlement flow (`upfront` or `escrow`) for the same request, clients SHOULD prefer `authorization`.\n\nThe following flows are defined:\n\n| Flow                  | Ordering                                        | Description                                                                                                                              |\n| --------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |\n| `authorization` (default) | verify → resource → settle → respond        | Read-only verify before the resource executes; funds move only after it completes successfully. |\n| `upfront`             | settle → resource → respond                     | Payment is durably committed before the resource executes, giving the server finality first. Facilitator `/verify` is not part of this ordering; validity is established by settle. Required by networks with no pull-settlement primitive. |\n| `escrow`              | settle → resource → settle → respond            | A first settle commits a deposit or ceiling, the resource executes, and a second settle records the final charge. Facilitator `/verify` is not part of this ordering; the first settle is the pre-resource check. |\n\nInvariant: at least one check — a verify or settle before the resource — MUST run before the resource executes. The resource never executes with nothing checked.",
+          "sha256": "c6ed033979e432df2025bdfbd8fb9d060593bb4c7abb60c25f38ad26fc66f85b",
           "file": "specs/x402-specification-v2.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            289,
-            299
+            291,
+            301
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/x402-specification-v2.md#L289-L299"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/x402-specification-v2.md#L291-L301"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -7454,15 +7454,15 @@
         "tests_that": "Your resource server serves only on a final, well-formed, first-time settlement, and returns `PAYMENT-RESPONSE`",
         "text": "F3, F5, F6, F8 and F9 above; V2 HTTP transport: \"Servers communicate payment settlement results using the `PAYMENT-RESPONSE` header\". R0, R1, R2, R8, R9 and R10 are normative; R3 to R7 are a resilience profile. R2 to R9 record each paid request's `/verify` and `/settle` calls (`facilitator_calls`); R3 to R9 are `unsupported`, never passed, when their request was not served and made no `/settle` call (the fault was never reached), and content served is a failure whatever the calls. R9 also sends three sound payments of one payer at once, of which `/settle` accepts one: the others get no content",
         "quote": {
-          "text": "**9. Error Handling**\n\nThe x402 protocol defines standard error codes that may be returned by facilitators or resource servers. These error codes help clients understand why a payment failed and take appropriate action.\n\n- **`insufficient_funds`**: Client does not have enough tokens to complete the payment\n- **`invalid_exact_evm_payload_authorization_valid_after`**: Payment authorization is not yet valid (before validAfter timestamp)\n- **`invalid_exact_evm_payload_authorization_valid_before`**: Payment authorization has expired (after validBefore timestamp)\n- **`invalid_exact_evm_payload_authorization_value_mismatch`**: Payment amount does not exactly match the required amount\n- **`invalid_exact_evm_payload_signature`**: Payment authorization signature is invalid or improperly signed\n- **`invalid_exact_evm_payload_recipient_mismatch`**: Recipient address does not match payment requirements\n- **`invalid_network`**: Specified blockchain network is not supported\n- **`invalid_payload`**: Payment payload is malformed or contains invalid data\n- **`invalid_payment_requirements`**: Payment requirements object is invalid or malformed\n- **`invalid_scheme`**: Specified payment scheme is not supported\n- **`unsupported_scheme`**: Payment scheme is not supported by the facilitator\n- **`invalid_x402_version`**: Protocol version is not supported\n- **`invalid_transaction_state`**: Blockchain transaction failed or was rejected\n- **`unexpected_verify_error`**: Unexpected error occurred during payment verification\n- **`unexpected_settle_error`**: Unexpected error occurred during payment settlement\n- **`settlement_pending`**: The settlement transaction was broadcast but its confirmation could not be established (e.g. a node/RPC error or timeout while waiting for the receipt). Facilitators MAY return this **non-terminal** code — the transaction may still confirm on chain. A `SettleResponse` with this `errorReason` MUST carry a non-empty `transaction` (the broadcast hash) and `network` so the caller can reconcile on chain before deciding whether to retry.",
-          "sha256": "9fb85e19dbdfc258f083bcbb8094190c581983e972da9c9fbc04795772921d04",
+          "text": "## 9. Error Handling\n\nThe x402 protocol defines standard error codes that may be returned by facilitators or resource servers. These error codes help clients understand why a payment failed and take appropriate action.\n\nThe optional `invalidMessage` and `errorMessage` fields provide human-readable diagnostics for logs and operators. Their text is free-form and may change across facilitators or releases. When matching specific error conditions, clients MUST use the corresponding `invalidReason` or `errorReason` code and MUST NOT rely on message text.\n\n- **`insufficient_funds`**: Client does not have enough tokens to complete the payment\n- **`invalid_exact_evm_payload_authorization_valid_after`**: Payment authorization is not yet valid (before validAfter timestamp)\n- **`invalid_exact_evm_payload_authorization_valid_before`**: Payment authorization has expired (after validBefore timestamp)\n- **`invalid_exact_evm_payload_authorization_value_mismatch`**: Payment amount does not exactly match the required amount\n- **`invalid_exact_evm_payload_signature`**: Payment authorization signature is invalid or improperly signed\n- **`invalid_exact_evm_payload_recipient_mismatch`**: Recipient address does not match payment requirements\n- **`invalid_exact_evm_facilitator_insufficient_balance`**: The facilitator's own native balance cannot cover the gas for the settlement transaction. The payment itself is valid. Clients SHOULD NOT re-sign the payment; retrying later or using another facilitator may succeed.\n- **`invalid_network`**: Specified blockchain network is not supported\n- **`invalid_payload`**: Payment payload is malformed or contains invalid data\n- **`invalid_payment_requirements`**: Payment requirements object is invalid or malformed\n- **`invalid_scheme`**: Specified payment scheme is not supported\n- **`unsupported_scheme`**: Payment scheme is not supported by the facilitator\n- **`invalid_x402_version`**: Protocol version is not supported\n- **`invalid_transaction_state`**: Blockchain transaction failed or was rejected\n- **`unexpected_verify_error`**: Unexpected error occurred during payment verification\n- **`unexpected_settle_error`**: Unexpected error occurred during payment settlement\n- **`settlement_pending`**: The settlement transaction was broadcast but its confirmation could not be established (e.g. a node/RPC error or timeout while waiting for the receipt). Facilitators MAY return this **non-terminal** code — the transaction may still confirm on chain. A `SettleResponse` with this `errorReason` MUST carry a non-empty `transaction` (the broadcast hash) and `network` so the caller can reconcile on chain before deciding whether to retry.",
+          "sha256": "73857f74505171623267a7b027e2c15f224c8e2a25a9e7efe0a54df4a3d6413f",
           "file": "specs/x402-specification-v2.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            589,
-            608
+            591,
+            613
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/x402-specification-v2.md#L589-L608"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/x402-specification-v2.md#L591-L613"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -7516,15 +7516,15 @@
         "tests_that": "Your resource server serves only on a final, well-formed, first-time settlement, and returns `PAYMENT-RESPONSE`",
         "text": "F3, F5, F6, F8 and F9 above; V2 HTTP transport: \"Servers communicate payment settlement results using the `PAYMENT-RESPONSE` header\". R0, R1, R2, R8, R9 and R10 are normative; R3 to R7 are a resilience profile. R2 to R9 record each paid request's `/verify` and `/settle` calls (`facilitator_calls`); R3 to R9 are `unsupported`, never passed, when their request was not served and made no `/settle` call (the fault was never reached), and content served is a failure whatever the calls. R9 also sends three sound payments of one payer at once, of which `/settle` accepts one: the others get no content",
         "quote": {
-          "text": "**9. Error Handling**\n\nThe x402 protocol defines standard error codes that may be returned by facilitators or resource servers. These error codes help clients understand why a payment failed and take appropriate action.\n\n- **`insufficient_funds`**: Client does not have enough tokens to complete the payment\n- **`invalid_exact_evm_payload_authorization_valid_after`**: Payment authorization is not yet valid (before validAfter timestamp)\n- **`invalid_exact_evm_payload_authorization_valid_before`**: Payment authorization has expired (after validBefore timestamp)\n- **`invalid_exact_evm_payload_authorization_value_mismatch`**: Payment amount does not exactly match the required amount\n- **`invalid_exact_evm_payload_signature`**: Payment authorization signature is invalid or improperly signed\n- **`invalid_exact_evm_payload_recipient_mismatch`**: Recipient address does not match payment requirements\n- **`invalid_network`**: Specified blockchain network is not supported\n- **`invalid_payload`**: Payment payload is malformed or contains invalid data\n- **`invalid_payment_requirements`**: Payment requirements object is invalid or malformed\n- **`invalid_scheme`**: Specified payment scheme is not supported\n- **`unsupported_scheme`**: Payment scheme is not supported by the facilitator\n- **`invalid_x402_version`**: Protocol version is not supported\n- **`invalid_transaction_state`**: Blockchain transaction failed or was rejected\n- **`unexpected_verify_error`**: Unexpected error occurred during payment verification\n- **`unexpected_settle_error`**: Unexpected error occurred during payment settlement\n- **`settlement_pending`**: The settlement transaction was broadcast but its confirmation could not be established (e.g. a node/RPC error or timeout while waiting for the receipt). Facilitators MAY return this **non-terminal** code — the transaction may still confirm on chain. A `SettleResponse` with this `errorReason` MUST carry a non-empty `transaction` (the broadcast hash) and `network` so the caller can reconcile on chain before deciding whether to retry.",
-          "sha256": "9fb85e19dbdfc258f083bcbb8094190c581983e972da9c9fbc04795772921d04",
+          "text": "## 9. Error Handling\n\nThe x402 protocol defines standard error codes that may be returned by facilitators or resource servers. These error codes help clients understand why a payment failed and take appropriate action.\n\nThe optional `invalidMessage` and `errorMessage` fields provide human-readable diagnostics for logs and operators. Their text is free-form and may change across facilitators or releases. When matching specific error conditions, clients MUST use the corresponding `invalidReason` or `errorReason` code and MUST NOT rely on message text.\n\n- **`insufficient_funds`**: Client does not have enough tokens to complete the payment\n- **`invalid_exact_evm_payload_authorization_valid_after`**: Payment authorization is not yet valid (before validAfter timestamp)\n- **`invalid_exact_evm_payload_authorization_valid_before`**: Payment authorization has expired (after validBefore timestamp)\n- **`invalid_exact_evm_payload_authorization_value_mismatch`**: Payment amount does not exactly match the required amount\n- **`invalid_exact_evm_payload_signature`**: Payment authorization signature is invalid or improperly signed\n- **`invalid_exact_evm_payload_recipient_mismatch`**: Recipient address does not match payment requirements\n- **`invalid_exact_evm_facilitator_insufficient_balance`**: The facilitator's own native balance cannot cover the gas for the settlement transaction. The payment itself is valid. Clients SHOULD NOT re-sign the payment; retrying later or using another facilitator may succeed.\n- **`invalid_network`**: Specified blockchain network is not supported\n- **`invalid_payload`**: Payment payload is malformed or contains invalid data\n- **`invalid_payment_requirements`**: Payment requirements object is invalid or malformed\n- **`invalid_scheme`**: Specified payment scheme is not supported\n- **`unsupported_scheme`**: Payment scheme is not supported by the facilitator\n- **`invalid_x402_version`**: Protocol version is not supported\n- **`invalid_transaction_state`**: Blockchain transaction failed or was rejected\n- **`unexpected_verify_error`**: Unexpected error occurred during payment verification\n- **`unexpected_settle_error`**: Unexpected error occurred during payment settlement\n- **`settlement_pending`**: The settlement transaction was broadcast but its confirmation could not be established (e.g. a node/RPC error or timeout while waiting for the receipt). Facilitators MAY return this **non-terminal** code — the transaction may still confirm on chain. A `SettleResponse` with this `errorReason` MUST carry a non-empty `transaction` (the broadcast hash) and `network` so the caller can reconcile on chain before deciding whether to retry.",
+          "sha256": "73857f74505171623267a7b027e2c15f224c8e2a25a9e7efe0a54df4a3d6413f",
           "file": "specs/x402-specification-v2.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            589,
-            608
+            591,
+            613
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/x402-specification-v2.md#L589-L608"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/x402-specification-v2.md#L591-L613"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -7575,15 +7575,15 @@
         "tests_that": "`GET /supported` answers HTTP 200 with a JSON object",
         "text": "V2 §7.3 \"Returns the list of payment schemes, networks, and extensions supported by the facilitator\"",
         "quote": {
-          "text": "**7.3 GET /supported**\n\nReturns the list of payment schemes, networks, and extensions supported by the facilitator.",
-          "sha256": "2808e0201d09b00a682a1bc3fbaf502c16734cdc2e2c225c727052f142a5c195",
+          "text": "### 7.3 GET /supported\n\nReturns the list of payment schemes, networks, and extensions supported by the facilitator.",
+          "sha256": "3d5332d0ed2f278af769b7f15c3d956d56f2a557b6c0d9f430c5d3eecba447dc",
           "file": "specs/x402-specification-v2.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            439,
-            441
+            441,
+            443
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/x402-specification-v2.md#L439-L441"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/x402-specification-v2.md#L441-L443"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -7636,15 +7636,15 @@
         "tests_that": "`GET /supported` returns `kinds[]`, `extensions[]` and `signers{}`",
         "text": "V2 §7.3.1 SupportedResponse fields: `kinds` array (required), `extensions` array (required), `signers` object (required), \"Map of CAIP-2 patterns ... to public signer addresses\". A V1-only response is graded against V1 §7.3 (`kinds` only). Every entry of `kinds` is an object with a whole number as `x402Version`, a `scheme` and a `network`, and one that is not is named (XC-258)",
         "quote": {
-          "text": "**7.3.1 SupportedResponse Fields**\n\n| Field Name   | Type     | Required | Description                                                              |\n| ------------ | -------- | -------- | ------------------------------------------------------------------------ |\n| `kinds`      | `array`  | Required | Array of supported payment kind objects                                       |\n| `extensions` | `array`  | Required | Array of extension identifiers the facilitator has implemented                |\n| `signers`    | `object` | Required | Map of CAIP-2 patterns (e.g., `eip155:*`) to public signer addresses          |",
-          "sha256": "1ee6efae2d22a221279c4f826c4c05b1075c5b127f50943ec4abf69cabca0100",
+          "text": "### 7.3.1 SupportedResponse Fields\n\n| Field Name   | Type     | Required | Description                                                              |\n| ------------ | -------- | -------- | ------------------------------------------------------------------------ |\n| `kinds`      | `array`  | Required | Array of supported payment kind objects                                       |\n| `extensions` | `array`  | Required | Array of extension identifiers the facilitator has implemented                |\n| `signers`    | `object` | Required | Map of CAIP-2 patterns (e.g., `eip155:*`) to public signer addresses          |",
+          "sha256": "e77f05dfded1f7b3ca3f75206ddc23160b865a8b9e52338b071424a73092e415",
           "file": "specs/x402-specification-v2.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            477,
-            483
+            479,
+            485
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/x402-specification-v2.md#L477-L483"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/x402-specification-v2.md#L479-L485"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -7694,15 +7694,15 @@
         "tests_that": "Every `x402Version: 2` kind names its network in CAIP-2",
         "text": "V2 §11.1 \"Networks in x402 v2 use CAIP-2 ... format: `namespace:reference`\"",
         "quote": {
-          "text": "**11.1 Network Identifiers**\n\nNetworks in x402 v2 use CAIP-2 (Chain Agnostic Improvement Proposal) format: `namespace:reference`.",
-          "sha256": "fe5195759d22fb20581cbdf27bb9ff426c1d4cd90aa211d1d2fa1bc57de71f34",
+          "text": "### 11.1 Network Identifiers\n\nNetworks in x402 v2 use CAIP-2 (Chain Agnostic Improvement Proposal) format: `namespace:reference`.",
+          "sha256": "76615db0aa265f39186d9f9d570f3968e78d8e81ae0a569d3b74a0280c2f3939",
           "file": "specs/x402-specification-v2.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            627,
-            629
+            632,
+            634
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/x402-specification-v2.md#L627-L629"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/x402-specification-v2.md#L632-L634"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -7755,12 +7755,12 @@
           "text": "Both EVM and Solana networks are supported by the reference implementations, e.g.:\n\n- **`eip155:84532`**: Base Sepolia testnet\n- **`eip155:8453`**: Base mainnet\n- **`eip155:43113`**: Avalanche Fuji testnet\n- **`eip155:43114`**: Avalanche mainnet\n- **`solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp`**: Solana mainnet\n- **`solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1`**: Solana devnet",
           "sha256": "3badbfe16463ce1cd5559f2f4457685f70aecc16607b7f67679a8d66e809e1e6",
           "file": "specs/x402-specification-v2.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            635,
-            642
+            640,
+            647
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/x402-specification-v2.md#L635-L642"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/x402-specification-v2.md#L640-L647"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -7815,12 +7815,12 @@
           "text": "- `extra.feePayer`: The sponsor's public key. This MAY equal `payTo` (merchant-sponsored fees) or be a distinct third party.",
           "sha256": "bb06d7ad650fff3f5c9018ab22e782f68e542744b12e2042fb635d9d475b979d",
           "file": "specs/schemes/exact/scheme_exact_svm.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            74,
-            74
+            76,
+            76
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/schemes/exact/scheme_exact_svm.md#L74-L74"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/schemes/exact/scheme_exact_svm.md#L76-L76"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -7874,12 +7874,12 @@
           "text": "| `isValid`       | `boolean` | Required | Indicates whether the payment authorization is valid    |\n| `invalidReason` | `string`  | Optional | Reason for invalidity (omitted if valid)                |",
           "sha256": "c6d2f45b6b7bee8da240f5f62f00d6fe2200bd05a4e7924f55f862ed49c1ef17",
           "file": "specs/x402-specification-v2.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            263,
-            264
+            264,
+            265
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/x402-specification-v2.md#L263-L264"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/x402-specification-v2.md#L264-L265"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -7929,12 +7929,12 @@
           "text": "The settled amount MUST be less than or equal to the authorized maximum.\n\n- The settled `amount` MUST be `<=` the authorized maximum\n- The settled `amount` MAY be `0` (no charge if no usage occurred)\n\n### 5. Phase-Dependent `amount` Semantics in `PaymentRequirements`\n\nIn the x402 protocol, the verify and settle requests share the same `PaymentPayload` and `PaymentRequirements` types. In the `upto` scheme, the `amount` field of `PaymentRequirements` is **phase-dependent** for server-to-facilitator communication:\n\n- At **verification** time, `amount` represents the **maximum** amount the client authorizes.\n- At **settlement** time, `amount` represents the **actual amount to settle**, which MUST be less than or equal to the previously authorized maximum.",
           "sha256": "48e85ef92342d64c964a9a8879c009d9317fb92c9d77b48d637f98952fd3a773",
           "file": "specs/schemes/upto/scheme_upto.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            49,
-            59
+            53,
+            63
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/schemes/upto/scheme_upto.md#L49-L59"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/schemes/upto/scheme_upto.md#L53-L63"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -7987,12 +7987,12 @@
           "text": "| Field Name      | Type      | Required | Description                                                           |\n| --------------- | --------- | -------- | --------------------------------------------------------------------- |\n| `success`       | `boolean` | Required | Indicates whether the payment settlement was successful               |\n| `errorReason`   | `string`  | Optional | Error reason if settlement failed (omitted if successful)             |\n| `payer`         | `string`  | Optional | Address of the payer's wallet                                         |\n| `transaction`   | `string`  | Required | Blockchain transaction hash (empty string if $0 settlement)           |\n| `network`       | `string`  | Required | Blockchain network identifier in CAIP-2 format                        |\n| `amount`        | `string`  | Required | Actual amount charged in atomic token units (may be 0)                |",
           "sha256": "06cdb77c645738ed7a1e2894fe51701d58d942898b6b5a5a262e6a26bf909ad0",
           "file": "specs/schemes/upto/scheme_upto_evm.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            282,
-            289
+            570,
+            577
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/schemes/upto/scheme_upto_evm.md#L282-L289"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/schemes/upto/scheme_upto_evm.md#L570-L577"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -8045,12 +8045,12 @@
           "text": "`upto` cannot use `upfront` because the settled amount is known only after the route handler runs, so settlement cannot precede resource execution.",
           "sha256": "c6b2c1386863a7928ac78368f29c73b85f591203ee7f91aac6d4de44967ed7a6",
           "file": "specs/schemes/upto/scheme_upto.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
             17,
             17
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/schemes/upto/scheme_upto.md#L17-L17"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/schemes/upto/scheme_upto.md#L17-L17"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -8104,12 +8104,12 @@
           "text": "| Payment Failed   | 402         | Payment verification or settlement failed       |",
           "sha256": "670b64c178d9922bf54afd90ceb199470c41a4ede7bbc06186300f97f6fd50ff",
           "file": "specs/transports-v2/http.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
-            184,
-            184
+            254,
+            254
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/transports-v2/http.md#L184-L184"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/transports-v2/http.md#L254-L254"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -8163,12 +8163,12 @@
           "text": "- **Domain**: `domain` MUST match the Server's configured public origin host exactly. The Server derives the expected domain from its own configuration, not from request headers such as `Host`, since those can be set by the caller.\n- **URI**: The origin of `uri` MUST match the configured public origin exactly (scheme, host, and port).",
           "sha256": "affcdb7eba836e19747bafcb332dd6583a46b70a5c312538bbf07e8191584215",
           "file": "specs/extensions/sign-in-with-x.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
             268,
             269
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/extensions/sign-in-with-x.md#L268-L269"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/extensions/sign-in-with-x.md#L268-L269"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -8269,12 +8269,12 @@
           "text": "- **Issued At**: `issuedAt` MUST be recent (default: < 5 minutes) and MUST NOT be in the future.\n- **Expiration**: If `expirationTime` is present, it MUST be in the future.",
           "sha256": "1092612a8eeeab0ed2d5305127d9384cf77c2c571dece4ab57d1c525f30655a7",
           "file": "specs/extensions/sign-in-with-x.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
             270,
             271
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/extensions/sign-in-with-x.md#L270-L271"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/extensions/sign-in-with-x.md#L270-L271"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },
@@ -8328,12 +8328,12 @@
           "text": "When a tool requires payment, servers MUST return a tool result with `isError: true` containing the `PaymentRequired` data.\n\n**Mechanism**: Tool result with `isError: true`, `structuredContent`, and `content` fields  \n**Data Format**: `PaymentRequired` schema\n\n### Server Requirements\n\nServers MUST provide the `PaymentRequired` in both formats:\n\n1. **`structuredContent`** (REQUIRED): Direct `PaymentRequired` object\n2. **`content[0].text`** (REQUIRED): JSON-encoded string of the same `PaymentRequired` object",
           "sha256": "acde9be5edae8170ff1785484202c99fb6f49c44b8d2f85f03e3251ec9ec025b",
           "file": "specs/transports-v2/mcp.md",
-          "snapshot": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+          "snapshot": "06279b235a501893a82f545719de3f7ff8a5498a",
           "lines": [
             18,
             28
           ],
-          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/transports-v2/mcp.md#L18-L28"
+          "url": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/transports-v2/mcp.md#L18-L28"
         },
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
       },

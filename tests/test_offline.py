@@ -1045,6 +1045,16 @@ class Extensions(unittest.TestCase):
                 self.assertTrue(entry["control"](), name)
                 self.assertTrue(entry["faulty"](), name)
 
+    def test_builder_code_reads_the_echo_where_the_specification_puts_it(self):
+        """Since the snapshot of 28 December 2026 the echoed code stands under `info`, as the declared one does."""
+        from x402conf import extensions as X
+        said = {"builder-code": {"info": {"a": "my_app"}}}
+        self.assertEqual(X.check_builder(said, {"builder-code": {"info": {"a": "my_app", "s": "my_client"}}}), [])
+        self.assertEqual(X.check_builder(said, {"builder-code": {"info": {"a": "other_app"}}}), ["extension_echo_mismatch"])
+        self.assertEqual(X.check_builder({}, {"builder-code": {"info": {"a": "my_app"}}}), ["extension_echo_mismatch"])
+        self.assertEqual(X.check_builder(said, {"builder-code": {"info": {"s": "my_client"}}}), [], "no app code was echoed")
+        self.assertEqual(X.check_builder({}, {"builder-code": {"a": "my_app"}}), [], "the old place is no echo any more")
+
     def test_receipt_vectors_independent(self):
         """The offer and receipt digests come from the fixture, not from this package's signer."""
         from x402conf import eip712
@@ -1077,8 +1087,8 @@ class Extensions(unittest.TestCase):
         self.assertTrue(X.anchor_holds({
             "spec_file": "specs/extensions/extension-offer-and-receipt.md",
             "upstream_commit": X.SNAPSHOT,
-            "line_start": 371,
-            "line_end": 371,
+            "line_start": 374,
+            "line_end": 374,
             "quoted_text_sha256": "ce6b6e0c403b119770434cfb7d8947f9537087d25ebbb54a360499ababf82bed",
         }))
 

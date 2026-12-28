@@ -7,7 +7,10 @@ SHA-256. --check --offline compares that hash to the vendored snapshot under
 docs/spec-snapshots/<commit>/. It does not use the network.
 
 --drift COMMIT lists the normative ids whose anchored lines differ in the
-snapshot of COMMIT. --crosswalk usenix-2026 --check requires every facilitator
+snapshot of COMMIT. --drift NAME --from DIR reads a checkout of upstream instead
+(XC-260; .github/workflows/spec-drift.yml runs it each week): it lists the ids
+whose quoted text stands nowhere in the same file any more, so text that only
+moved isn't named, and a file that is gone is. --crosswalk usenix-2026 --check requires every facilitator
 check (an id that starts with F) to map to zero or more rules, and requires
 SR1-SR8 and Server-SR1-SR2 each to be mapped or named as a gap with a task id.
 """
@@ -56,7 +59,17 @@ def load_checks(root: str) -> list[dict]:
     checks = data.get("checks")
     if not isinstance(checks, list):
         raise ValueError("docs/check-ids.json has no checks list")
-    return checks
+    return checks + extension_quotes(root)
+
+
+def extension_quotes(root: str) -> list[dict]:
+    """The quotes of src/x402conf/extensions.py: no checks of the catalogue, and they move with the snapshot all the same."""
+    path = os.path.join(root, "src", "x402conf", "extensions.py")
+    if not os.path.isfile(path):
+        return []
+    sys.path.insert(0, os.path.join(root, "src"))
+    from x402conf.extensions import EXTENSIONS  # noqa: PLC0415 - the tool runs without the package where there is none
+    return [{"id": f"extension {name}", "profile": "normative", "anchor": e["anchor"]} for name, e in EXTENSIONS.items()]
 
 
 def offline_problems(root: str) -> list[str]:
@@ -88,6 +101,25 @@ def drifted(root: str, commit: str) -> list[str]:
         other = dict(anchor)
         other["upstream_commit"] = commit
         if anchored_text(root, other) != current:
+            changed.append(check["id"])
+    return changed
+
+
+def drifted_from(root: str, upstream: str) -> list[str]:
+    """The normative ids whose quoted text stands nowhere in the same file of a checkout of upstream."""
+    changed: list[str] = []
+    for check in load_checks(root):
+        if check.get("profile") != "normative":
+            continue
+        anchor = check["anchor"]
+        want = anchored_text(root, anchor).splitlines()
+        try:
+            with open(os.path.join(upstream, anchor["spec_file"]), encoding="utf-8") as f:
+                there = f.read().splitlines()
+        except FileNotFoundError:
+            changed.append(check["id"])
+            continue
+        if not any(there[i:i + len(want)] == want for i in range(len(there) - len(want) + 1)):
             changed.append(check["id"])
     return changed
 
@@ -125,6 +157,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--check", action="store_true")
     p.add_argument("--offline", action="store_true")
     p.add_argument("--drift", default="", metavar="COMMIT")
+    p.add_argument("--from", dest="upstream", default="", metavar="DIR", help="with --drift: a checkout of upstream")
     p.add_argument("--crosswalk", default="")
     p.add_argument("--root", default=".")
     args = p.parse_args(argv)
@@ -132,7 +165,15 @@ def main(argv: list[str] | None = None) -> int:
     problems: list[str] = []
     if args.check and args.offline:
         problems.extend(offline_problems(root))
-    if args.drift:
+    if args.upstream and not args.drift:
+        p.error("--from goes with --drift")
+    if args.upstream:
+        if not os.path.isdir(os.path.join(args.upstream, "specs")):
+            print(f"{args.upstream} is no checkout of upstream: it has no folder specs")
+            return 1
+        ids = drifted_from(root, args.upstream)
+        print(f"{len(ids)} quoted passage(s) stand no more in upstream {args.drift}: {' '.join(ids) or 'none'}")
+    elif args.drift:
         for cid in drifted(root, args.drift):
             print(cid)
     if args.crosswalk:

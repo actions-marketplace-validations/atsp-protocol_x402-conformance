@@ -135,8 +135,12 @@ describe("MCP server over stdio", () => {
   test("explain returns the spec anchor for a check", async () => {
     const r: any = await explainCheck("S0");
     assert.equal(r.data.anchor?.spec_file, "specs/x402-specification-v2.md");
-    assert.equal(r.data.anchor?.line_start, 439);
-    assert.match(r.text, /Spec anchor: specs\/x402-specification-v2\.md lines 439-441/);
+    // the lines move with each new snapshot, so they are read where they are registered, and the text there has to be the quote
+    const ours = (file: string) => readFileSync(new URL(`../../../../${file}`, import.meta.url), "utf8");
+    const want = JSON.parse(ours("docs/check-ids.json")).checks.find((c: any) => c.id === "S0").anchor;
+    assert.deepEqual([r.data.anchor?.line_start, r.data.anchor?.line_end], [want.line_start, want.line_end]);
+    assert.ok(r.text.includes(`Spec anchor: specs/x402-specification-v2.md lines ${want.line_start}-${want.line_end}`), r.text);
+    assert.match(ours(`docs/spec-snapshots/${want.upstream_commit}/${want.spec_file}`).split("\n")[want.line_start - 1], /7\.3 GET \/supported/);
     assert.equal((await explainCheck("R14") as any).data.anchor, null);
   });
 

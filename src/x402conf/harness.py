@@ -370,7 +370,7 @@ DEAD_PAY_TO = {
 # Addresses the specification itself prints as payTo in its examples: whoever copies one is paid into somebody else's address,
 # and nothing fails. Each stands here with the page of the pinned snapshot that prints it. The same list as
 # SPEC_EXAMPLE_PAY_TO in ts/src/resource.ts.
-_SPEC_SNAPSHOT = "docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/"
+_SPEC_SNAPSHOT = "docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/"
 SPEC_EXAMPLE_PAY_TO = {
     "eip155": {"0x209693bc6afc0c5328ba36faf03c514ef312287c": _SPEC_SNAPSHOT + "x402-specification-v2.md"},
     "solana": {"2wKupLR9q6wXYppw8Gr2NvWxKBUqm4PPJKkQfoxHDBg4": _SPEC_SNAPSHOT + "schemes/exact/scheme_exact_svm.md"},
@@ -1181,8 +1181,9 @@ F16_REASONS = frozenset({"unsupported_scheme", "invalid_network"})   # what V2 9
 SPEC9_CODES = frozenset({
     "insufficient_funds", "invalid_exact_evm_payload_authorization_valid_after",
     "invalid_exact_evm_payload_authorization_valid_before", "invalid_exact_evm_payload_authorization_value_mismatch",
-    "invalid_exact_evm_payload_signature", "invalid_exact_evm_payload_recipient_mismatch", "invalid_network",
-    "invalid_payload", "invalid_payment_requirements", "invalid_scheme", "unsupported_scheme", "invalid_x402_version",
+    "invalid_exact_evm_payload_signature", "invalid_exact_evm_payload_recipient_mismatch",
+    "invalid_exact_evm_facilitator_insufficient_balance", "invalid_network", "invalid_payload",
+    "invalid_payment_requirements", "invalid_scheme", "unsupported_scheme", "invalid_x402_version",
     "invalid_transaction_state", "unexpected_verify_error", "unexpected_settle_error", "settlement_pending"})
 NEEDS_CREDENTIALS = "needs credentials: the facilitator answered 401 or 403 before the body"
 NO_SUCH_PATH = "no such path: the facilitator answered 404 or 405"
