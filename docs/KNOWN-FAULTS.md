@@ -2,7 +2,7 @@
 
 Generated from [known-faults.json](known-faults.json) by `python3 tools/known_faults.py`; do not edit.
 
-Version 2 of the list, 2026-12-28. It holds the suite's own faults that were found after a
+Version 3 of the list, 2026-12-28. It holds the suite's own faults that were found after a
 release was out: a check that fails sound software, a check that lets something pass, advice that was wrong. A
 fault in somebody else's software is never in it. [LESSONS.md](LESSONS.md) says how faults of ours were found and
 what holds them now.
@@ -18,13 +18,18 @@ changes by any of it.
 
 ## 2.2.1
 
-No fault of 2.2.1 is known that is not mended in it.
+- **K98**, `R18`: false alarm, mended in the repository, and in no release yet. R18 failed a shop that keeps an unsure payment open with another status than 409. The answer to /settle was lost, the shop asks again, hears "duplicate", refuses, names the payment and offers nothing new. That is right behind 503 or 425 too: the specification names no status for it.
+  - Beside a failed line: If your shop refused with a status other than 402, named the payment, offered nothing new in the payment header, nothing was charged twice, and the line names no other case, this red line can be left as it is: do not serve to make it green.
+  - In 2.1.0, 2.2.0, 2.2.1; the releases before 2.1.0 were not looked at. XC-458, shown by `ts/test/duplicate-word.test.ts`: R18 passes a shop that keeps such a payment open with another status: named, nothing offered anew, /settle asked again
 
 ## 2.2.0
 
 - **K97**, `C2`: false alarm, mended in 2.2.1. A client that signs nothing because one offer in the list has a broken price, such as the amount abc, was failed for ignoring an offer that it could pay. The stock x402 client does that unless its spend controls name the token. No clause asks a client to pay from such a list.
   - Beside a failed line: If the reason is "a payable offer within policy was ignored" and client_error speaks of an invalid amount, this red line can be left as it is until you have run the release that mends it: it says nothing about your client.
   - In 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0. XC-154, shown by `ts/test/client-offers.test.ts`: C2 beside a broken price: the stock client out of the box signs nothing, pays when asked again without it, and passes
+- **K98**, `R18`: false alarm, mended in the repository, and in no release yet. R18 failed a shop that keeps an unsure payment open with another status than 409. The answer to /settle was lost, the shop asks again, hears "duplicate", refuses, names the payment and offers nothing new. That is right behind 503 or 425 too: the specification names no status for it.
+  - Beside a failed line: If your shop refused with a status other than 402, named the payment, offered nothing new in the payment header, nothing was charged twice, and the line names no other case, this red line can be left as it is: do not serve to make it green.
+  - In 2.1.0, 2.2.0, 2.2.1; the releases before 2.1.0 were not looked at. XC-458, shown by `ts/test/duplicate-word.test.ts`: R18 passes a shop that keeps such a payment open with another status: named, nothing offered anew, /settle asked again
 
 ## 2.1.0
 
@@ -260,6 +265,9 @@ No fault of 2.2.1 is known that is not mended in it.
 - **K97**, `C2`: false alarm, mended in 2.2.1. A client that signs nothing because one offer in the list has a broken price, such as the amount abc, was failed for ignoring an offer that it could pay. The stock x402 client does that unless its spend controls name the token. No clause asks a client to pay from such a list.
   - Beside a failed line: If the reason is "a payable offer within policy was ignored" and client_error speaks of an invalid amount, this red line can be left as it is until you have run the release that mends it: it says nothing about your client.
   - In 1.7.1, 1.7.2, 1.8.0, 2.0.0, 2.1.0, 2.2.0. XC-154, shown by `ts/test/client-offers.test.ts`: C2 beside a broken price: the stock client out of the box signs nothing, pays when asked again without it, and passes
+- **K98**, `R18`: false alarm, mended in the repository, and in no release yet. R18 failed a shop that keeps an unsure payment open with another status than 409. The answer to /settle was lost, the shop asks again, hears "duplicate", refuses, names the payment and offers nothing new. That is right behind 503 or 425 too: the specification names no status for it.
+  - Beside a failed line: If your shop refused with a status other than 402, named the payment, offered nothing new in the payment header, nothing was charged twice, and the line names no other case, this red line can be left as it is: do not serve to make it green.
+  - In 2.1.0, 2.2.0, 2.2.1; the releases before 2.1.0 were not looked at. XC-458, shown by `ts/test/duplicate-word.test.ts`: R18 passes a shop that keeps such a payment open with another status: named, nothing offered anew, /settle asked again
 
 ## 2.0.0
 

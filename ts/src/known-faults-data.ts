@@ -1,11 +1,9 @@
 // written by tools/known_faults.py from docs/known-faults.json: the list as it was at release (XC-479)
 export const DATA: unknown = {
  "schema": "x402-conformance.known-faults/1",
- "version": 2,
+ "version": 3,
  "date": "2026-12-28",
- "none_known": [
-  "2.2.1"
- ],
+ "none_known": [],
  "entries": [
   {
    "id": "K1",
@@ -2618,6 +2616,31 @@ export const DATA: unknown = {
     {
      "file": "ts/test/client-offers.test.ts",
      "name": "C2 beside a broken price: the stock client out of the box signs nothing, pays when asked again without it, and passes"
+    }
+   ]
+  },
+  {
+   "id": "K98",
+   "releases": [
+    "2.1.0",
+    "2.2.0",
+    "2.2.1"
+   ],
+   "releases_note": "the releases before 2.1.0 were not looked at",
+   "kind": "false alarm",
+   "where": [
+    "R18"
+   ],
+   "wrong": "R18 failed a shop that keeps an unsure payment open with another status than 409. The answer to /settle was lost, the shop asks again, hears \"duplicate\", refuses, names the payment and offers nothing new. That is right behind 503 or 425 too: the specification names no status for it.",
+   "beside": [
+    "fail"
+   ],
+   "sentence": "If your shop refused with a status other than 402, named the payment, offered nothing new in the payment header, nothing was charged twice, and the line names no other case, this red line can be left as it is: do not serve to make it green.",
+   "task": "XC-458",
+   "tests": [
+    {
+     "file": "ts/test/duplicate-word.test.ts",
+     "name": "R18 passes a shop that keeps such a payment open with another status: named, nothing offered anew, /settle asked again"
     }
    ]
   }

@@ -8,7 +8,9 @@ and the copy that each package carries.
 
 After each release, a fault of the suite's own that is found in it gets an entry, and the file the next `version` and the
 day as its `date`. An entry needs a test that shows the fault, says plainly what the line in front of a reader is worth, and
-names nobody else's software. A release that no entry speaks of stands in `none_known`, or the list says nothing of it."""
+names nobody else's software. A release that no entry speaks of stands in `none_known`, or the list says nothing of it.
+An entry comes as soon as its mend is in this tree. It has no `mended_in` until a release carries the mend, and the page
+says so; the tree of that release can't pass without it."""
 from __future__ import annotations
 
 import datetime
@@ -27,8 +29,8 @@ from x402conf import __version__, known_faults  # noqa: E402
 DATA, PAGE = "docs/known-faults.json", "docs/KNOWN-FAULTS.md"
 PYTHON, NODE = "src/x402conf/fixtures/known-faults.json", "ts/src/known-faults-data.ts"
 KINDS = ("false alarm", "let pass", "wrong advice", "exit code", "other")
-MEMBERS = ("id", "releases", "kind", "where", "wrong", "mended_in", "task", "tests")
-OPTIONAL = ("releases_note", "only_in", "beside", "sentence")
+MEMBERS = ("id", "releases", "kind", "where", "wrong", "task", "tests")
+OPTIONAL = ("mended_in", "releases_note", "only_in", "beside", "sentence")
 LINES = {"pass": "a passed", "fail": "a failed", "unsupported": "an unsupported"}
 PROGRAMS = {"x402conf": "the Python command", "x402conf-svm": "the Node command"}
 UNCLAIMED = " is not claimed as done, so it mended nothing yet"
@@ -46,9 +48,12 @@ def _of_an_entry(root: Path, e: dict[str, Any], ids: set[str], claimed: set[str]
         return said
     if e["kind"] not in KINDS:
         said.append(f"its kind is one of: {', '.join(KINDS)}")
-    said += [f"{r} is no release of the change log" for r in (*e["releases"], e["mended_in"]) if r not in out_there]
-    if any(_number(e["mended_in"]) <= _number(r) for r in e["releases"]):
+    mended = [e["mended_in"]] if "mended_in" in e else []
+    said += [f"{r} is no release of the change log" for r in (*e["releases"], *mended) if r not in out_there]
+    if any(_number(m) <= _number(r) for m in mended for r in e["releases"]):
         said.append("the release that mends it is later than those that have it")
+    if not mended and __version__ not in e["releases"]:
+        said.append(f"it names no release that mends it, and {__version__} is not among those that have it")
     if e["task"] not in claimed:
         said.append(f"{e['task']}{UNCLAIMED}")
     said += [f"the catalogue has no check {w}" for w in e["where"] if lessons.CHECK.fullmatch(w) and w not in ids]
@@ -94,7 +99,8 @@ def problems(root: Path, data: Any) -> list[str]:
 def _entry(e: dict[str, Any]) -> list[str]:
     one = f" Only in {PROGRAMS[e['only_in']]}." if "only_in" in e else ""
     where = ", ".join(f"`{w}`" for w in e["where"])
-    out = [f"**{e['id']}**, {where}: {e['kind']}, mended in {e['mended_in']}. {e['wrong']}{one}"]
+    mended = f"mended in {e['mended_in']}" if "mended_in" in e else "mended in the repository, and in no release yet"
+    out = [f"**{e['id']}**, {where}: {e['kind']}, {mended}. {e['wrong']}{one}"]
     if "sentence" in e:
         out.append(f"  - Beside {' or '.join(LINES[b] for b in e['beside'])} line: {e['sentence']}")
     return out
