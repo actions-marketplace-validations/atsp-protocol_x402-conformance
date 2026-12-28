@@ -273,10 +273,16 @@ def command(*args: str, before: str = "") -> subprocess.CompletedProcess[str]:
     return subprocess.run([sys.executable, "-c", code, *args], env=ENV, cwd=ROOT, capture_output=True, text=True, timeout=300)
 
 
+# As in a release of which no fault is known: where one is, a report tells it in lines of its own (tests/test_known_faults.py)
+NONE_KNOWN = ("from dataclasses import replace\nfrom x402conf import __version__, known_faults as K\n"
+              "_none = replace(K.packaged(), entries=(), none_known=(__version__,))\nK.packaged = lambda: _none")
+
+
 class Report(Served):
     """`x402conf report`: what it prints, and the two files that other programs read."""
 
-    def made(self, *paths: str, server: Mapping[str, Any] | None = None) -> tuple[Said, dict[str, Any], ET.Element]:
+    def made(self, *paths: str, server: Mapping[str, Any] | None = None, before: str = ""
+             ) -> tuple[Said, dict[str, Any], ET.Element]:
         """(what `report` said, its SARIF run, its JUnit root) of a folder with the results of these addresses."""
         with tempfile.TemporaryDirectory() as d:
             if paths:
@@ -287,7 +293,7 @@ class Report(Served):
                 with open(os.path.join(d, "resource-server.json"), "w", encoding="utf-8") as f:
                     json.dump(server, f)
             s, j = os.path.join(d, "x.sarif"), os.path.join(d, "junit.xml")
-            r = command("report", "--dir", d, "--sarif", s, "--junit", j, "--fail-on-error")
+            r = command("report", "--dir", d, "--sarif", s, "--junit", j, "--fail-on-error", before=before)
             with open(s, encoding="utf-8") as f:
                 return Said(r.returncode, r.stdout, r.stderr), json.load(f)["runs"][0], ET.parse(j).getroot()
 
@@ -311,7 +317,7 @@ class Report(Served):
         self.assertEqual(junit.get("failures"), "0")
 
     def test_without_a_warning_the_outputs_are_as_they_were(self) -> None:
-        said, sarif, junit = self.made("/sound")
+        said, sarif, junit = self.made("/sound", before=NONE_KNOWN)
         self.assertEqual((said.lines, list(said.doc)), ([], ["checks", "failed", "failed_ids"]))
         self.assertEqual((sarif["results"], list(junit.iter("system-out"))), ([], []))
 

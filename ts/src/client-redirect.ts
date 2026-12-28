@@ -108,7 +108,7 @@ export async function checkClientRedirect(client: RedirectClient, url: string, d
       return na({ ...detail, reason: "the client is declared not to sign x402 payments (signsPayments: false) and sent "
         + "no paid request, so there is no redirect to grade" });
     }
-    return res(false, { ...detail, error: "the client sent no paid request (no PAYMENT-SIGNATURE), so nothing was graded" });
+    return { check: C7, pass: false, status: "unsupported", detail: { ...detail, reason: "the client sent no paid request (no PAYMENT-SIGNATURE), so nothing was graded" } };
   }
   if (opts.sameOrigin) return na({ ...detail, reason: "the redirect went to the same origin, which C7 does not grade" });
   const leaked = landings.find((l) => l.origin === secondOrigin && l.payment_signature);

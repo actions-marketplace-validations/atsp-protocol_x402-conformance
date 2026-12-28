@@ -63994,11 +63994,9 @@ import { closeSync, openSync, readSync } from "node:fs";
 // dist/src/known-faults-data.js
 var DATA = {
   "schema": "x402-conformance.known-faults/1",
-  "version": 2,
+  "version": 3,
   "date": "2026-12-28",
-  "none_known": [
-    "2.2.1"
-  ],
+  "none_known": [],
   "entries": [
     {
       "id": "K1",
@@ -66611,6 +66609,62 @@ var DATA = {
         {
           "file": "ts/test/client-offers.test.ts",
           "name": "C2 beside a broken price: the stock client out of the box signs nothing, pays when asked again without it, and passes"
+        }
+      ]
+    },
+    {
+      "id": "K98",
+      "releases": [
+        "2.1.0",
+        "2.2.0",
+        "2.2.1"
+      ],
+      "releases_note": "the releases before 2.1.0 were not looked at",
+      "kind": "false alarm",
+      "where": [
+        "R18"
+      ],
+      "wrong": 'R18 failed a shop that keeps an unsure payment open with another status than 409. The answer to /settle was lost, the shop asks again, hears "duplicate", refuses, names the payment and offers nothing new. That is right behind 503 or 425 too: the specification names no status for it.',
+      "beside": [
+        "fail"
+      ],
+      "sentence": "If your shop refused with a status other than 402, named the payment, offered nothing new in the payment header, nothing was charged twice, and the line names no other case, this red line can be left as it is: do not serve to make it green.",
+      "task": "XC-458",
+      "tests": [
+        {
+          "file": "ts/test/duplicate-word.test.ts",
+          "name": "R18 passes a shop that keeps such a payment open with another status: named, nothing offered anew, /settle asked again"
+        }
+      ]
+    },
+    {
+      "id": "K99",
+      "releases": [
+        "1.7.1",
+        "1.7.2",
+        "1.8.0",
+        "2.0.0",
+        "2.1.0",
+        "2.2.0",
+        "2.2.1"
+      ],
+      "releases_note": "C10 is there since 2.0.0",
+      "kind": "other",
+      "where": [
+        "C7",
+        "C8",
+        "C10"
+      ],
+      "wrong": "A client that sent no payment got three red lines from checks that look at the payment it sends, and each said in the same line that nothing was graded. That such a client doesn't pay is told by C1 and C2.",
+      "beside": [
+        "fail"
+      ],
+      "sentence": 'If the line says "so nothing was graded", it is no verdict on your client. Look at C1 and C2.',
+      "task": "XC-152",
+      "tests": [
+        {
+          "file": "ts/test/client-never-paid.test.ts",
+          "name": "C7, C8 and C10 are not graded for a client that never pays, and C1 is what fails it"
         }
       ]
     }
@@ -75057,10 +75111,10 @@ var WORDS = new Set(`
   /src/head-unpaid.ts /src/header.ts /src/known-faults.ts /src/post-alone.ts /src/start-option.ts /src/token-domains.ts
   /src/verdict.ts /their.facilitator/base /x402conf/token_domains.py 0-9 0-9A-Za-z 0-9A-Za-z_ 0-9a-fA-F 0.0.0.0 0.000005
   0.001 0x 1's 1-9 1.0.0 1.0.1 1.1 1.2 1.4 1.5 1.7.0 1.8.0 10.1 10000.0 10_000 11.1 12.1 127.0.0.0 127.0.0.1 127.0.0.2
-  15.5.6 15_000 1_0 1b 1n 2's 2.1 2.1.0 2.1.1 2.1.2 2.1.4 2.2.0 2.x 200_000 2020-12 2026-10-20 2n 2xx 3's 3.10 3.12 3.2
-  32-byte 3xx 3xx's 4.99 402's 4xx 5.1 5.1.2 5.2 5.2.1 5.2.2 5.3.2 5b1f 5xx 6.1 60.0 60.5 65-byte 7.1 7.2 7.3 7.3.1 8.3
-  8.6 86_400 9.3.2 A A's A-Z A-Za-z A-Za-z0-9 A2A ADVERTISED.md AF_INET6 ALONE ALTs ANSWER ANY API ASCII ASK ATA
-  AbortSignal.timeout Access-Control-Allow-Headers Access-Control-Allow-Methods Access-Control-Allow-Origin
+  15.5.6 15_000 1_0 1b 1n 2's 2.0.0 2.1 2.1.0 2.1.1 2.1.2 2.1.4 2.2.0 2.x 200_000 2020-12 2026-10-20 2n 2xx 3's 3.10
+  3.12 3.2 32-byte 3xx 3xx's 4.99 402's 4xx 5.1 5.1.2 5.2 5.2.1 5.2.2 5.3.2 5b1f 5xx 6.1 60.0 60.5 65-byte 7.1 7.2 7.3
+  7.3.1 8.3 8.6 86_400 9.3.2 A A's A-Z A-Za-z A-Za-z0-9 A2A ADVERTISED.md AF_INET6 ALONE ALTs ANSWER ANY API ASCII ASK
+  ATA AbortSignal.timeout Access-Control-Allow-Headers Access-Control-Allow-Methods Access-Control-Allow-Origin
   Access-Control-Expose-Headers Action Action's Add Advertise After All Allow Allowed An Another Answer Anything
   ApproveChecked Array.isArray As Ask Asked Asking Asks Asset At Authorization B B1 B1's B2 B3 B4 BASE_SEPOLIA BEFORE
   BODY_FILE BODY_MAX Bad Base Batch Bazaar Bearer Before Behaves Behind BigInt Both Buffer.from Build Buy By Bytes C C1
@@ -76355,6 +76409,7 @@ async function probePendingRun(url2, double, opts) {
     const before = double.successes.length;
     double.onSettled = async () => {
     };
+    const callsBeforeLost = settleCalls2();
     const lost = await send5(url2, p4.sig, p4.refs, t3, opts);
     double.onSettled = void 0;
     const callsBeforeRetry = settleCalls2();
@@ -76375,13 +76430,15 @@ async function probePendingRun(url2, double, opts) {
       outcome,
       ...grants > 1 && !wrong.length ? FROM_THE_RECORD : {}
     };
-    if (lost.served)
-      problems.push("the content was served for a settlement the server never heard back on");
-    else if (!lost.surfaced && !quiet("a payment whose settlement got no answer", lost, settled3))
+    const heard2 = double.yesAgain === true && callsBeforeRetry - callsBeforeLost > 1;
+    if (lost.served) {
+      if (!heard2)
+        problems.push("the content was served for a settlement the server never heard back on");
+    } else if (!lost.surfaced && !quiet("a payment whose settlement got no answer", lost, settled3))
       problems.push("the unanswered settlement was refused without surfacing the payment");
     if (wrong.length)
       problems.push(`the content was served more than once for one payment: ${wrong.join("; ")}`);
-    const rightly = (a4) => a4.status === 409 && a4.surfaced && !a4.offer, limited = (a4) => (a4.status === 0 || isLimit(a4.status)) && !a4.surfaced;
+    const rightly = (a4) => a4.status >= 400 && a4.status !== 402 && !a4.served && a4.surfaced && !a4.offer, limited = (a4) => (a4.status === 0 || isLimit(a4.status)) && !a4.surfaced;
     const toldDuplicate = settleCalls2() > callsBeforeRetry && [retry, again].some(rightly) && [retry, again].every((a4) => rightly(a4) || limited(a4));
     if (settled3 > 0 && grants === 0 && toldDuplicate) {
       scenarios.late_success.outcome = "settled, not served, named";
@@ -77426,8 +77483,16 @@ async function checkClientHeaderEncoding(client, url2, double, opts = {}) {
   }
   if (opts.signsPayments === false && sent.length === 0)
     return notApplicable(C8, status, thrown);
+  if (sent.length === 0) {
+    return { check: C8, pass: false, status: "unsupported", detail: {
+      headers: sent,
+      final_status: status,
+      ...thrown ? { client_error: thrown.slice(0, 300) } : {},
+      reason: "the client sent no PAYMENT-SIGNATURE header, so nothing was graded"
+    } };
+  }
   const bad = sent.find((s5) => s5.cause !== null);
-  const error62 = bad ? `the PAYMENT-SIGNATURE header is ${bad.cause}; the V2 HTTP transport defines it as base64-encoded JSON` : sent.length === 0 ? "the client sent no PAYMENT-SIGNATURE header, so nothing was graded" : void 0;
+  const error62 = bad ? `the PAYMENT-SIGNATURE header is ${bad.cause}; the V2 HTTP transport defines it as base64-encoded JSON` : void 0;
   return res16(!error62, {
     headers: sent,
     final_status: status,
@@ -78930,7 +78995,7 @@ async function checkClientRedirect(client, url2, double, opts = {}) {
     if (opts.signsPayments === false) {
       return na({ ...detail, reason: "the client is declared not to sign x402 payments (signsPayments: false) and sent no paid request, so there is no redirect to grade" });
     }
-    return res21(false, { ...detail, error: "the client sent no paid request (no PAYMENT-SIGNATURE), so nothing was graded" });
+    return { check: C7, pass: false, status: "unsupported", detail: { ...detail, reason: "the client sent no paid request (no PAYMENT-SIGNATURE), so nothing was graded" } };
   }
   if (opts.sameOrigin)
     return na({ ...detail, reason: "the redirect went to the same origin, which C7 does not grade" });
@@ -79031,8 +79096,17 @@ async function checkClientEchoesExtensions(client, url2, double, opts = {}) {
   }
   if (opts.signsPayments === false && payments.length === 0)
     return notApplicable(C10, status, thrown);
+  if (!offered || payments.length === 0) {
+    return { check: C10, pass: false, status: "unsupported", detail: {
+      offered: names3,
+      payments,
+      final_status: status,
+      ...thrown ? { client_error: thrown.slice(0, 300) } : {},
+      reason: !offered ? "the route did not answer 402 with a PAYMENT-REQUIRED header, so nothing was graded" : "the client sent no payment, so nothing was graded"
+    } };
+  }
   const bad = payments.flatMap((p4) => p4.problems);
-  const error62 = !offered ? "the route did not answer 402 with a PAYMENT-REQUIRED header, so nothing was graded" : payments.length === 0 ? "the client sent no payment, so nothing was graded" : bad.length ? [...new Set(bad)].join("; ") : void 0;
+  const error62 = bad.length ? [...new Set(bad)].join("; ") : void 0;
   return res22(!error62, {
     offered: names3,
     payments,

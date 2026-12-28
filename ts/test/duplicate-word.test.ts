@@ -132,6 +132,61 @@ test("R18 still fails one that answers 402, never asked again, offers anew or na
   }
 });
 
+test("R18 passes a shop that keeps such a payment open with another status: named, nothing offered anew, /settle asked again", async () => {
+  // The spec names no status, and our own fix text doesn't either: a 503 with Retry-After says "send the same one again" as well as a 409.
+  // One thing changed at a time; what a buyer can't use, or could pay twice by, stays red behind every status.
+  for (const status of [503, 425, 409, 500]) for (const wrong of ["none", "its terms in the body", "names nothing", "offers anew", "never asked"]) {
+    const d = await startDouble(0), s = await startHardenedServer(d.url, BASE_SEPOLIA);
+    let lost = "", ref = "", offered = "";
+    const front = http.createServer(async (q, r) => {
+      const sig = String(q.headers["payment-signature"] ?? "");
+      const open = (named: string) => {
+        r.writeHead(status, { "content-type": "application/json", "retry-after": "2", ...(wrong === "offers anew" ? { "payment-required": offered } : {}) });
+        r.end(JSON.stringify(wrong === "names nothing" ? { error: "try later" } : { error: "not confirmed; send the same payment again", payment: named,
+          ...(wrong === "its terms in the body" ? JSON.parse(Buffer.from(offered, "base64").toString()) : {}) }));
+      };
+      if (wrong === "never asked" && sig && sig === lost) return open(ref);
+      const hooked = Boolean(d.onSettled), a = await fetch(s.url, { headers: sig ? { "PAYMENT-SIGNATURE": sig } : {} }), body = await a.text();
+      if (a.headers.has("payment-required")) offered = a.headers.get("payment-required")!;
+      if (hooked && sig) { lost = sig; ref = JSON.parse(body).payment; }
+      else if (sig && sig === lost && a.status === 409) return open(ref);
+      const headers: Record<string, string> = { "content-type": "application/json" };
+      for (const h of ["payment-required", "payment-response"]) if (a.headers.has(h)) headers[h] = a.headers.get(h)!;
+      r.writeHead(a.status, headers); r.end(body);
+    });
+    await new Promise<void>((ok) => front.listen(0, "127.0.0.1", ok));
+    try {
+      const [r] = await probePending(`http://127.0.0.1:${(front.address() as AddressInfo).port}/paid`, d, { network: BASE_SEPOLIA }), late = (r.detail as any).late_success;
+      const right = wrong === "none" || wrong === "its terms in the body";
+      assert.equal(r.pass, right, `${status}, ${wrong}: ${JSON.stringify(r)}`);
+      if (right) { assert.equal(late.outcome, "settled, not served, named"); assert.match(late.note, /your buyer has paid and has nothing yet/); }
+      else assert.match((r.detail as any).error, /settled, never served/, `${status}, ${wrong}`);
+    } finally { front.closeAllConnections(); front.close(); await s.close(); await d.close(); }
+  }
+});
+
+test("R18 takes the first answer for right when the shop asked /settle again at once and heard its yes, and never one it made up", async () => {
+  for (const [how, repeats, right] of [["asks again", true, true], ["makes it up", true, false], ["makes it up", false, false]] as const) {
+    const d = await startDouble(0);
+    d.yesAgain = repeats || undefined;
+    // between the shop and the payment service, as a shop's own client is: a dropped answer is asked for once more, or a yes is made up
+    const client = http.createServer(async (q, r) => {
+      let t = ""; try { for await (const c of q) t += c; } catch { return; }
+      const ask = () => fetch(d.url + q.url, { method: q.method, headers: { "content-type": "application/json" }, body: t || undefined }).then(async (a) => ({ status: a.status, body: await a.text() }));
+      const said = await ask().catch(() => how === "asks again" ? ask() : { status: 200, body: JSON.stringify({ success: true, transaction: `0x${"ab".repeat(32)}`, network: BASE_SEPOLIA, payer: JSON.parse(t).paymentPayload.payload.authorization.from }) });
+      r.writeHead(said.status, { "content-type": "application/json" }); r.end(said.body);
+    });
+    await new Promise<void>((ok) => client.listen(0, "127.0.0.1", ok));
+    const s = await startHardenedServer(`http://127.0.0.1:${(client.address() as AddressInfo).port}`, BASE_SEPOLIA);
+    try {
+      const [r] = await probePending(s.url, d, { network: BASE_SEPOLIA }), late = (r.detail as any).late_success;
+      assert.equal(late.lost.served, true, `${how}: ${JSON.stringify(late)}`);
+      assert.equal(r.pass, right, `${how}, ${repeats}: ${JSON.stringify(r)}`);
+      if (!right) assert.match((r.detail as any).error, /never heard back on/);
+    } finally { await s.close(); client.closeAllConnections(); client.close(); await d.close(); }
+  }
+});
+
 test("one payment is served once, whatever spelling, member order, method or route it comes back with", async () => {
   // Every later /settle says duplicate, and the chain does show the transfer: only the record can say that it was used.
   let paid: any, offer: any, moved = 0;

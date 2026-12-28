@@ -499,6 +499,16 @@
    "evidence": "not graded"
   },
   {
+   "reason": "the client sent no paid request (no PAYMENT-SIGNATURE), so nothing was graded",
+   "side": "unsupported",
+   "evidence": "not graded"
+  },
+  {
+   "reason": "the client sent no PAYMENT-SIGNATURE header, so nothing was graded",
+   "side": "unsupported",
+   "evidence": "not graded"
+  },
+  {
    "reason": "the second run ran past ${timeoutMs} ms and was ended here: that is no refusal of its own",
    "side": "unsupported",
    "evidence": "not graded"

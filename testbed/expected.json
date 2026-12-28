@@ -716,6 +716,28 @@
    ]
   },
   {
+   "id": "names-it-behind-503",
+   "group": "sound",
+   "kind": "seller",
+   "language": "JavaScript",
+   "file": "sellers/names-it-behind-503.mjs",
+   "shows": "On 'duplicate' it names the payment behind a 503 and serves nothing.",
+   "source": {
+    "from": [
+     "the stand-in's book"
+    ],
+    "says": "Every story in which money gets lost is played against it, and the book of the stand-in, which writes down each transfer, shows no goods without money, no second charge and nobody who paid and was sent away.",
+    "red": {}
+   },
+   "expect": {
+    "book": {}
+   },
+   "since": "2.2.1",
+   "covers": [
+    "K98"
+   ]
+  },
+  {
    "id": "offers-no-extras",
    "group": "sound",
    "kind": "seller",

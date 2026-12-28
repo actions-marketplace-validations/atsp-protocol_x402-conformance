@@ -99,10 +99,14 @@ export async function checkClientEchoesExtensions(client: EchoClient, url: strin
       reason: "the offer carries no extension, so there is nothing for the client to send back" } };
   }
   if (opts.signsPayments === false && payments.length === 0) return notApplicable(C10, status, thrown);
+  if (!offered || payments.length === 0) {
+    return { check: C10, pass: false, status: "unsupported", detail: { offered: names, payments, final_status: status,
+      ...(thrown ? { client_error: thrown.slice(0, 300) } : {}),
+      reason: !offered ? "the route did not answer 402 with a PAYMENT-REQUIRED header, so nothing was graded"
+        : "the client sent no payment, so nothing was graded" } };
+  }
   const bad = payments.flatMap((p) => p.problems);
-  const error = !offered ? "the route did not answer 402 with a PAYMENT-REQUIRED header, so nothing was graded"
-    : payments.length === 0 ? "the client sent no payment, so nothing was graded"
-      : bad.length ? [...new Set(bad)].join("; ") : undefined;
+  const error = bad.length ? [...new Set(bad)].join("; ") : undefined;
   return res(!error, { offered: names, payments, final_status: status, ...(thrown ? { client_error: thrown.slice(0, 300) } : {}),
     ...(error ? { error } : {}) });
 }

@@ -52,7 +52,7 @@ class File(unittest.TestCase):
         import known_faults  # noqa: PLC0415  so that the runs below are red for their own reason without it
         data = json.loads(DATA.read_text(encoding="utf-8"))
         for release in ("2.1.0", "2.2.0"):
-            mended = [e for e in data["entries"] if e["mended_in"] == release]
+            mended = [e for e in data["entries"] if e.get("mended_in") == release]
             parts = [b for b in bullets(section(release)) if NAMED.match(b)]
             self.assertGreaterEqual(len(parts), 2, release)
             for part in parts:
@@ -66,7 +66,7 @@ class File(unittest.TestCase):
                     check, task = found.groups()
                     self.assertTrue([e for e in mended if check in e["where"] and e["kind"] == "false alarm"], (check, task))
         for e in data["entries"]:
-            self.assertTrue(e["releases"] and e["where"] and e["mended_in"], e["id"])
+            self.assertTrue(e["releases"] and e["where"] and (e.get("mended_in") or __version__ in e["releases"]), e["id"])
         # every fault of a released check or text that the lessons name is told to whoever runs that release
         lessons = json.loads((ROOT / "docs" / "lessons.json").read_text(encoding="utf-8"))["entries"]
         told = {e["task"] for e in data["entries"]}
@@ -86,6 +86,21 @@ class File(unittest.TestCase):
             self.assertTrue(any(why in p for p in said), (change, said))
         clash = {**data, "none_known": [data["entries"][0]["releases"][0]]}
         self.assertTrue(known_faults.problems(ROOT, clash), "a release can't have a fault and none")
+
+    def test_a_fault_whose_mend_no_release_carries_yet(self) -> None:
+        import known_faults  # noqa: PLC0415
+        data = json.loads(DATA.read_text(encoding="utf-8"))
+        entry = {k: v for k, v in data["entries"][1].items() if k != "mended_in"}
+        old = {**data, "entries": [data["entries"][0], entry, *data["entries"][2:]]}
+        # this tree's release doesn't have the fault, so the one that mended it is out and has to be named
+        self.assertTrue(any("names no release that mends it" in p for p in known_faults.problems(ROOT, old)))
+        entry["releases"] = [*entry["releases"], __version__]
+        said = known_faults.problems(ROOT, {**old, "none_known": []})
+        self.assertEqual([p for p in said if p.startswith(f"{entry['id']}:")], [])
+        for text in (known_faults.page(old), known_faults.notice(old, __version__)):
+            self.assertIn(f"**{entry['id']}**", text)
+            self.assertIn("mended in the repository, and in no release yet", text)
+        self.assertNotIn(f"No fault of {__version__} is known", known_faults.page(old))
 
     def test_a_missing_claim_stops_no_writing_and_keeps_the_check_red(self) -> None:
         import known_faults  # noqa: PLC0415
