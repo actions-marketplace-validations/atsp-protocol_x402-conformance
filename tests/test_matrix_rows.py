@@ -25,6 +25,7 @@ from matrix_rows import (  # noqa: E402
     labels_needed,
     own_text,
     problems,
+    readme_flag,
 )
 
 TOOL = os.path.join(ROOT, "tools", "matrix_rows.py")
@@ -698,6 +699,32 @@ class Freshness(unittest.TestCase):
         self.assertEqual(v["readme_badge"], "missing (flagged)")
         r = subprocess.run([sys.executable, TOOL, "--check", "--root", root], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_a_badge_is_missing_only_where_one_is_due(self) -> None:
+        """Three rows of the table of 28 December 2026: each would have said something wrong of a project in public."""
+        import matrix_freshness as F  # noqa: PLC0415
+        # a row without a result keeps to the rule when it shows none
+        for release in ({"readme_badge": False}, {"readme_badge": True}, {"readme_badge": None}, None):
+            self.assertEqual(readme_flag(release, False), "none due yet")
+        self.assertEqual([readme_flag({"readme_badge": x}, True) for x in (True, False, None)],
+                         ["shown", "missing (flagged)", "not checked yet"])
+        # a badge of the project's own make that links the evidence of its row
+        at = "https://github.com/atsp-protocol/x402-conformance"
+        own = "[![x402-conformance](https://img.shields.io/badge/x402--conformance-10%2F10)]"
+        for link in ("blob/main/evidence/impl-matrix/a2a-live-node/run.json",
+                     "tree/main/evidence/impl-matrix/a2a-live-node",
+                     "blob/main/evidence/owner-add/a2a-live-node/evidence.json",
+                     "blob/main/matrix/attestations/a2a-live-node.json"):
+            self.assertIs(F.readme_badge(f"# node\n{own}({at}/{link})\n", "a2a-live-node"), True, link)
+        for link in ("blob/main/evidence/impl-matrix/a2a-live-node-two/run.json", "blob/main/README.md", ""):
+            self.assertIs(F.readme_badge(f"{own}({at}/{link})", "a2a-live-node"), False, link)
+        theirs = at.replace("atsp-protocol", "somebody")
+        link = "blob/main/evidence/impl-matrix/a2a-live-node/run.json"
+        self.assertIs(F.readme_badge(f"({theirs}/{link})", "a2a-live-node"), False)
+        # the name a service gives its own version, or a commit, is compared with no release of a repository
+        for own_name in ("beta-2026-12-26", "ede3c51", "928d34982e3b59f420610cbf6beef6f2bf393e86"):
+            self.assertIsNone(F.release(None, own_name, "v2.2.1", None, "2026-12-28")["behind_since"], own_name)
+        self.assertEqual(F.release(None, "1.8.0", "v1.10.0", None, "2026-12-28")["behind_since"], "2026-12-28")
 
     def test_renewal_heads_up_at_five_months(self) -> None:
         t = MatrixRows("test_valid_issue_writes_row_and_table")

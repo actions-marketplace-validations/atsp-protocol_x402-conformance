@@ -1,0 +1,2 @@
+- XC-96: the table of listed projects flags a missing badge only on a row that has a result, takes a link to the evidence of the row for a badge, and compares no release with a name that a service gives its own version.
+- XC-96: Allotr's row names the version that its test host runs now, 27f2c1b, and arranges its public run.
