@@ -60,6 +60,7 @@ function memoryRecord() { const m = new Map(); return { get: (k) => m.get(k), se
  *                 offer), "goods" (served all the same), or { answer, keep } with an answer of the project's own
  *  asksAgain      false: a payment that is open goes through /verify again; afterVerify(said, known) is the word on a /verify without a yes
  *  late           a sold payment comes again: "stored" gives the answer it bought, "refused" names it, "wait" says 429 for half a minute and gives it then, "wait by name" names the payment in that 429 too, "anew" serves the goods again after a second
+ *  open           the status of an answer that names a payment which isn't final yet; one that was sold already gets 409
  *  rests          true: after a /verify without an answer, the next payment that it doesn't know is told to wait, once, and nobody is asked about it
  *  looksAgain     "later": the first request without a payment after a sale is told to wait
  *  lookUp(p)      a question to the chain where /settle gave no yes: the transaction, or null
@@ -73,7 +74,7 @@ function memoryRecord() { const m = new Map(); return { get: (k) => m.get(k), se
  *  unpaid         true: every request gets the goods; extensions: what the 402 declares beside its offers */
 export function startShop(rules = {}) {
   const r = { method: "GET", host: "127.0.0.1", otherwise: 405, offers: [OFFER], restarts: true, nameOf: byNonce, reserves: true, asksAgain: true,
-    late: "stored", lookUp: null, headers: PRIVATE, head: "refused", error: (e) => e, holds: false, terms: null, settles: true, receipt: (x) => x, many: "refused", unpaid: false, extensions: null,
+    late: "stored", open: 409, lookUp: null, headers: PRIVATE, head: "refused", error: (e) => e, holds: false, terms: null, settles: true, receipt: (x) => x, many: "refused", unpaid: false, extensions: null,
     rests: false, upfront: false, paths: ["/paid"], makes: (_path, sale) => ({ status: 200, body: { content: "paid content", sale } }), failed: (x) => x,
     opens: (said, first) => !(first && NO_MONEY.test(said?.errorReason ?? "")), afterVerify: (said) => (USED.test(said?.invalidReason ?? "") ? "named" : said ? "offer" : "later"),
     ...rules };
@@ -137,7 +138,7 @@ export function startShop(rules = {}) {
       justSold = true;
       return answer;
     }
-    if (leaves === true) return { named: "this payment is not final; send the same one again", transaction: said?.transaction };
+    if (leaves === true) return { named: "this payment is not final; send the same one again", transaction: said?.transaction, status: r.open };
     if (!leaves.keep) record.delete(name); else record.set(name, { asked: true });
     return leaves.answer ?? { offer: said?.errorReason ?? "no word came of the settlement" };
   }
@@ -172,7 +173,7 @@ export function startShop(rules = {}) {
       try { got = await mine; } finally { if (busy.get(name) === mine) busy.delete(name); }
     } else got = await sell(payment, headers[0], name, path);
     if (got.offer) return offer(got.offer);
-    if (got.named) return say(409, { error: r.error(got.named), payment: payment.payload.authorization.nonce, transaction: got.transaction }, { "retry-after": "1" });
+    if (got.named) return say(got.status ?? 409, { error: r.error(got.named), payment: payment.payload.authorization.nonce, transaction: got.transaction }, { "retry-after": "1" });
     say(got.status, got.body, { ...got.headers, ...(got.receipt ? { "PAYMENT-RESPONSE": b64(r.receipt(got.receipt)) } : {}) });
   });
   return new Promise((ok) => server.listen(Number(PORT), r.host, () => ok(server)));

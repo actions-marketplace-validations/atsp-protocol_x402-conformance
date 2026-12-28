@@ -66649,17 +66649,17 @@ var DATA = {
         "2.2.1"
       ],
       "releases_note": "C10 is there since 2.0.0",
-      "kind": "false alarm",
+      "kind": "other",
       "where": [
         "C7",
         "C8",
         "C10"
       ],
-      "wrong": "A client that sent no payment was failed by three checks that look at the payment it sends, and each said in the same line that nothing was graded. That such a client doesn't pay is what C1 says, once.",
+      "wrong": "A client that sent no payment got three red lines from checks that look at the payment it sends, and each said in the same line that nothing was graded. That such a client doesn't pay is told by C1 and C2.",
       "beside": [
         "fail"
       ],
-      "sentence": 'If the line says "so nothing was graded", this red line can be left as it is: it says nothing about your client. Look at C1.',
+      "sentence": 'If the line says "so nothing was graded", it is no verdict on your client. Look at C1 and C2.',
       "task": "XC-152",
       "tests": [
         {
