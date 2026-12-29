@@ -261,7 +261,7 @@ Your server must:
 - **R53** when it looks at the chain itself, take only a transfer of at least the price, in its token, to its address, made for this order and used
   once; a nonce that is used is no payment (`probeChainProof`; a warning, asked with `--chain-env`)
 - **R33** not charge an order that its own handler refuses with a 4xx, such as a 400 for a wrong order, or name the
-  transaction in that answer; you give it one route that refuses (`probeRefusedOrder`; a warning). Both R36 and R33 take a
+  transaction in that answer; you give it one route that refuses (from the next release `--refused-route URL`, `--refused-body FILE`; `probeRefusedOrder`; a warning). Both R36 and R33 take a
   route that is paid on POST, PUT or PATCH, with `method`, `body` and `contentType`
 
 On a paid route that declares sign-in-with-x, your server must (`probeSiwx`):
@@ -528,7 +528,7 @@ The [quickstart](#60-second-quickstart) workflow runs as is. Inputs:
 
 **Options of `probe` without an input.** They need addresses or files of your own shop, or are long runs on your own machine. Take them in a step that runs the command itself, `npx -y x402-conformance-svm probe --resource
 http://127.0.0.1:4020/paid --start "node server.js"`, and add: `--body-cheap` and `--body-dear`; `--item-cheap`, `--item-cheap-body`, `--item-dear`, `--item-dear-body` and `--item-dear-says`; `--orders-url` and
-`--orders-paid-says`; `--effects-url` and `--effects-taken-back`; `--behind`; `--free`; `--error-route`, `--redirect-route`, `--location-is-the-goods`, `--throws-route` and `--status-route`; `--executed`, `--replica` and `--fault-hook`; `--chain-env`, `--proof-header` and `--waits-for-blocks`; `--payments-between`; `--refuses-payer`; `--share`; and
+`--orders-paid-says`; `--effects-url` and `--effects-taken-back`; `--behind`; `--free`; `--error-route`, `--redirect-route`, `--location-is-the-goods`, `--throws-route` and `--status-route`; `--refused-route` and `--refused-body` (both from the next release); `--executed`, `--replica` and `--fault-hook`; `--chain-env`, `--proof-header` and `--waits-for-blocks`; `--payments-between`; `--refuses-payer`; `--share`; and
 `--operator-permission`, for a server off the runner. [USING.md](USING.md) says what each asks.
 
 | output | value |

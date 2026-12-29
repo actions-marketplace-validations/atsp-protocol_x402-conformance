@@ -126,7 +126,7 @@ const WORDS = new Set(`
   X402_RESOURCE_URL X402_RESULTS_DIR X402_RPC_URL X402_START X402_STATE_DIR X5 X6 XC-110 XC-128 XC-129 XC-134 XC-142
   XC-145 XC-146 XC-147 XC-149 XC-171 XC-255 XC-255-AC11 XC-258 XC-262 XC-263 XC-282 XC-337 XC-349 XC-353 XC-379 XC-387
   XC-406 XC-407 XC-414 XC-417 XC-421 XC-423 XC-425 XC-426 XC-431 XC-433 XC-439 XC-447 XC-451 XC-457 XC-458 XC-462 XC-465
-  XC-473 XC-474 XC-476 XC-479 XC-75 XC-90 XC-98 XRP XRPL Y YOUR YOUR_TEST_ADDRESS Your Z a a-z a.address
+  XC-473 XC-474 XC-476 XC-479 XC-594 XC-75 XC-90 XC-98 XRP XRPL Y YOUR YOUR_TEST_ADDRESS Your Z a a-z a.address
   a.address.startsWith a.asset a.internal a.payTo a0 a0.host a0.path a_json_string a_number a_payer_without_the_money
   a_second_to_somebody_else a_word abc abort about above absence absent absurd accept acceptIndexes accept_any_status
   accept_approval_as_transfer accept_dust accept_multiple_transfers accept_replay accept_zero_transfers accepted
@@ -308,40 +308,40 @@ const WORDS = new Set(`
   port ports positive possibly post-server practice preempted preempted_resend preemption prefer preflight present
   presented presents prevention price priced prices primitive print printed prints private private-goods private_goods
   probably probe probe's probeAfterSale probeBlockDepth probeChainProof probeEmptyAnswer probeItemBinding
-  probeLeavesEarly probeMcpOwnTerms probeRefusedEffects probeRefusedOrder probeRefusedPaymentOrders probeStillSells
-  probeWalletTool probes problem problems process process.binding process.env.X402_GUARD_LOG process.nextTick
-  process.platform processSettlement produce produced profile program program's programs project project's promise
-  promised promises proof proof-header properties property protected protection protocol protocol's prove provenance.run
-  proves proxy proxy's public public-key publicKey.export published publishes pull purchase purchases purpose purse push
-  put puts pytest python python-version python3 pyusd query query's queryParams question queue quote quoted
-  quoted_text_sha256 quotes r r.arrayBuffer r.headers.get r.payments r.status race racy raise raised raises raising ran
-  random range rather raw raw_json rc re re-run re-settled re-settles re-signed re-verified re.error re.search reach
-  reached reachedByOthers reaches read read-only read_at_block read_from read_in_part read_the_payers_terms readable
-  reader reader's readers reading reads ready real really reason reasonless_invalid reasons rebuild receipt receipts
-  receive received receiver receiverAuthorizer receives recent recipient reclaimed recognize recomputes reconcilable
-  reconcile reconciliation record recordNonce record_on_delivery recorded recording records recover recovered recovers
-  recovery recursion red redeem redemption redirect redirect-route redirect_request redirect_route redirected redirects
-  ref ref_type reference refund refusal refuse refuseRoute refused refuses refuses-payer refuses_payer refusing regard
-  register registered registers registration registrationUrl registry regular reject rejected rejects relay release
-  release's released releases releases_note remain remaining remains remote removed repeat repeated repeated.map
-  repeated_payment repeats replace replaces replacing replay replay_on_b replayed replays replica replicas repo report
-  report's report.schema.json report_max reported reported_by reporting reports repository repository's reproduces
-  request request's request_body request_headers requested requests require required required.accepts
-  required.extensions required.resource requirement requirement's requirements requirements.amount requirements.txt
-  requires resend resending resends resent reservation reserve reserved reserves resign_on_timeout resilience resolve
-  resolve4 resolve6 resolveAny resolveCaa resolveCname resolveMx resolveNaptr resolveNs resolvePtr resolveSoa resolveSrv
-  resolveTxt resolved resolves resource resource's resource-402.json resource-body resource-method resource-server
-  resource-server.json resource-url resource.ts resource.url resourceUrl resources response response's responses rest
-  rest.length restart restarted restarts restates rests result result's result.json results results_dir resume resumes
-  retried retries retries_after retries_after_chain_failure retry retry_after_confirm retryable return returnData
-  returned returns returnsResponse returns_any_2xx returns_response reusable reuse reuses reverse revert reverted review
-  rewrites rewritten right right.got right.got.digest right.got.status right.header right.looked right.reached rightly
-  rm role root round rounds route route's routeInit router routes routing row row's rows rows.map rq rq.end rq.headers
-  rq.on rq.resume rq.url rs rs.end rs.headers rs.statusCode rs.writeHead rule run run's run.json runConformance run_as
-  run_at run_attempt run_id runner running runs runs-on runtime s s.destroy s.got s.got.status s.name s.once s.ran
-  s.setTimeout s.split safety said sale sale's sales salt same same-address same-document same-id sameGoods sameTerm
-  same_memo_new_tx same_question sample sarif satisfies saved saw say says schedule schema schema's schemas scheme
-  scheme's scheme-specific scheme_exact.md scheme_upto.md schemes scope screenshots script search second
+  probeLeavesEarly probeMcpOwnTerms probeRefusedEffects probeRefusedPaymentOrders probeStillSells probeWalletTool probes
+  problem problems process process.binding process.env.X402_GUARD_LOG process.nextTick process.platform
+  processSettlement produce produced profile program program's programs project project's promise promised promises
+  proof proof-header properties property protected protection protocol protocol's prove provenance.run proves proxy
+  proxy's public public-key publicKey.export published publishes pull purchase purchases purpose purse push put puts
+  pytest python python-version python3 pyusd query query's queryParams question queue quote quoted quoted_text_sha256
+  quotes r r.arrayBuffer r.headers.get r.payments r.status race racy raise raised raises raising ran random range rather
+  raw raw_json rc re re-run re-settled re-settles re-signed re-verified re.error re.search reach reached reachedByOthers
+  reaches read read-only read_at_block read_from read_in_part read_the_payers_terms readable reader reader's readers
+  reading reads ready real really reason reasonless_invalid reasons rebuild receipt receipts receive received receiver
+  receiverAuthorizer receives recent recipient reclaimed recognize recomputes reconcilable reconcile reconciliation
+  record recordNonce record_on_delivery recorded recording records recover recovered recovers recovery recursion red
+  redeem redemption redirect redirect-route redirect_request redirect_route redirected redirects ref ref_type reference
+  refund refusal refuse refuseRoute refused refused-body refused-route refused_body refused_route refuses refuses-payer
+  refuses_payer refusing regard register registered registers registration registrationUrl registry regular reject
+  rejected rejects relay release release's released releases releases_note remain remaining remains remote removed
+  repeat repeated repeated.map repeated_payment repeats replace replaces replacing replay replay_on_b replayed replays
+  replica replicas repo report report's report.schema.json report_max reported reported_by reporting reports repository
+  repository's reproduces request request's request_body request_headers requested requests require required
+  required.accepts required.extensions required.resource requirement requirement's requirements requirements.amount
+  requirements.txt requires resend resending resends resent reservation reserve reserved reserves resign_on_timeout
+  resilience resolve resolve4 resolve6 resolveAny resolveCaa resolveCname resolveMx resolveNaptr resolveNs resolvePtr
+  resolveSoa resolveSrv resolveTxt resolved resolves resource resource's resource-402.json resource-body resource-method
+  resource-server resource-server.json resource-url resource.ts resource.url resourceUrl resources response response's
+  responses rest rest.length restart restarted restarts restates rests result result's result.json results results_dir
+  resume resumes retried retries retries_after retries_after_chain_failure retry retry_after_confirm retryable return
+  returnData returned returns returnsResponse returns_any_2xx returns_response reusable reuse reuses reverse revert
+  reverted review rewrites rewritten right right.got right.got.digest right.got.status right.header right.looked
+  right.reached rightly rm role root round rounds route route's routeInit router routes routing row row's rows rows.map
+  rq rq.end rq.headers rq.on rq.resume rq.url rs rs.end rs.headers rs.statusCode rs.writeHead rule run run's run.json
+  runConformance run_as run_at run_attempt run_id runner running runs runs-on runtime s s.destroy s.got s.got.status
+  s.name s.once s.ran s.setTimeout s.split safety said sale sale's sales salt same same-address same-document same-id
+  sameGoods sameTerm same_memo_new_tx same_question sample sarif satisfies saved saw say says schedule schema schema's
+  schemas scheme scheme's scheme-specific scheme_exact.md scheme_upto.md schemes scope screenshots script search second
   second-address-env second_sells seconds secp256k1 secret secrets section sections security-profile see seed seems seen
   seen.map seen.push sees segment selector self self-hosted self-test self.family self_reported sell seller seller's
   seller.at seller.signed.has sellers selling sells semantics send sender sender's sends sent sent_by_verify sentence
@@ -472,7 +472,7 @@ const MEMBERS = new Set(`
   balanceFor bareId base base-sepolia base58 base64_not_json baseFeePerGas basemainnet basename basesepolia basis
   bazaarLint before before_a_block before_it behaves behind beside best between big binding block blockHash blockHeight
   blockNumber blockhash blocks bodies body bodyBytes body_amount body_bytes_read body_excerpt body_file body_network
-  body_type body_x402Version boolean both_dear both_flows both_under_way bought bound braces branch branches breaks
+  body_type body_x402Version boolean both both_dear both_flows both_under_way bought bound braces branch branches breaks
   broke broken broken_signature broken_transport_credit budget buf builder-code burn_on_pending busy buyer buyer_facts
   by byMethod byProxy byQuery byShop byText by_check by_hand by_method by_query byte bytes bytes32 c cache-control
   cacheControl cache_control call callTimeoutMs called_again caller calls came can_settle cancel cancelled cap
@@ -587,89 +587,90 @@ const MEMBERS = new Set(`
   poll_interval polygon port postAloneHint pr preempted preempted_resend preflight price priceIsNoNumber price_named
   priced prices print private_goods probe probeAfterSale probeAgainElsewhere probeBehind probeBlockDepth
   probeBodyBinding probeChainProof probeDelivery probeDuplicateHeaders probeFlows probeItemBinding probePreempt
-  probeRefusedEffects probeRefusedPaymentOrders probeRepeatedHeader probeReplicas probeSettleFault probeShutOut
-  probeStatus probeStillSells probeToldPlainly probeUnpaidExecution problem problems probs processClient profile prog
-  program promises proof properties protocolVersion proxy proxy_origin published publisher purchases put python pytrace
-  q query question questions queue quot quoted quoted_text_sha256 r r20c r40 r47 r49 race ran randomBytes randomInt raw
-  rawRequest reached read readAnswer readFileSync readFrom readGuardLog readSync read_at_block read_from read_in_part
-  read_the_payers_terms readdirSync readlinkSync reads reads_to_the_end real realpathSync reason reason_told
-  reasonless_invalid reasons rec receipt receiptsRoot received receiver receiverAuthorizer recentBlockhash recipient
-  record recorder recursive redeem redemption_error redirect redirectDetail redirect_route redirects ref ref_type
-  reference refs refundNonce refusal refuseDelivery refuseRoute refused refusedBeforeFacilitator refusedByService
-  refusedCalls refusedNetwork refusedNote refused_address refused_by_service refused_payer refused_when_it_comes_again
-  refuses refusesAll refusesDeposits refusesPayer refusesSettled refuses_payer registrationUrl rejected release releases
-  releases_note remark remote remove removed rentEpoch repeat repeated repeated_payment replay_on_b repo report
-  reportText reported reported_by reports repository req request request_body request_headers requests requestsOf
-  requests_note requests_shared_with requests_with_a_payment required requiredSigners requirement res resend resent
-  resolve resource resource-402 resource-402-method resource-GET-only resource-advertised resource-server
-  resource-server-method resource-unpaid resourceUrl resources resources_status resp response rest restart restartCmd
-  rests_on result results results_dir retiredFor retries retries_after retries_after_chain_failure retry retry-after
-  retryAfter retry_after retry_after_confirm returnData returned returnsResponse returns_response
-  returns_response_declared reused_payment reward rewritten right role room root round rounds route routeInit
-  routeRedirect route_status routes row rows rows4 rpc_error rq rr rs rules run run1 run2 run3 run4 run_as run_at
-  run_attempt run_id runner runs runtime s said saidNo sale sales salt same sameAmount sameAsset sameGoods sameNetwork
-  sameOrigin same_members_at same_memo_new_tx same_nonce same_payment_identifier same_question saw says saysAllWentWell
-  saysNotCharged saysYes sb scenarios schema scheme script search search_status second secondAddressEnv secondOrigin
-  second_order second_run second_sells second_use seconds secp256k1 secrets seen seenByGet self-test self_reported
-  seller seller_asked send sends sendto sent sentNow sent_after sent_again sent_by_verify sent_in sentence separator
-  separators sequence serve serve_on_any_settle served server serverInfo servername serves service_asked session
-  setServers settle settleAnswers settleCalls settleDelayMs settleStartMs settle_502 settle_503 settle_against_other
-  settle_alone settle_asked settle_calls settle_calls_after_restart settle_calls_on_retry settle_failed settle_fault
-  settle_for_another_offer settle_non_json settle_pending settle_preempted settle_refused settle_timeout
-  settle_truncated settle_unanswered settled settledAt settledBefore settledFirst settled_after_the_answer
-  settled_before_it settled_before_the_goods settled_by_the_first_call settled_on_abort settled_this_payment
-  settled_when_the_second_run_ended settlement settlement_pending settlement_ref settlement_refused settlement_retry
-  settlements settles settlesLate severity sha256 sha3Uncles shape shapes share shareUrl shared shell shop short shortOf
-  shown shows sig sign-in-with-x signDigest signInOpensThePath signIns sign_in_opens_the_path sign_ins signal signature
-  signatureSchemes signed signedBy signedDeposit signedExactPayload signedFor signedTransaction signedUpto signedVoucher
-  signed_anew signed_in_all signed_network signed_to signed_token signed_value signer signers signsPayments silence
-  silent silentControl simulate since site siwx siwx_cheap siwx_on_expensive size skipped sleep slot slotIndex
-  slotsInEpoch slow small_letters smart_wallet_unexpected_signer socket sol solana solana-core solana-devnet
-  solana_exact_kinds solana_v2_kinds solanadevnet solanamainnet sold soon sort_keys sound sound_beside sound_payment
-  source sourceCommit source_commit source_owner space spawn spec spec_file spelling spellings spelt spender sponsor sr
-  srv st stack stale standIn stand_in stand_in_does_not_have stands start startDouble startDoubleBeside startGroup
-  startMockResource startOrigin startRetryServer start_new_session started starts starts_with statSync state stateDir
-  stateFolder stateRoot statement status statusText status_429 status_500 status_route statuses stderr stdin stdio
-  stdout step steps still still_failing stock_client stood stopped stopped_after stopped_by_the_check store_true
-  stored_answer stranger stranger_beside strays stream streams strict string struct structured structuredContent
-  structured_dear structured_error stuck_pending subscribe substituted_mint success success_before_final success_header
-  successes successful_settles suite suite_version summary supply supported supportedAsked supportedChains sure surfaced
-  svm_another_recipient svm_control syncBuiltinESMExports t tag tagMethod tags tail taken takenBack taken_whole takes
-  target targets task tells templates term terms termsOf terms_changed terms_compared test testPayment
-  test_p10_atomic_amount_mismatch test_p1_served_without_payment test_p2_missing_header test_p3_p4_p5_field_problems
-  test_p6_header_budget test_p7_payment_flow_declared test_p9_example_matches_schema test_p9_example_type_mismatch
-  test_p_all_pass_on_spec_example test_p_svm_needs_fee_payer test_p_v1_body_graded_as_v1 test_reference_passes_all
-  test_s1_shape test_s2_non_caip2 test_s3_v1_name_in_v2 test_s4_bad_fee_payer test_s4_exact_network_signer_key
-  test_s4_fee_payer_not_signer test_the_advice_counts_from_now test_twice_the_window_is_caught testnet_id tests text
-  text_dear texts that the_buyer_again the_false_one the_false_ones the_fee_payer_in_an_instruction
-  the_fee_payers_own_sol the_fee_payers_own_tokens the_full_price_beside_them the_payer_with_the_money
-  the_same_payment_again the_sound_one them then there thing things third third_party_settlements this threw through
-  thrown throws throws_route tier time timedOut timed_out timeout timeoutMs timeout_credit timer timestamp title to
-  together token tokenAmount tokens told told_apart_by told_from_a_refusal too tool tools topics total totalClaimed
-  totalDifficulty totalOfOneToken transaction transactionCount transactionHash transactionIndex transactionVersions
-  transaction_named transaction_named_in transactions transactionsRoot transactions_named transfer transferDigest
-  transfer_to transfers transport transport_error transport_retry traps tried tries trimTrailing true trust
-  trust_any_status trust_asset trust_kind trust_network try twice twicePaid twice_as_long two twoBuyersOneNonce
-  twoPrices two_buyers_one_nonce two_different_valid two_halves two_matching tx txHash txs type types u u1 u2 u3
-  uiAmountString uint256 unanswered unasked unchanged unchecked uncles undecodable undefined undo unexpectedExit
-  unexpected_settle_error unexpected_verify_error unheard unit unitsConsumed unknown unknown_asset_transfer_method
-  unknown_flow unknown_method unlike unpadded unpaid unpaidGetPaymentRequired unpaidGetStatus unpaidToolCall
-  unpaid_after unpaid_goods_at unpaid_requests unpaid_run unpaid_status unread unreadable unrecognised_solana_ids
-  unrecoverableForm unsaid unseen unsubscribe unsupported unsupported_network unsupported_scheme unsure until untilDone
-  untold unusable upMs upstream upstreamFailed upstream_commit uptoPayload uri url urlStr url_sha256 urls us use
-  useNonce used user-agent userAgent uses v v1 v1_body v1_kinds v1_names_in_v2 v2 v2_error_body v2_header v2_kinds v_0_1
-  valid validAfter validBefore validForSeconds valid_then_malformed validate value values variants vary vendor verdict
-  verifies verify verifyHold verify_502 verify_against_other verify_asked verify_calls verify_commits verify_dropped
-  verify_for_another_offer verify_non_json verify_refused verify_timeout verify_truncated verifyingContract version via
-  visit voucher w w3 wait waitMs waited waited_for_a_block waited_ms waited_s waiting waits_for waits_for_blocks wallet
-  want warn_above warning warnings warnings_by_design warns was way ways weather_report web3_clientVersion well
-  went_through were what when when_the_service_says_yes_again where while_the_chain_was_late whitespace who whole why
-  whyNotPaid whyNotSentTo whyNotTestNetwork whyRouteRefused whyUnsignable window wire with withFileTypes withPaymentId
-  withShutOut with_a_foreign_resource with_the_same_id withdrawDelay withdrawRequestedAt withdrawal withdrawing within
-  within_policy witness word wordless words work workflow_ref worse wrap write writeFileSync writeGuards written
-  written_another_way written_by wrong wrong_flow x x-cache x-forwarded-host x-forwarded-proto x402 x402Version
-  x402_body x402_client_guard x402_report_dir x402_share x402_status x402_version x402_waited_s x_forwarded_host
-  x_payment y yParity yes yesAgain yet zero zero_matching
+  probeRefusedEffects probeRefusedOrder probeRefusedPaymentOrders probeRepeatedHeader probeReplicas probeSettleFault
+  probeShutOut probeStatus probeStillSells probeToldPlainly probeUnpaidExecution problem problems probs processClient
+  profile prog program promises proof properties protocolVersion proxy proxy_origin published publisher purchases put
+  python pytrace q query question questions queue quot quoted quoted_text_sha256 r r20c r40 r47 r49 race ran randomBytes
+  randomInt raw rawRequest reached read readAnswer readFileSync readFrom readGuardLog readSync read_at_block read_from
+  read_in_part read_the_payers_terms readdirSync readlinkSync reads reads_to_the_end real realpathSync reason
+  reason_told reasonless_invalid reasons rec receipt receiptsRoot received receiver receiverAuthorizer recentBlockhash
+  recipient record recorder recursive redeem redemption_error redirect redirectDetail redirect_route redirects ref
+  ref_type reference refs refundNonce refusal refuseDelivery refuseRoute refused refusedBeforeFacilitator
+  refusedByService refusedCalls refusedNetwork refusedNote refused_address refused_by_service refused_payer
+  refused_when_it_comes_again refuses refusesAll refusesDeposits refusesPayer refusesSettled refuses_payer
+  registrationUrl rejected release releases releases_note remark remote remove removed rentEpoch repeat repeated
+  repeated_payment replay_on_b repo report reportText reported reported_by reports repository req request request_body
+  request_headers requests requestsOf requests_note requests_shared_with requests_with_a_payment required
+  requiredSigners requirement res resend resent resolve resource resource-402 resource-402-method resource-GET-only
+  resource-advertised resource-server resource-server-method resource-unpaid resourceUrl resources resources_status resp
+  response rest restart restartCmd rests_on result results results_dir retiredFor retries retries_after
+  retries_after_chain_failure retry retry-after retryAfter retry_after retry_after_confirm returnData returned
+  returnsResponse returns_response returns_response_declared reused_payment reward rewritten right role room root round
+  rounds route routeInit routeRedirect route_status routes row rows rows4 rpc_error rq rr rs rules run run1 run2 run3
+  run4 run_as run_at run_attempt run_id runner runs runtime s said saidNo sale sales salt same sameAmount sameAsset
+  sameGoods sameNetwork sameOrigin same_members_at same_memo_new_tx same_nonce same_payment_identifier same_question saw
+  says saysAllWentWell saysNotCharged saysYes sb scenarios schema scheme script search search_status second
+  secondAddressEnv secondOrigin second_order second_run second_sells second_use seconds secp256k1 secrets seen seenByGet
+  self-test self_reported seller seller_asked send sends sendto sent sentNow sent_after sent_again sent_by_verify
+  sent_in sentence separator separators sequence serve serve_on_any_settle served server serverInfo servername serves
+  service_asked session setServers settle settleAnswers settleCalls settleDelayMs settleStartMs settle_502 settle_503
+  settle_against_other settle_alone settle_asked settle_calls settle_calls_after_restart settle_calls_on_retry
+  settle_failed settle_fault settle_for_another_offer settle_non_json settle_pending settle_preempted settle_refused
+  settle_timeout settle_truncated settle_unanswered settled settledAt settledBefore settledFirst
+  settled_after_the_answer settled_before_it settled_before_the_goods settled_by_the_first_call settled_on_abort
+  settled_this_payment settled_when_the_second_run_ended settlement settlement_pending settlement_ref settlement_refused
+  settlement_retry settlements settles settlesLate severity sha256 sha3Uncles shape shapes share shareUrl shared shell
+  shop short shortOf shown shows sig sign-in-with-x signDigest signInOpensThePath signIns sign_in_opens_the_path
+  sign_ins signal signature signatureSchemes signed signedBy signedDeposit signedExactPayload signedFor
+  signedTransaction signedUpto signedVoucher signed_anew signed_in_all signed_network signed_to signed_token
+  signed_value signer signers signsPayments silence silent silentControl simulate since site siwx siwx_cheap
+  siwx_on_expensive size skipped sleep slot slotIndex slotsInEpoch slow small_letters smart_wallet_unexpected_signer
+  socket sol solana solana-core solana-devnet solana_exact_kinds solana_v2_kinds solanadevnet solanamainnet sold soon
+  sort_keys sound sound_beside sound_payment source sourceCommit source_commit source_owner space spawn spec spec_file
+  spelling spellings spelt spender sponsor sr srv st stack stale standIn stand_in stand_in_does_not_have stands start
+  startDouble startDoubleBeside startGroup startMockResource startOrigin startRetryServer start_new_session started
+  starts starts_with statSync state stateDir stateFolder stateRoot statement status statusText status_429 status_500
+  status_route statuses stderr stdin stdio stdout step steps still still_failing stock_client stood stopped
+  stopped_after stopped_by_the_check store_true stored_answer stranger stranger_beside strays stream streams strict
+  string struct structured structuredContent structured_dear structured_error stuck_pending subscribe substituted_mint
+  success success_before_final success_header successes successful_settles suite suite_version summary supply supported
+  supportedAsked supportedChains sure surfaced svm_another_recipient svm_control syncBuiltinESMExports t tag tagMethod
+  tags tail taken takenBack taken_whole takes target targets task tells templates term terms termsOf terms_changed
+  terms_compared test testPayment test_p10_atomic_amount_mismatch test_p1_served_without_payment test_p2_missing_header
+  test_p3_p4_p5_field_problems test_p6_header_budget test_p7_payment_flow_declared test_p9_example_matches_schema
+  test_p9_example_type_mismatch test_p_all_pass_on_spec_example test_p_svm_needs_fee_payer test_p_v1_body_graded_as_v1
+  test_reference_passes_all test_s1_shape test_s2_non_caip2 test_s3_v1_name_in_v2 test_s4_bad_fee_payer
+  test_s4_exact_network_signer_key test_s4_fee_payer_not_signer test_the_advice_counts_from_now
+  test_twice_the_window_is_caught testnet_id tests text text_dear texts that the_buyer_again the_false_one
+  the_false_ones the_fee_payer_in_an_instruction the_fee_payers_own_sol the_fee_payers_own_tokens
+  the_full_price_beside_them the_payer_with_the_money the_same_payment_again the_sound_one them then there thing things
+  third third_party_settlements this threw through thrown throws throws_route tier time timedOut timed_out timeout
+  timeoutMs timeout_credit timer timestamp title to together token tokenAmount tokens told told_apart_by
+  told_from_a_refusal too tool tools topics total totalClaimed totalDifficulty totalOfOneToken transaction
+  transactionCount transactionHash transactionIndex transactionVersions transaction_named transaction_named_in
+  transactions transactionsRoot transactions_named transfer transferDigest transfer_to transfers transport
+  transport_error transport_retry traps tried tries trimTrailing true trust trust_any_status trust_asset trust_kind
+  trust_network try twice twicePaid twice_as_long two twoBuyersOneNonce twoPrices two_buyers_one_nonce
+  two_different_valid two_halves two_matching tx txHash txs type types u u1 u2 u3 uiAmountString uint256 unanswered
+  unasked unchanged unchecked uncles undecodable undefined undo unexpectedExit unexpected_settle_error
+  unexpected_verify_error unheard unit unitsConsumed unknown unknown_asset_transfer_method unknown_flow unknown_method
+  unlike unpadded unpaid unpaidGetPaymentRequired unpaidGetStatus unpaidToolCall unpaid_after unpaid_goods_at
+  unpaid_requests unpaid_run unpaid_status unread unreadable unrecognised_solana_ids unrecoverableForm unsaid unseen
+  unsubscribe unsupported unsupported_network unsupported_scheme unsure until untilDone untold unusable upMs upstream
+  upstreamFailed upstream_commit uptoPayload uri url urlStr url_sha256 urls us use useNonce used user-agent userAgent
+  uses v v1 v1_body v1_kinds v1_names_in_v2 v2 v2_error_body v2_header v2_kinds v_0_1 valid validAfter validBefore
+  validForSeconds valid_then_malformed validate value values variants vary vendor verdict verifies verify verifyHold
+  verify_502 verify_against_other verify_asked verify_calls verify_commits verify_dropped verify_for_another_offer
+  verify_non_json verify_refused verify_timeout verify_truncated verifyingContract version via visit voucher w w3 wait
+  waitMs waited waited_for_a_block waited_ms waited_s waiting waits_for waits_for_blocks wallet want warn_above warning
+  warnings warnings_by_design warns was way ways weather_report web3_clientVersion well went_through were what when
+  when_the_service_says_yes_again where while_the_chain_was_late whitespace who whole why whyNotPaid whyNotSentTo
+  whyNotTestNetwork whyRouteRefused whyUnsignable window wire with withFileTypes withPaymentId withShutOut
+  with_a_foreign_resource with_the_same_id withdrawDelay withdrawRequestedAt withdrawal withdrawing within within_policy
+  witness word wordless words work workflow_ref worse wrap write writeFileSync writeGuards written written_another_way
+  written_by wrong wrong_flow x x-cache x-forwarded-host x-forwarded-proto x402 x402Version x402_body x402_client_guard
+  x402_report_dir x402_share x402_status x402_version x402_waited_s x_forwarded_host x_payment y yParity yes yesAgain
+  yet zero zero_matching
 `.trim().split(/\s+/));
 // XC-445 end
 

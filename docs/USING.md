@@ -175,7 +175,8 @@ is paid on POST. R16 (what does HEAD answer?) and R17 (what does a shared cache 
 (404, 405 or 501), or is answered 2xx without a price, they don't apply to your route: they are `not_applicable`, name the status that
 was seen, and the run is as complete as it would be by GET. When it is answered 402, your route is paid by GET too: they stay
 `unsupported` and say to run the probe once more without `--method`. A redirect, another refusal, an error or no answer shows
-neither, and they stay `unsupported`. A check that you give addresses or bodies of its own (R11, R11g, R15, R22, R33) keeps its own way of asking.
+neither, and they stay `unsupported`. A check that you give addresses or bodies of its own (R11, R11g, R15, R22) keeps its own way of asking; R33 takes
+your method and body to its address too, unless `--refused-body` (from the next release) names another body.
 
 A body that is a JSON-RPC call is sent with `accept: application/json, text/event-stream`, which the MCP SDK's server asks for. A server
 that keeps sessions refuses a call without one (400), after the payment: start yours without sessions for this run.
@@ -256,6 +257,7 @@ server with `X402_FACILITATOR_URL` set, as in `probe`.
 | `... --replica URL` | R13 | the same route on a second replica |
 | `... --error-route URL`, `--redirect-route URL`, `--throws-route URL` | R36, and R15 (deprecated) | a paid route whose handler answers 5xx or throws; a redirect is told, not graded |
 | `... --redirect-route URL --location-is-the-goods` | none more | your word that the address in the redirect's `Location` is what you sell: R36 then warns when it goes out and nothing is settled |
+| `... --refused-route URL`, `--refused-body FILE`, or both (from the next release) | R33 | a paid request that your handler refuses with a 4xx other than 402, such as an order for an item that isn't there. The address is that of `--resource` when you give the body alone; the body is JSON, sent with `--method`, or with POST. It is paid once; a warning |
 | `... --status-route 201=URL` (more than once if you like) | R22 | a paid route, after the 2xx status its handler sets |
 | `... --fault-hook URL` | R25 | an address on loopback that makes your server's next step after a settlement fail |
 | `x402conf-svm upto --resource URL` | U1 to U4, R55 | a route with an `upto` offer; name a request that costs something. On EVM it is paid seven times. R55 alone also for an `auth-capture` offer on Base Sepolia |
@@ -809,7 +811,7 @@ given agreed terms signs for no others; `client` gets the address and the terms 
 `probeSettleFault(url, double, { hook })` (R25), where `hook` is a loopback URL of yours that makes the server's next
 step after a settlement fail; without it R25 is reported as unsupported. `probeRefusedOrder(url, double)` (R33, a
 warning) takes a route of yours whose handler refuses the request with a 4xx, such as a 400 for a wrong order: that must
-not be charged, or the answer names the transaction. Give R36 and R33 `{ method: "POST", body, contentType }` for a route that is
+not be charged, or the answer names the transaction (from the command line, from the next release, `--refused-route` and `--refused-body`). Give R36 and R33 `{ method: "POST", body, contentType }` for a route that is
 paid on POST: many sellers ask for money before they have read the order, so a buyer pays and then hears 422. C2 and C3 take a last
 argument `{ signsPayments: false }` for a client with no payment path by design: if it signs nothing, the result is
 `not_applicable` (the report lists it in `summary.not_applicable` and `passed()` ignores it); if it signs anyway, it is

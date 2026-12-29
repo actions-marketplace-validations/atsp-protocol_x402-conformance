@@ -110,7 +110,7 @@ RUNS["C25"] = RUNS["C25"].replace("`x402conf-svm client`", "`x402conf-svm client
 RUNS["C26"] = RUNS["C26"].replace("`x402conf-svm client`", "`x402conf-svm client --trust-env`")
 # XC-393: from the command line with what each needs
 for _i, _flag in {"R11g": "--body-cheap", "R13": "--replica", "R15": "--error-route", "R36": "--error-route",
-                  "R19": "--extended", "R21": "--extended", "R40": "--extended", "R41": "--extended",
+                  "R33": "--refused-route", "R19": "--extended", "R21": "--extended", "R40": "--extended", "R41": "--extended",
                   "R43": "--extended", "R44": "--extended", "R45": "--extended",
                   "R46": "--extended", "R47": "--extended", "R48": "--extended", "R49": "--extended", "R50": "--goods-from",
                   "R22": "--status-route", "R29": "--executed", "R31": "--extended",
@@ -248,6 +248,8 @@ BESIDE: dict[str, tuple[str, tuple[str, ...]]] = {
             ("--resource", "--fault-hook")),
     "R29": (f"{_PAID}, and an address that answers how often its handler has run", ("--resource", "--executed")),
     "R36": (f"{_PAID} whose handler answers 5xx or throws", ("--error-route", "--throws-route")),
+    "R33": (f"{_PAID}, and a request that its handler refuses with a 4xx other than 402: its address, its body, or both",
+            ("--resource", "--refused-route", "--refused-body")),
     "R11h": (f"{_PAID}, and two items of it, each named in the address and in the body",
              ("--resource", "--item-cheap", "--item-cheap-body", "--item-dear", "--item-dear-body")),
     "R50": (f"{_PAID} whose answer is streamed, and the number of bytes that go out before the goods",

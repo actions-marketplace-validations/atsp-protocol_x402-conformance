@@ -2,8 +2,11 @@
 // the facilitator double, on Solana devnet and Base Sepolia.
 import "./test-pay-to.js";
 import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
+import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import express from "express";
 import { paymentMiddleware, x402ResourceServer } from "@x402/express";
 import { HTTPFacilitatorClient } from "@x402/core/server";
@@ -79,11 +82,24 @@ test("R33 is a warning, changes no exit code and decides no listing", async () =
   const { r } = await run("settle_unnamed", BASE_SEPOLIA);
   assert.deepEqual([r.severity, r.status], ["warning", "fail"]);
   assert.match(r.check, /\(warning\)$/);
-  // like R15 it is in the library alone: no command, and so no exit code, runs it
-  const { execFileSync } = await import("node:child_process");
-  const { fileURLToPath } = await import("node:url");
-  const help = execFileSync(process.execPath, [fileURLToPath(new URL("../src/cli.js", import.meta.url)), "--help"], { encoding: "utf8" });
-  assert.ok(!/\bR33\b/.test(help) && /\bR20d\b/.test(help));
+  // the command runs it since XC-594: on a shop that sells well and names every transaction but that of an order it refuses, R33 alone is red, and the run ends with 0
+  const first = await startDouble(0), port = new URL(first.url).port, shop = await startDeliveryServer(first.url, "settle_first", BASE_SEPOLIA);
+  await first.close();   // the command's own double takes its port
+  const front = http.createServer(async (rq, rs) => {
+    const got = await fetch(shop.base + rq.url, { method: rq.method, headers: rq.headers as Record<string, string> }), body = await got.text();
+    const headers = Object.fromEntries([...got.headers].filter(([k]) => !["content-length", "connection", "keep-alive", "transfer-encoding"].includes(k)));
+    if (got.status === 400) delete headers["payment-response"];
+    rs.writeHead(got.status, headers).end(body);
+  });
+  await new Promise<void>((ok) => front.listen(0, "127.0.0.1", ok));
+  try {
+    const base = `http://127.0.0.1:${(front.address() as AddressInfo).port}`, cli = fileURLToPath(new URL("../src/cli.js", import.meta.url));
+    const { code, out, err } = await new Promise<{ code: number; out: string; err: string }>((ok) => execFile(process.execPath,
+      [cli, "probe", "--resource", `${base}/ok`, "--refused-route", `${base}/refuses`, "--port", port], { timeout: 120_000, maxBuffer: 1 << 24 },
+      (e, o, err) => ok({ code: e ? Number(e.code ?? 2) : 0, out: o, err })));
+    const doc = JSON.parse(out);
+    assert.deepEqual([doc.summary.failed_ids, doc.verdict, code], [["R33"], "pass", 0], err);
+  } finally { front.closeAllConnections(); front.close(); await shop.close(); }
 });
 
 test("R33 is not graded when the route given answers the paid request with a 402 or with no 4xx", async () => {

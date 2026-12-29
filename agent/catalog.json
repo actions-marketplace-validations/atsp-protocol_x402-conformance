@@ -6189,7 +6189,7 @@
       "title": "An order that the seller's own handler refuses with a 4xx other than 402, after the payment was verified, is not charged, or the answer names the transaction in PAYMENT-RESPONSE or its body",
       "spec": {
         "row": "R33",
-        "tests_that": "An order that the seller's own handler refuses with a 4xx other than 402, after the payment was verified, is not charged, or the answer names the transaction in PAYMENT-RESPONSE or its body. `probeRefusedOrder` pays one route of the seller's own server whose handler refuses the request. Not graded: a 402, which is the protocol's own answer; an answer that is no 4xx; a refusal before any facilitator call (P14)",
+        "tests_that": "An order that the seller's own handler refuses with a 4xx other than 402, after the payment was verified, is not charged, or the answer names the transaction in PAYMENT-RESPONSE or its body. `x402conf-svm probe` with `--refused-route` or `--refused-body`, or `probeRefusedOrder`, pays one route of the seller's own server whose handler refuses the request. Not graded: a 402, which is the protocol's own answer; an answer that is no 4xx; a refusal before any facilitator call (P14)",
         "text": "Resilience, a warning; it decides no listing. V2 6.1: in the default flow \"funds move only after it completes successfully\", and the text does not say whether a refusal with a 4xx is a completion; the upfront and escrow flows settle before the handler runs, so a named transaction passes",
         "quote": null,
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
@@ -6198,12 +6198,12 @@
         "text": "**What failed.** A buyer paid, your handler refused the order with a 4xx, and the payment was settled all the same. The\nanswer names no transaction, so the buyer can't see that the money is gone. It is a warning: the pinned specification\ndoesn't say whether a refusal is a completed request.\n**Why it matters.** An order with a mistake in it costs the buyer its price, and a program that corrects the mistake and\nsends again pays twice.\n**How to fix it.** Settle only after the handler answered with a 2xx. With `@x402/express` that is the default: it settles\nnothing when the handler answers 400 or above. If your scheme settles before the handler runs, check the order before you\nsettle; when you refuse it afterwards, put the transaction into the answer (`PAYMENT-RESPONSE`, or its body) and pay it back.",
         "docs": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/FIXES.md#r33"
       },
-      "where_it_runs": "library only: `probeRefusedOrder` from `x402-conformance-svm`",
+      "where_it_runs": "`x402conf-svm probe --refused-route`, and `probeRefusedOrder` from `x402-conformance-svm`",
       "route": {
         "kinds": [
           "fault_injected_local"
         ],
-        "needs": "your paid route on loopback, using the double as its facilitator",
+        "needs": "a paid route of yours on loopback, and a request that its handler refuses with a 4xx other than 402: its address, its body, or both, using the double as its facilitator (--resource, --refused-route, --refused-body)",
         "method": [
           "GET",
           "POST"

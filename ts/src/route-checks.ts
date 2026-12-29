@@ -2,7 +2,7 @@
 // grading is the library function's own. Used by cli.ts.
 //
 //   probe   R19, R21, R31, R40, R41, R43 to R49 with --extended (R31, R43 and R49 last of all, by probeLast); R29 with --executed; R11g with --body-cheap and --body-dear; R13 with --replica; R36, and R15 (deprecated), with
-//           --error-route, --redirect-route or --throws-route; R22 with --status-route; R25 with --fault-hook; R11h with --item-*; R42 with --orders-url; R52 with --behind; R54 with --effects-url
+//           --error-route, --redirect-route or --throws-route; R33 with --refused-route or --refused-body; R22 with --status-route; R25 with --fault-hook; R11h with --item-*; R42 with --orders-url; R52 with --behind; R54 with --effects-url
 //           R53 with --chain-env, and --proof-header beside it; R51 with --waits-for-blocks beside --chain-env
 //   upto    U1 to U4, R55; batch: B1 to B4; both behind the scheme double
 //   siwx    W1 to W3; mcp --paid: X2 and X4, and X3 with --arguments-nothing; mcp --pays: X6; a2a: G1; discovery: D1
@@ -31,6 +31,7 @@ import { tagMethod, type Result, type RouteRequest } from "./probe.js";
 import type { RedeemItem } from "./schemes.js";
 import { probeItemBinding, probeRefusedEffects, probeRefusedPaymentOrders } from "./seller-told.js";
 import { requestsOf } from "./request-lines.js";
+import { probeRefusedOrder } from "./refused-order.js";
 import { probeRepeatedHeader } from "./repeated-header.js";
 import { probeShutOut, withShutOut } from "./shut-out.js";
 import { probeStillSells } from "./still-sells.js";
@@ -65,6 +66,7 @@ export const NEEDS: Record<string, string> = {
   R13: "--replica URL: the same paid route on a second replica of your server",
   R15: "--error-route, --redirect-route or --throws-route URL: a paid route whose handler answers 5xx, redirects or throws",
   R36: "--error-route or --throws-route URL: a paid route whose handler answers 5xx or throws; --location-is-the-goods beside --redirect-route is your word that the Location is what you sell",
+  R33: "--refused-route URL, --refused-body FILE, or both: a paid request of yours that your handler refuses with a 4xx other than 402, such as an order for an item that isn't there",
   R22: "--status-route 201=URL: a paid route, after the 2xx status its handler sets",
   R25: "--fault-hook URL: an address of yours that makes the server's next step after a settlement fail",
   B2: "--redeem \"<command>\": one redemption run of your server",
@@ -86,9 +88,9 @@ export const NEEDS: Record<string, string> = {
   X6: "--pays, and {seller} in --arguments: the MCP server of your own wallet, on loopback alone, with a test key that holds nothing",
 };
 export const PROBE_FLAGS = ["extended", "executed", "body-cheap", "body-dear", "replica", "error-route", "redirect-route", "throws-route",
-  "status-route", "fault-hook", "item-cheap", "item-cheap-body", "item-dear", "item-dear-body", "item-dear-says", "orders-url", "orders-paid-says", "behind", "effects-url", "chain-env", "proof-header", "waits-for-blocks"] as const;
+  "refused-route", "refused-body", "status-route", "fault-hook", "item-cheap", "item-cheap-body", "item-dear", "item-dear-body", "item-dear-says", "orders-url", "orders-paid-says", "behind", "effects-url", "chain-env", "proof-header", "waits-for-blocks"] as const;
 const ITEM = ["item-cheap", "item-cheap-body", "item-dear", "item-dear-body"] as const;
-const PROBE_CHECKS = ["R19", "R21", "R31", "R40", "R41", "R43", "R44", "R45", "R46", "R47", "R48", "R49", "R29", "R11g", "R13", "R15", "R36", "R22", "R25", "R11h", "R42", "R51", "R52", "R53", "R54"];
+const PROBE_CHECKS = ["R19", "R21", "R31", "R40", "R41", "R43", "R44", "R45", "R46", "R47", "R48", "R49", "R29", "R11g", "R13", "R15", "R36", "R33", "R22", "R25", "R11h", "R42", "R51", "R52", "R53", "R54"];
 type Options = Record<string, string>;
 export interface Skipped { id: string; needs: string }
 
@@ -118,13 +120,21 @@ export function routeProblem(o: Options): string | null {
   for (const f of ["body-cheap", "body-dear", "item-cheap-body", "item-dear-body"].filter((k) => o[k] !== undefined)) {
     try { readFileSync(o[f], "utf8"); } catch (e) { return `--${f}: ${o[f]} cannot be read (${(e as NodeJS.ErrnoException).code ?? "error"})`; }
   }
+  if (o["refused-body"] !== undefined) {
+    let body: string;
+    try { body = readFileSync(o["refused-body"], "utf8"); } catch (e) { return `--refused-body: ${o["refused-body"]} cannot be read (${(e as NodeJS.ErrnoException).code ?? "error"})`; }
+    try { JSON.parse(body); } catch { return `--refused-body ${o["refused-body"]} holds no JSON: the probe sends it as application/json`; }
+    if (o["refused-route"] === undefined && !isLoopback(o.resource) && !(o["operator-permission"] ?? "").trim()) {
+      return `--refused-body off loopback needs --operator-permission REF (the operator's written permission): ${o.resource}`;
+    }
+  }
   if (o.behind !== undefined && URL.canParse(o.behind) && URL.canParse(o.resource) && new URL(o.behind).href === new URL(o.resource).href) {
     return "--behind takes the address of the shop itself, and not the one of --resource, which is the proxy's";
   }
   for (const v of (o["status-route"] ?? "").split("\n").filter(Boolean)) {
     if (!/^2\d\d=https?:\/\/./.test(v)) return `--status-route takes a 2xx status and a URL, e.g. 201=http://127.0.0.1:4020/order, not ${v}`;
   }
-  const urls = [...["executed", "replica", "error-route", "redirect-route", "throws-route", "fault-hook", "item-cheap", "item-dear", "orders-url", "behind", "effects-url"].filter((f) => o[f] !== undefined)
+  const urls = [...["executed", "replica", "error-route", "redirect-route", "throws-route", "refused-route", "fault-hook", "item-cheap", "item-dear", "orders-url", "behind", "effects-url"].filter((f) => o[f] !== undefined)
     .map((f) => [f, o[f]]), ...Object.keys(statusRoutes(o)).map((u) => ["status-route", u])];
   for (const [flag, url] of urls) {
     if (!URL.canParse(url) || !/^https?:$/.test(new URL(url).protocol)) return `--${flag} takes an http or https URL`;
@@ -135,6 +145,13 @@ export function routeProblem(o: Options): string | null {
     }
   }
   return null;
+}
+
+/** How the refused order is asked: as the route of --resource is, or with the body of --refused-body, on its method or else on POST. */
+function refusedRequest(o: Options, route: RouteRequest): RouteRequest {
+  if (o["refused-body"] === undefined) return route;
+  const method = (route.method ?? "GET").toUpperCase();
+  return { ...route, method: method === "GET" ? "POST" : method, body: readFileSync(o["refused-body"], "utf8") };
 }
 
 async function count(url: string, timeoutMs: number): Promise<number> {
@@ -169,6 +186,9 @@ export async function probeRoutes(o: Options, double: Double, net: { network?: s
   if (o.replica !== undefined) await add(["R13"], () => probeReplicas(url, o.replica, double, { ...net, ...route }));
   const failing = { error: o["error-route"], redirect: o["redirect-route"], throws: o["throws-route"] };
   if (Object.values(failing).some((u) => u !== undefined)) await add(["R15", "R36"], () => probeDelivery(failing, double, { ...opts, locationIsTheGoods: o["location-is-the-goods"] !== undefined }));
+  if (o["refused-route"] !== undefined || o["refused-body"] !== undefined) {
+    await add(["R33"], () => probeRefusedOrder(o["refused-route"] ?? url, double, { ...opts, ...refusedRequest(o, route) }));
+  }
   if (o["status-route"] !== undefined) await add(["R22"], () => probeStatus(statusRoutes(o), double, opts));
   if (o["fault-hook"] !== undefined) {
     await add(["R25"], () => probeSettleFault(url, double, { hook: o["fault-hook"], operatorPermission: net.operatorPermission, ...route }));
