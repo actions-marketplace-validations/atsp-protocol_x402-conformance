@@ -78,6 +78,9 @@ class ReusableWorkflow(unittest.TestCase):
 # the row by a hash, and that hash leaves the release block out, so a refresh cannot cost a project the tier its
 # evidence supports. These tests use the committed owner-added row and its committed evidence, byte for byte.
 OWNER_SLUG = "sitesy"
+RELEASES = {"a row before its first refresh": None,
+            "a row that has been refreshed": {"checked_at": "2026-12-14", "latest": "v1.0.1", "default_branch_commit": "b" * 40,
+                                              "behind_since": None, "readme_badge": True}}
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -134,16 +137,48 @@ class VerifiedTier(unittest.TestCase):
         self.root = owner_tree()
         self.addCleanup(shutil.rmtree, self.root, True)
 
-    def test_a_release_refresh_keeps_an_owner_added_rows_tier_counts_and_badge(self):
-        before_row = rows_in(self.root)[OWNER_SLUG]
-        before = shown(before_row, self.root)
-        self.assertEqual(before[0], "maintainer-live", "the committed owner-added row shows its evidence's tier")
-        refresh(self.root)
+    def with_release(self, release: dict | None) -> dict:
+        """The committed row with this release block, or without one: a row has none until its first refresh, and one from then
+        on, so what main holds on a day decides neither."""
+        row = {k: v for k, v in rows_in(self.root)[OWNER_SLUG].items() if k != "release"}
+        if release is not None:
+            row["release"] = release
+        Path(self.root, "matrix", "rows", f"{OWNER_SLUG}.json").write_text(json.dumps(row, indent=1), encoding="utf-8")
+        return row
+
+    def only_the_release_block_changed(self, before_row: dict) -> dict:
         after_row = rows_in(self.root)[OWNER_SLUG]
         self.assertEqual(after_row["release"]["latest"], "v99.0.0", "the refresh wrote the release facts")
-        self.assertEqual({k: v for k, v in after_row.items() if k != "release"}, before_row,
+        self.assertEqual(*({k: v for k, v in row.items() if k != "release"} for row in (after_row, before_row)),
                          "the refresh changed nothing but the release block")
-        self.assertEqual(shown(after_row, self.root), before, "tier, counts and badge are the same after the refresh")
+        return after_row
+
+    def test_a_release_refresh_keeps_an_owner_added_rows_tier_counts_and_badge(self):
+        for name, release in RELEASES.items():
+            with self.subTest(name):
+                before_row = self.with_release(release)
+                before = shown(before_row, self.root)
+                self.assertEqual(before[0], "maintainer-live", "the committed owner-added row shows its evidence's tier")
+                refresh(self.root)
+                after_row = self.only_the_release_block_changed(before_row)
+                self.assertEqual(shown(after_row, self.root), before, "tier, counts and badge are the same after the refresh")
+
+    def test_a_refresh_that_changes_anything_else_is_seen(self):
+        from unittest import mock  # noqa: PLC0415
+
+        ingest = F.ingest
+
+        def renames(row: dict, *args: object) -> str:
+            row["project"] += ", renamed"
+            return ingest(row, *args)
+
+        for name, release in RELEASES.items():
+            with self.subTest(name):
+                before_row = self.with_release(release)
+                with mock.patch.object(F, "ingest", renames):
+                    refresh(self.root)
+                with self.assertRaisesRegex(AssertionError, "nothing but the release block"):
+                    self.only_the_release_block_changed(before_row)
 
     def test_every_row_with_a_verified_tier_keeps_it_after_a_refresh(self):
         before = {slug: shown(row, self.root) for slug, row in rows_in(self.root).items()}
