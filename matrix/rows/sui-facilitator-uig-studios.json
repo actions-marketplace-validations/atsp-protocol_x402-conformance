@@ -40,5 +40,12 @@
   "kind": "facilitator",
   "facilitator": "https://sui-facilitator.onrender.com",
   "testnet_id": "sui:testnet"
+ },
+ "release": {
+  "checked_at": "2026-12-29",
+  "latest": null,
+  "default_branch_commit": "5062bb194c65f788f9edff1f875fd3d99ed51d18",
+  "behind_since": null,
+  "readme_badge": true
  }
 }
