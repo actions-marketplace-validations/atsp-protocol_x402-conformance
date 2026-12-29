@@ -79,7 +79,7 @@ export const DEAD_PAY_TO: Record<string, Record<string, string>> = {
 
 // Addresses the specification itself prints as payTo in its examples: whoever copies one is paid into somebody else's address, and nothing
 // fails. Each stands here with the page of the pinned snapshot that prints it. The same list as SPEC_EXAMPLE_PAY_TO in src/x402conf/harness.py.
-const SPEC_SNAPSHOT = "docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/";
+const SPEC_SNAPSHOT = "docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/";
 export const SPEC_EXAMPLE_PAY_TO: Record<string, Record<string, string>> = {
   eip155: { "0x209693bc6afc0c5328ba36faf03c514ef312287c": SPEC_SNAPSHOT + "x402-specification-v2.md" },
   solana: { "2wKupLR9q6wXYppw8Gr2NvWxKBUqm4PPJKkQfoxHDBg4": SPEC_SNAPSHOT + "schemes/exact/scheme_exact_svm.md" },

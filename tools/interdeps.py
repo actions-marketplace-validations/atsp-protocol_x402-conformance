@@ -276,7 +276,7 @@ COMPONENTS: list[tuple[str, str, tuple[str, ...], str]] = [
     ("interdeps", "code", ("tools/interdeps.py",), "this map's generator, drift check and PR gate"),
     ("governance", "doc", ("GOVERNANCE.md", "tools/check_ids.py", "tools/check_admission.py"),
      "how the project is run, and the tool that writes and checks the stable check-id registry"),
-    ("spec-anchors", "code", ("tools/spec_anchors.py",),
+    ("spec-anchors", "code", ("tools/spec_anchors.py", ".github/workflows/spec-drift.yml"),
      "pins each normative check id to a line of the vendored upstream spec and checks the USENIX crosswalk"),
     ("interdeps-map", "doc", ("docs/INTERDEPENDENCY.md",), "this map"),
     ("interdeps-tests", "test", ("tests/test_interdeps.py", "tests/test_interdeps_shipped_ranges.py"), "the generator's tests"),

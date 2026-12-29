@@ -1,7 +1,7 @@
 """Offline checks for the six extension specs XC-75 names.
 
 Each check is normative, names a line in the vendored snapshot of
-x402-foundation/x402 at 0e6e8c55d86b4f14234fb6e49a4052074fb93e57, and has a
+x402-foundation/x402 at 06279b235a501893a82f545719de3f7ff8a5498a, and has a
 control that passes and a faulty build it rejects. Nothing here dials a
 network or a facilitator. The offer and receipt digests are checked against
 corpus/fixtures/offer-receipt-eip712.json, which was produced outside this
@@ -20,7 +20,7 @@ from typing import Any
 
 from . import eip712
 
-SNAPSHOT = "0e6e8c55d86b4f14234fb6e49a4052074fb93e57"
+SNAPSHOT = "06279b235a501893a82f545719de3f7ff8a5498a"
 # The address the extension specs' own examples call Canonical Permit2.
 PERMIT2 = "0x000000000022D473030F116dDEE9F6B43aC78BA3"
 _ADDR = re.compile(r"^0x[0-9a-fA-F]{40}$")
@@ -172,8 +172,9 @@ def declared_app(required: Mapping[str, Any] | None) -> str | None:
 
 
 def check_builder(required: Mapping[str, Any] | None, payload: Mapping[str, Any] | None) -> list[str]:
-    """Reject an echoed app code that is not exactly the code the resource server declared."""
-    echoed = (payload or {}).get("builder-code")
+    """Reject an echoed app code that is not exactly the code the resource server declared. Both stand under `info`."""
+    block = (payload or {}).get("builder-code")
+    echoed = block.get("info") if isinstance(block, Mapping) else None
     if not isinstance(echoed, Mapping) or "a" not in echoed:
         return []
     got = echoed.get("a")
@@ -271,7 +272,7 @@ _HTTP_OK = {
     "tags": ["web-bot-auth"],
 }
 _BUILDER_REQUIRED = {"builder-code": {"info": {"a": "my_app"}}}
-_BUILDER_ECHO = {"builder-code": {"a": "my_app", "s": "my_client"}}
+_BUILDER_ECHO = {"builder-code": {"info": {"a": "my_app", "s": "my_client"}}}
 
 
 def _anchor(spec_file: str, start: int, end: int, digest: str) -> dict[str, Any]:
@@ -305,7 +306,7 @@ EXTENSIONS: dict[str, dict[str, Any]] = {
         "id": "P13",
         "profile": "normative",
         "basis": "offer-and-receipt: the verifier hashes the transmitted payload and does not rebuild it from context",
-        "anchor": _anchor("specs/extensions/extension-offer-and-receipt.md", 223, 223,
+        "anchor": _anchor("specs/extensions/extension-offer-and-receipt.md", 224, 224,
                           "7c08295ceee3e9cc718cbb057ca4593ea488bfbc5c0b73fa05066bf337be05ac"),
         "control": offer_control,
         "faulty": offer_faulty,
@@ -314,10 +315,10 @@ EXTENSIONS: dict[str, dict[str, Any]] = {
         "id": "P14",
         "profile": "normative",
         "basis": "builder-code: the resource server MUST reject an echoed app code that is not the one it declared",
-        "anchor": _anchor("specs/extensions/builder_code.md", 319, 319,
-                          "bf655b4929bf0aa4783a0f3b218b14cf4180bba5fa9af35c64c3da104c0b5e9d"),
+        "anchor": _anchor("specs/extensions/builder_code.md", 325, 325,
+                          "d578bab0a70927043f44896035251c6ffd7cf67dc7d95cf038f266a6eeb9b1cd"),
         "control": lambda: check_builder(_BUILDER_REQUIRED, _BUILDER_ECHO) == [],
-        "faulty": lambda: check_builder({}, {"builder-code": {"a": "my_app"}}) == ["extension_echo_mismatch"],
+        "faulty": lambda: check_builder({}, _BUILDER_ECHO) == ["extension_echo_mismatch"],
     },
     "http-message-signatures": {
         "id": "P15",

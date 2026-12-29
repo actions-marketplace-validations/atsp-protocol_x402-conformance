@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import contextlib
+import hashlib
 import http.server
 import io
 import json
@@ -43,6 +44,22 @@ def said(*args: str) -> tuple[int, str, str]:
         except SystemExit as e:
             code = int(e.code or 0)
     return code, out.getvalue(), err.getvalue()
+
+
+def problems(doc: dict[str, Any]) -> list[str]:
+    """What `evidence verify` finds in a report of this checkout, but for what is so of every checkout: it is no release."""
+    return [x for x in E.verify(doc)[0] if not x.startswith("source_commit: not built from release")]
+
+
+def moved_on() -> list[str]:
+    """Between two releases the catalogue may move while the version stays. Then a report of this checkout isn't one of that
+    release and verify has to say so; where it hasn't moved, verify may not. Read from the release's tag, by git alone."""
+    tag = subprocess.run(["git", "-C", str(ROOT), "show", f"refs/tags/v{cli.__version__}:agent/catalog.json"],
+                         capture_output=True, check=False)
+    here = hashlib.sha256((ROOT / "agent" / "catalog.json").read_bytes()).hexdigest()
+    if tag.returncode or hashlib.sha256(tag.stdout).hexdigest() == here:   # no tag: a shallow clone, nothing to hold it against
+        return []
+    return [f"catalogue_sha256: not the catalogue of release {cli.__version__}"]
 
 
 def rows(report: str) -> list[dict[str, Any]]:
@@ -87,9 +104,7 @@ class Demo(unittest.TestCase):
             for name in ("live.json", "resource-402.json", "offline.json"):
                 doc = json.loads(Path(d, name).read_text(encoding="utf-8"))
                 self.assertEqual(len(E.blocks(doc)), 1, name)
-                # a checkout is no release
-                bad = [x for x in E.verify(doc)[0] if not x.startswith("source_commit: not built from release")]
-                self.assertEqual(bad, [], name)
+                self.assertEqual(problems(doc), moved_on(), name)
             ran = E.blocks(doc)[0]["checks"]
             self.assertEqual(set(ran), {i for i in cli.S.CATALOG if cli.RUNS["offline"](i)})
 
@@ -118,7 +133,7 @@ class DemoReport(unittest.TestCase):
                 self.assertEqual(doc["schema"], "x402-conformance.report/1")
                 self.assertTrue(doc["summary"])
                 self.assertEqual(len(E.blocks(doc)), 1)
-                self.assertEqual([x for x in E.verify(doc)[0] if not x.startswith("source_commit: not built from release")], [])
+                self.assertEqual(problems(doc), moved_on())
 
 
 class Table(unittest.TestCase):
@@ -347,7 +362,7 @@ class TwoLives(unittest.TestCase):
                         self.assertTrue(doc[name], name)
                     self.assertIsInstance(doc["results"] if "results" in doc else [], dict if "by its name" in where else list)
                 self.assertEqual(len(E.blocks(doc)), 1, err)
-                self.assertEqual([x for x in E.verify(doc)[0] if not x.startswith("source_commit: not built from release")], [])
+                self.assertEqual(problems(doc), moved_on())
 
     def test_a_live_report_is_taken_by_evidence_verify(self) -> None:
         with self.address({"/supported": (200, {}, json.dumps(self.KINDS).encode())}) as (at, _), \
@@ -356,7 +371,7 @@ class TwoLives(unittest.TestCase):
             for text in (out, Path(d, "run.json").read_text(encoding="utf-8")):
                 doc = json.loads(text)
                 self.assertEqual(len(E.blocks(doc)), 1)
-                self.assertEqual([x for x in E.verify(doc)[0] if not x.startswith("source_commit: not built from release")], [])
+                self.assertEqual(problems(doc), moved_on())
 
 
 class Alone(unittest.TestCase):

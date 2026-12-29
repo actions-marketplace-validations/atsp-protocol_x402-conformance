@@ -1,0 +1,36 @@
+name: spec-drift
+
+# XC-260: once a week, which quoted passages of the specification stand no more in upstream's main. Read only: it writes
+# a warning into its own log and opens nothing. A run is red only when upstream could not be read.
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: spec-drift
+  cancel-in-progress: false
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch the specification of upstream's main
+        run: |
+          git clone --quiet --depth 1 --filter=blob:none --sparse https://github.com/x402-foundation/x402.git "$RUNNER_TEMP/upstream"
+          git -C "$RUNNER_TEMP/upstream" sparse-checkout set specs
+          git -C "$RUNNER_TEMP/upstream" log -1 --format='upstream main: %H of %cI'
+      - name: Compare the quoted passages with it
+        run: |
+          python3 tools/spec_anchors.py --drift main --from "$RUNNER_TEMP/upstream" | tee drift.txt
+          grep -q ': none$' drift.txt || echo "::warning title=The specification has moved::$(cat drift.txt)"

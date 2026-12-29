@@ -63779,7 +63779,7 @@ import { writeFileSync } from "node:fs";
 import { basename } from "node:path";
 
 // dist/src/catalogue-hash.js
-var CATALOGUE_SHA256 = "c3ed571c51ff36a42b1338bd38813c56fde638557406db6244d85256381d7033";
+var CATALOGUE_SHA256 = "bb8196543a492af0df4ed8b33606f3ef8cb1684dafab4d7428f7701626308704";
 
 // dist/src/request-lines.js
 var atWork = [];
@@ -67900,7 +67900,7 @@ var DEAD_PAY_TO = {
   eip155: { "0x000000000000000000000000000000000000dead": "the burn address 0x...dEaD, for which nobody holds a key" },
   solana: { "1nc1nerator11111111111111111111111111111111": "Solana's incinerator, which burns what it is credited" }
 };
-var SPEC_SNAPSHOT = "docs/spec-snapshots/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/";
+var SPEC_SNAPSHOT = "docs/spec-snapshots/06279b235a501893a82f545719de3f7ff8a5498a/specs/";
 var SPEC_EXAMPLE_PAY_TO = {
   eip155: { "0x209693bc6afc0c5328ba36faf03c514ef312287c": SPEC_SNAPSHOT + "x402-specification-v2.md" },
   solana: { "2wKupLR9q6wXYppw8Gr2NvWxKBUqm4PPJKkQfoxHDBg4": SPEC_SNAPSHOT + "schemes/exact/scheme_exact_svm.md" }
@@ -75107,117 +75107,117 @@ var WORDS = new Set(`
   . /.well-known/x402 /.well-known/x402.json. /X402Conformance/Settlement.lean /atsp-protocol/x402-conformance
   /core/http /dev/null /discovery/resources /discovery/search /example/siwx-server.ts /example/upto-server.ts
   /input/queryParams/limit /queue/suite.json /range/P3 /range/S2 /schemes/exact/scheme_exact.md /source/delegate
-  /src/advertised.ts /src/buyer-facts.ts /src/compare.ts /src/double.ts /src/evidence.ts /src/fix-page.ts /src/handed.ts
-  /src/head-unpaid.ts /src/header.ts /src/known-faults.ts /src/post-alone.ts /src/start-option.ts /src/token-domains.ts
-  /src/verdict.ts /their.facilitator/base /x402conf/token_domains.py 0-9 0-9A-Za-z 0-9A-Za-z_ 0-9a-fA-F 0.0.0.0 0.000005
-  0.001 0x 1's 1-9 1.0.0 1.0.1 1.1 1.2 1.4 1.5 1.7.0 1.8.0 10.1 10000.0 10_000 11.1 12.1 127.0.0.0 127.0.0.1 127.0.0.2
-  15.5.6 15_000 1_0 1b 1n 2's 2.0.0 2.1 2.1.0 2.1.1 2.1.2 2.1.4 2.2.0 2.x 200_000 2020-12 2026-10-20 2n 2xx 3's 3.10
-  3.12 3.2 32-byte 3xx 3xx's 4.99 402's 4xx 5.1 5.1.2 5.2 5.2.1 5.2.2 5.3.2 5b1f 5xx 6.1 60.0 60.5 65-byte 7.1 7.2 7.3
-  7.3.1 8.3 8.6 86_400 9.3.2 A A's A-Z A-Za-z A-Za-z0-9 A2A ADVERTISED.md AF_INET6 ALONE ALTs ANSWER ANY API ASCII ASK
-  ATA AbortSignal.timeout Access-Control-Allow-Headers Access-Control-Allow-Methods Access-Control-Allow-Origin
-  Access-Control-Expose-Headers Action Action's Add Advertise After All Allow Allowed An Another Answer Anything
-  ApproveChecked Array.isArray As Ask Asked Asking Asks Asset At Authorization B B1 B1's B2 B3 B4 BASE_SEPOLIA BEFORE
-  BODY_FILE BODY_MAX Bad Base Batch Bazaar Bearer Before Behaves Behind BigInt Both Buffer.from Build Buy By Bytes C C1
-  C10 C11 C12 C13 C14 C15 C16 C17 C18 C19 C2 C2's C21 C22 C23 C24 C25 C26 C27 C3 C4 C5 C6 C7 C8 CAIP-2 CAN CHAIN_NETWORK
-  CHAIN_OFFER_MISSING CHANGELOG.md CHILD_FAILED CI CLI CLIENT_COMMAND CLIENT_FLAGS COMMAND COMMAND_LINE CONTROL CORS CPI
-  CSPRNG CURRENT Cache-Control Call Canonical Cap ChainDouble ChainProofOptions ChainProofResult ChannelConfig Check
-  Checks Client-submitted Coin Compare Compute Conformance Connection ConnectionRefusedError Considerations
-  Content-Length Content-Type Copy Core Corpus Count Counts Custom D1 DEAD_PAY_TO DECIDES DEFAULT_BRANCH DEVNET DID DIR
-  DOMAIN_SEPARATOR DOUBLE_FEE_PAYER Date.now Decide Declare Discovery Does Don't Double Draft Duplicate Dust ECDSA
-  ECMA-262 EIP-155 EIP-1559 EIP-2930 EIP-3009 EIP-55 EIP-712 EIP712Domain ERC-7710 ERC20 EVM EXTERNAL Each Ed25519 Eight
-  Either Else Emit Emitted Empty Ends Error EtWTRABZaYq6iMfeYKouRu166VU2xqa1 Every Everything Evidence Exact Exception
-  Exclude Exit Express External-verified F F1 F1-F24 F10 F11 F12 F13 F14 F14a F14a's F15 F16 F16's F16_NETWORK_REASONS
-  F16_SIGNED_PAYLOAD F2 F20 F21 F22 F23 F24 F3 F3a F4 F43 F43's F44 F45 F46 F47 F48 F49 F5 F6 F7 F8 F9
-  FACILITATOR_COMMAND FACILITATOR_URL FAILS FAULT FILE FIXES.md FOR FORM Fail-closed Failed Fails False Fetch
-  FiatTokenV2 File Filter Find Five Flow Follow For From Full G1 GET GET's GETs GH-1 GRADED Gateway Generate GitHub
-  GitLab Give Given Gone Goods Got Grade Graded Grades Grading HEAD HTML HTTP HTTPError HTTPS Hand Handling Hash Hold
-  Hook Host How ID IDs INSTALL_COMMAND IPv6 IS ISO ITEM.map Identifiers If Imported In In-process InMemorySIWxStorage
-  IncompleteRead Index Indexes Infinity Install Installed Invalid It Its JSON JSON-RPC JSON-encoded JSON.parse
-  JSON.stringify Jacobian JavaScript KB KNOWN Keccak-256 Keep Keywords Know Known LIMIT_S LOCAL_FACILITATOR_URL
-  LOCAL_MCP_URL LOCAL_PAID_URL LOCAL_ROUTE_URL LOG LOST Leave Left Let Limit Linux ListRefused Live Location Look
-  Loopback MALFORMED_HEADERS MATCH_COST MAX_DEPTH MB MCP MCP_URL MENDED METHOD METHOD_FLAGS MODEL MUST
-  Maintainer-verified Make Malformed Markdown Match Matcher Math.max McpSession McpTarget Mend Method MiB Mitigation
-  More Multicall3.aggregate3 N NAME NETWORK NEVER NEW NO NOT NOTE NOTHING NOT_COMPILED NOT_OURS.test NOW NO_CHILD NUL
-  NaN Name Never No Nobody Node None Nor Not NotRead NotStarted NotTheCallersRun Nothing Now Number OIDC OLD OLD_DAYS
-  ONE OPTIONS OS OUT Object.assign Object.entries Object.fromEntries Object.getOwnPropertyNames Object.values Of Off
-  Offer Offline On Once One Only OpenAPI Options Or Origin Otherwise Our P P1 P1's P1-P7 P10 P11 P12 P13 P14 P15 P17 P2
-  P3 P4 P4's P5 P6 P7 P9 PAID PAID_URL PATCH PATH PATTERN_BUDGET_S PAYMENT-REQUIRED PAYMENT-REQUIRED's PAYMENT-RESPONSE
-  PAYMENT-SIGNATURE PERMISSION PORT POST PUT Pacer Paid Parse Pay Payer Payment PaymentPayload PaymentRequired
-  PaymentRequired's PaymentRequirements PaymentRequirements.amount PaymentRequirements.asset Per-check Permit2
-  PermitWitnessTransferFrom Persist Point Polite Price Procfile Program's Promise Promise.all Promise.reject Property
-  Put Python Python's R R.prototype R0 R0-R10 R1 R1's R10 R11 R11a R11b R11c R11d R11e R11f R11g R11h R11i R12 R13 R14
-  R15 R16 R16a R16a's R17 R18 R19 R2 R20 R20a R20b R20c R20d R21 R21's R22 R23 R24 R24's R25 R27 R28 R29 R3 R30 R31 R32
-  R33 R35 R36 R37 R4 R40 R41 R42 R43 R44 R45 R46 R47 R48 R49 R5 R50 R51 R52 R53 R54 R55 R6 R7 R8 R9 README REF RFC RLP
-  RPC-URL RUN RUNS RUN_ADDRESS Raises Range RangeError Read Readable.toWeb ReadableStream Reads ReceiveWithAuthorization
-  Recompute Record RecursionError Reference's Refuse Registered Reject Replay Replaying RequestBudgetExceeded
-  RequestInit Requests Required Reserve Resolve Resource-server ResourceInfo Response Result Retry-After Return
-  ReturnType Review Run S S0 S0-S4 S1 S1-S4 S2 S3 S4 S5 SAME SAYS SDK SDK's SDKs SELLER SHOULD SIGN-IN-WITH-X SIGNED
-  SIWX SPEC_EXAMPLE_PAY_TO START_COMMAND STDIO STILL SVM Safety Same Say Schema Scheme Scheme-specific Second Security
-  Sellers Send Sends Sepolia Serialise Serve Server Service Set Settle Settlement SettlementResponse Several Share Sign
-  Signers Signs Sigstore Silence Since Six Sixteen So Solana Solana's Somebody Starts State Status Stop Strict
-  Strict-Transport-Security String Success Such SupportedResponse System TEXT THE THING THIS TLS TOKEN TOOL_FLAGS
-  TOOL_NAME TOO_SLOW TRY TWO Take Test Text TextDecoder That The Then There These They This Three Tier To Token
-  TokenPermissions Told Traceback Track Transaction Transfer TransferChecked TransferWithAuthorization Treat True Two
-  TypeScript Typed U1 U2 U3 U4 URL URL's URL-or-FILE URLs USD USDC UTF-8 Uint8Array Undecided Unreleased Until
-  UsageError Use User-Agent V1 V1's V2 V2's Validate Validation ValueError Vary Verify Voucher W1 W2 W3 WARNING WHAT
-  WITHOUT WORK_LIMIT WORSE Wait Walk WalletToolOptions WalletToolResult We What When Where Whether While Who Whoever Why
-  With Without Witness Write X X-Forwarded-Host X-PAYMENT X-PAYMENT-RESPONSE X-PAYMENT-TX X1 X2 X2's X3 X4 X402CONF_SVM
-  X402_BODY X402_FACILITATOR_URL X402_GUARD_LOG X402_JOB X402_RESOURCES X402_RESOURCE_URL X402_RESULTS_DIR X402_RPC_URL
-  X402_START X402_STATE_DIR X5 X6 XC-110 XC-128 XC-129 XC-134 XC-142 XC-145 XC-146 XC-147 XC-149 XC-171 XC-255
-  XC-255-AC11 XC-258 XC-262 XC-263 XC-282 XC-337 XC-349 XC-353 XC-379 XC-387 XC-406 XC-407 XC-414 XC-417 XC-421 XC-423
-  XC-425 XC-426 XC-431 XC-433 XC-439 XC-447 XC-451 XC-457 XC-458 XC-462 XC-465 XC-473 XC-474 XC-476 XC-479 XC-75 XC-90
-  XC-98 XRP XRPL Y YOUR YOUR_TEST_ADDRESS Your Z a a-z a.address a.address.startsWith a.asset a.internal a.payTo a0
-  a0.host a0.path a_json_string a_number a_payer_without_the_money a_second_to_somebody_else a_word abc abort about
-  above absence absent absurd accept acceptIndexes accept_any_status accept_approval_as_transfer accept_dust
-  accept_multiple_transfers accept_replay accept_zero_transfers accepted accepted.amount accepted.asset
-  accepted.extra.paymentFlow accepted.payTo accepted_noncanonical_amounts accepting accepts accepts_empty
-  accepts_no_list access account accounting accounts across actions acts actual actually adapter add added additional
-  additionalProperties additions address address.map addresses adds adopt advance advertise advertise_unhandled
-  advertised advertises advice affair after after_a_false_signature afterwards again again.digest again.status against
-  age agent agent's agent_surface.py agents ago agree agreed aiohttp alarm alike all all-zero all.find all_headers_bytes
-  all_pass allow allow-list allowFailure allow_extra_signers allow_int allowance allowed allows alone alphabet already
-  already_processed also altered although always among amount amount_no_number amounts an anchor and anew anonymised
-  another another_asset another_domain another_id another_network another_payer_beside another_payment_with_its_nonce
-  another_recipient another_signer another_site another_token another_uri answer answer's answer.error answer.status
-  answer.timedOut answered answering answers answers_after_it any anyOf any_form any_signed_amount any_signed_network
-  any_signed_recipient any_signed_token any_signer any_transfer_recipient anybody anyone anything anyway anywhere apart
-  app appear appears append appends applicable application application's applied applies apply applying approval
-  approval_for_a_transfer are args args.length arguments arguments-nothing arithmetic armed around array arrive arrived
-  arrives artifact as asSent aside ask asked asked_at asked_while_it_caught_up asking asks assert_passed assertion asset
-  assetTransferMethod asset_not_deployed_contract asset_without_code associated async at at_s atomic atomic-reservation
-  atomic-unit atomically atsp-protocol attacker attempt attempt's attempts attest attest-build-provenance attestation
-  attestation.py attestations audit auth-capture auth-hints authentication authorised authoritative authority
-  authorization authorization's authorization-less authorization.from authorization.to authorization.value
-  authorization_less authorized authorized_network await awaited awaiting awaits away b b.error b.isValid b.paid
-  b.success back backslash backtick bad bad_kinds badge balance balancer bare bare.answered base base-sepolia base58
-  base64 base64-encode base64-encoded base64_not_json base64url basis batch batch-settlement batches bazaar
-  bazaar-lint.ts be became because become becomes been before before_a_block before_script began begin begins behaves
-  behaviour behind being believes belong belongs below beside between beyond billed bind binding binding's binds block
-  blockhash blocks bnode bodies body body's body-cheap body-dear bodyFields bodyType body_amount body_bytes_read
-  body_excerpt body_file body_network body_type books bool boolean booleans both both_dear both_flows both_under_way
-  bought bound boundary bounds box branch branches break breaks bring brings broke broken broken_signature
-  broken_transport_credit brought browser browser-visible btc budget budgets buffer build builder-code builds built burn
-  burn_on_pending burns busy but buy buyer buyer's buyer_facts buyers buying buys by by-method by-query by_check by_hand
-  by_method by_query byte bytes bytes.slice bytes32 c cache cacheable cached caches caching call callData called caller
-  caller's caller-unbound callers calling calls came can can't can_settle cancel canceled cancelled cannot canonical cap
-  capital capitals caps capture card carriage carried carries carry carrying case case's cases cases.push catalog
-  cataloging catalogue catalogue_schema catalogue_sha256 catch catches caught cause cb ceiling certain chain chain's
-  chain-env chain.asked.length chain.fund chain.transfer chain.unknown chain.unknown.length chain.url chain.useNonce
-  chainId chain_asked chain_double.py chain_double.py's chain_env chainless chainless_domain chains challenge chance
-  change changed changes channel channel's channelId channels character characters charge charged
-  chargedCumulativeAmount charges cheap cheap_went_through cheaper check check's check-ids.json check-then-set
-  checkPaymentRequired check_fails check_passes check_payment_required check_safety check_supported checked checkout
-  checkout@v4 checks checksummed child children choice choose chooses chose chosen ci ci-file claim claim_every_voucher
-  claimable claimed claims class classic clause cleanly clear cli cli.py client client's client-offers client-run
-  client-status client-version client_error clients clocks clone close closed closer closes closing code coded codes
-  collect_checked come comes comma command command's commands comment commit commit's commitment commits committed
-  common compact compact-u16 compare compared compares comparing compile complete completed completely completes
-  completion compute concerns concluded concurrent concurrently config configuration configured confirm confirmation
-  confirmed conflicting conformance conftest connect connect.apply connection connection's const constant-time construct
-  consumed contacts contain container content content-length content-type content_type contents context continue
-  contract contract's contracts contradicted control control_again control_on_a controls convention convert cookies
-  coordinates copied copies copy core corpus correct corrected correction corrective correctly correctness cost costs
-  could could_not_grade count counted counter counting counts cover covers crash crashed crawlers
+  /spec-snapshots/README.md /src/advertised.ts /src/buyer-facts.ts /src/compare.ts /src/double.ts /src/evidence.ts
+  /src/fix-page.ts /src/handed.ts /src/head-unpaid.ts /src/header.ts /src/known-faults.ts /src/post-alone.ts
+  /src/start-option.ts /src/token-domains.ts /src/verdict.ts /their.facilitator/base /x402conf/token_domains.py 0-9
+  0-9A-Za-z 0-9A-Za-z_ 0-9a-fA-F 0.0.0.0 0.000005 0.001 0x 1's 1-9 1.0.0 1.0.1 1.1 1.2 1.4 1.5 1.7.0 1.8.0 10.1 10000.0
+  10_000 11.1 12.1 127.0.0.0 127.0.0.1 127.0.0.2 15.5.6 15_000 1_0 1b 1n 2's 2.0.0 2.1 2.1.0 2.1.1 2.1.2 2.1.4 2.2.0 2.x
+  200_000 2020-12 2026-10-20 2026-12-28 2n 2xx 3's 3.10 3.12 3.2 32-byte 3xx 3xx's 4.99 402's 4xx 5.1 5.1.2 5.2 5.2.1
+  5.2.2 5.3.2 5b1f 5xx 6.1 60.0 60.5 65-byte 7.1 7.2 7.3 7.3.1 8.3 8.6 86_400 9.3.2 A A's A-Z A-Za-z A-Za-z0-9 A2A
+  ADVERTISED.md AF_INET6 ALONE ALTs ANSWER ANY API ASCII ASK ATA AbortSignal.timeout Access-Control-Allow-Headers
+  Access-Control-Allow-Methods Access-Control-Allow-Origin Access-Control-Expose-Headers Action Action's Add Advertise
+  After All Allow Allowed An Another Answer Anything ApproveChecked Array.isArray As Ask Asked Asking Asks Asset At
+  Authorization B B1 B1's B2 B3 B4 BASE_SEPOLIA BEFORE BODY_FILE BODY_MAX Bad Base Batch Bazaar Bearer Before Behaves
+  Behind BigInt Both Buffer.from Build Buy By Bytes C C1 C10 C11 C12 C13 C14 C15 C16 C17 C18 C19 C2 C2's C21 C22 C23 C24
+  C25 C26 C27 C3 C4 C5 C6 C7 C8 CAIP-2 CAN CHAIN_NETWORK CHAIN_OFFER_MISSING CHANGELOG.md CHILD_FAILED CI CLI
+  CLIENT_COMMAND CLIENT_FLAGS COMMAND COMMAND_LINE CONTROL CORS CPI CSPRNG CURRENT Cache-Control Call Canonical Cap
+  ChainDouble ChainProofOptions ChainProofResult ChannelConfig Check Checks Client-submitted Coin Compare Compute
+  Conformance Connection ConnectionRefusedError Considerations Content-Length Content-Type Copy Core Corpus Count Counts
+  Custom D1 DEAD_PAY_TO DECIDES DEFAULT_BRANCH DEVNET DID DIR DOMAIN_SEPARATOR DOUBLE_FEE_PAYER Date.now Decide Declare
+  Discovery Does Don't Double Draft Duplicate Dust ECDSA ECMA-262 EIP-155 EIP-1559 EIP-2930 EIP-3009 EIP-55 EIP-712
+  EIP712Domain ERC-7710 ERC20 EVM EXTERNAL Each Ed25519 Eight Either Else Emit Emitted Empty Ends Error
+  EtWTRABZaYq6iMfeYKouRu166VU2xqa1 Every Everything Evidence Exact Exception Exclude Exit Express External-verified F F1
+  F1-F24 F10 F11 F12 F13 F14 F14a F14a's F15 F16 F16's F16_NETWORK_REASONS F16_SIGNED_PAYLOAD F2 F20 F21 F22 F23 F24 F3
+  F3a F4 F43 F43's F44 F45 F46 F47 F48 F49 F5 F6 F7 F8 F9 FACILITATOR_COMMAND FACILITATOR_URL FAILS FAULT FILE FIXES.md
+  FOR FORM Fail-closed Failed Fails False Fetch FiatTokenV2 File Filter Find First Five Flow Follow For From Full G1 GET
+  GET's GETs GH-1 GRADED Gateway Generate GitHub GitLab Give Given Gone Goods Got Grade Graded Grades Grading HEAD HTML
+  HTTP HTTPError HTTPS Hand Handling Hash Hold Hook Host How ID IDs INSTALL_COMMAND IPv6 IS ISO ITEM.map Identifiers If
+  Imported In In-process InMemorySIWxStorage IncompleteRead Index Indexes Infinity Install Installed Invalid It Its JSON
+  JSON-RPC JSON-encoded JSON.parse JSON.stringify Jacobian JavaScript KB KNOWN Keccak-256 Keep Keywords Know Known
+  LIMIT_S LOCAL_FACILITATOR_URL LOCAL_MCP_URL LOCAL_PAID_URL LOCAL_ROUTE_URL LOG LOST Leave Left Let Limit Linux
+  ListRefused Live Location Look Loopback MALFORMED_HEADERS MATCH_COST MAX_DEPTH MB MCP MCP_URL MENDED METHOD
+  METHOD_FLAGS MODEL MUST Maintainer-verified Make Malformed Markdown Match Matcher Math.max McpSession McpTarget Mend
+  Method MiB Mitigation More Multicall3.aggregate3 N NAME NETWORK NEVER NEW NO NOT NOTE NOTHING NOT_COMPILED
+  NOT_OURS.test NOW NO_CHILD NUL NaN Name Never No Nobody Node None Nor Not NotRead NotStarted NotTheCallersRun Nothing
+  Now Number OIDC OLD OLD_DAYS ONE OPTIONS OS OUT Object.assign Object.entries Object.fromEntries
+  Object.getOwnPropertyNames Object.values Of Off Offer Offline On Once One Only OpenAPI Options Or Origin Otherwise Our
+  P P1 P1's P1-P7 P10 P11 P12 P13 P14 P15 P17 P2 P3 P4 P4's P5 P6 P7 P9 PAID PAID_URL PATCH PATH PATTERN_BUDGET_S
+  PAYMENT-REQUIRED PAYMENT-REQUIRED's PAYMENT-RESPONSE PAYMENT-SIGNATURE PERMISSION PORT POST PUT Pacer Paid Parse Pay
+  Payer Payment PaymentPayload PaymentRequired PaymentRequired's PaymentRequirements PaymentRequirements.amount
+  PaymentRequirements.asset Per-check Permit2 PermitWitnessTransferFrom Persist Point Polite Price Procfile Program's
+  Promise Promise.all Promise.reject Property Put Python Python's R R.prototype R0 R0-R10 R1 R1's R10 R11 R11a R11b R11c
+  R11d R11e R11f R11g R11h R11i R12 R13 R14 R15 R16 R16a R16a's R17 R18 R19 R2 R20 R20a R20b R20c R20d R21 R21's R22 R23
+  R24 R24's R25 R27 R28 R29 R3 R30 R31 R32 R33 R35 R36 R37 R4 R40 R41 R42 R43 R44 R45 R46 R47 R48 R49 R5 R50 R51 R52 R53
+  R54 R55 R6 R7 R8 R9 README REF RFC RLP RPC-URL RUN RUNS RUN_ADDRESS Raises Range RangeError Read Readable.toWeb
+  ReadableStream Reads ReceiveWithAuthorization Recompute Record RecursionError Reference's Refuse Registered Reject
+  Replay Replaying RequestBudgetExceeded RequestInit Requests Required Reserve Resolve Resource-server ResourceInfo
+  Response Result Retry-After Return ReturnType Review Run S S0 S0-S4 S1 S1-S4 S2 S3 S4 S5 SAME SAYS SDK SDK's SDKs
+  SELLER SHOULD SIGN-IN-WITH-X SIGNED SIWX SPEC_EXAMPLE_PAY_TO START_COMMAND STDIO STILL SVM Safety Same Say Schema
+  Scheme Scheme-specific Second Security Sellers Send Sends Sepolia Serialise Serve Server Service Set Settle Settlement
+  SettlementResponse Several Share Sign Signers Signs Sigstore Silence Since Six Sixteen So Solana Solana's Somebody
+  Starts State Status Stop Strict Strict-Transport-Security String Success Such SupportedResponse System TEXT THE THING
+  THIS TLS TOKEN TOOL_FLAGS TOOL_NAME TOO_SLOW TRY TWO Take Test Text TextDecoder That The Then There These They This
+  Three Tier To Token TokenPermissions Told Traceback Track Transaction Transfer TransferChecked
+  TransferWithAuthorization Treat True Two TypeScript Typed U1 U2 U3 U4 URL URL's URL-or-FILE URLs USD USDC UTF-8
+  Uint8Array Undecided Unreleased Until UsageError Use User-Agent V1 V1's V2 V2's Validate Validation ValueError Vary
+  Verify Voucher W1 W2 W3 WARNING WHAT WITHOUT WORK_LIMIT WORSE Wait Walk WalletToolOptions WalletToolResult We What
+  When Where Whether While Who Whoever Why With Without Witness Write X X-Forwarded-Host X-PAYMENT X-PAYMENT-RESPONSE
+  X-PAYMENT-TX X1 X2 X2's X3 X4 X402CONF_SVM X402_BODY X402_FACILITATOR_URL X402_GUARD_LOG X402_JOB X402_RESOURCES
+  X402_RESOURCE_URL X402_RESULTS_DIR X402_RPC_URL X402_START X402_STATE_DIR X5 X6 XC-110 XC-128 XC-129 XC-134 XC-142
+  XC-145 XC-146 XC-147 XC-149 XC-171 XC-255 XC-255-AC11 XC-258 XC-262 XC-263 XC-282 XC-337 XC-349 XC-353 XC-379 XC-387
+  XC-406 XC-407 XC-414 XC-417 XC-421 XC-423 XC-425 XC-426 XC-431 XC-433 XC-439 XC-447 XC-451 XC-457 XC-458 XC-462 XC-465
+  XC-473 XC-474 XC-476 XC-479 XC-75 XC-90 XC-98 XRP XRPL Y YOUR YOUR_TEST_ADDRESS Your Z a a-z a.address
+  a.address.startsWith a.asset a.internal a.payTo a0 a0.host a0.path a_json_string a_number a_payer_without_the_money
+  a_second_to_somebody_else a_word abc abort about above absence absent absurd accept acceptIndexes accept_any_status
+  accept_approval_as_transfer accept_dust accept_multiple_transfers accept_replay accept_zero_transfers accepted
+  accepted.amount accepted.asset accepted.extra.paymentFlow accepted.payTo accepted_noncanonical_amounts accepting
+  accepts accepts_empty accepts_no_list access account accounting accounts across actions acts actual actually adapter
+  add added additional additionalProperties additions address address.map addresses adds adopt advance advertise
+  advertise_unhandled advertised advertises advice affair after after_a_false_signature afterwards again again.digest
+  again.status against age agent agent's agent_surface.py agents ago agree agreed aiohttp alarm alike all all-zero
+  all.find all_headers_bytes all_pass allow allow-list allowFailure allow_extra_signers allow_int allowance allowed
+  allows alone alphabet already already_processed also altered although always among amount amount_no_number amounts an
+  anchor and anew anonymised another another_asset another_domain another_id another_network another_payer_beside
+  another_payment_with_its_nonce another_recipient another_signer another_site another_token another_uri answer answer's
+  answer.error answer.status answer.timedOut answered answering answers answers_after_it any anyOf any_form
+  any_signed_amount any_signed_network any_signed_recipient any_signed_token any_signer any_transfer_recipient anybody
+  anyone anything anyway anywhere apart app appear appears append appends applicable application application's applied
+  applies apply applying approval approval_for_a_transfer are args args.length arguments arguments-nothing arithmetic
+  armed around array arrive arrived arrives artifact as asSent aside ask asked asked_at asked_while_it_caught_up asking
+  asks assert_passed assertion asset assetTransferMethod asset_not_deployed_contract asset_without_code associated async
+  at at_s atomic atomic-reservation atomic-unit atomically atsp-protocol attacker attempt attempt's attempts attest
+  attest-build-provenance attestation attestation.py attestations audit auth-capture auth-hints authentication
+  authorised authoritative authority authorization authorization's authorization-less authorization.from
+  authorization.to authorization.value authorization_less authorized authorized_network await awaited awaiting awaits
+  away b b.error b.isValid b.paid b.success back backslash backtick bad bad_kinds badge balance balancer bare
+  bare.answered base base-sepolia base58 base64 base64-encode base64-encoded base64_not_json base64url basis batch
+  batch-settlement batches bazaar bazaar-lint.ts be became because become becomes been before before_a_block
+  before_script began begin begins behaves behaviour behind being believes belong belongs below beside between beyond
+  billed bind binding binding's binds block blockhash blocks bnode bodies body body's body-cheap body-dear bodyFields
+  bodyType body_amount body_bytes_read body_excerpt body_file body_network body_type books bool boolean booleans both
+  both_dear both_flows both_under_way bought bound boundary bounds box branch branches break breaks bring brings broke
+  broken broken_signature broken_transport_credit brought browser browser-visible btc budget budgets buffer build
+  builder-code builds built burn burn_on_pending burns busy but buy buyer buyer's buyer_facts buyers buying buys by
+  by-method by-query by_check by_hand by_method by_query byte bytes bytes.slice bytes32 c cache cacheable cached caches
+  caching call callData called caller caller's caller-unbound callers calling calls came can can't can_settle cancel
+  canceled cancelled cannot canonical cap capital capitals caps capture card carriage carried carries carry carrying
+  case case's cases cases.push catalog cataloging catalogue catalogue_schema catalogue_sha256 catch catches caught cause
+  cb ceiling certain chain chain's chain-env chain.asked.length chain.fund chain.transfer chain.unknown
+  chain.unknown.length chain.url chain.useNonce chainId chain_asked chain_double.py chain_double.py's chain_env
+  chainless chainless_domain chains challenge chance change changed changes channel channel's channelId channels
+  character characters charge charged chargedCumulativeAmount charges cheap cheap_went_through cheaper check check's
+  check-ids.json check-then-set checkPaymentRequired check_fails check_passes check_payment_required check_safety
+  check_supported checked checkout checkout@v4 checks checksummed child children choice choose chooses chose chosen ci
+  ci-file claim claim_every_voucher claimable claimed claims class classic clause cleanly clear cli cli.py client
+  client's client-offers client-run client-status client-version client_error clients clocks clone close closed closer
+  closes closing code coded codes collect_checked come comes comma command command's commands comment commit commit's
+  commitment commits committed common compact compact-u16 compare compared compares comparing compile complete completed
+  completely completes completion compute concerns concluded concurrent concurrently config configuration configured
+  confirm confirmation confirmed conflicting conformance conftest connect connect.apply connection connection's const
+  constant-time construct consumed contacts contain container content content-length content-type content_type contents
+  context continue contract contract's contracts contradicted control control_again control_on_a controls convention
+  convert cookies coordinates copied copies copy core corpus correct corrected correction corrective correctly
+  correctness cost costs could could_not_grade count counted counter counting counts cover covers crash crashed crawlers
   createPaymentRequiredResponse credential credential-env credentialOf credentials credit credit_on_error credited
   credits cron cross-request cross_request_replay cumulative curl currency cursor curve customer cut cut_off cut_short
   cuts cwd cycle d dEaD dai dangerous data database datagram date dates day days dead deadline dear dearer

@@ -1,6 +1,7 @@
 """Identifiers quoted from the x402 V2 specification (specs/x402-specification-v2.md), the Solana `exact` scheme
 (specs/schemes/exact/scheme_exact_svm.md) and https://solana.com/docs/payments/agentic-payments/x402.
-Read on 2026-10-20 at x402-foundation/x402 commit 0e6e8c55d86b4f14234fb6e49a4052074fb93e57."""
+First read on 2026-10-20. Since 2026-12-28 the quotes are held against x402-foundation/x402 commit
+06279b235a501893a82f545719de3f7ff8a5498a; docs/spec-snapshots/README.md says what had changed."""
 
 from __future__ import annotations
 
