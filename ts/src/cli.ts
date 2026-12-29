@@ -98,6 +98,7 @@ usage:
                      [--crash] [--crash-kill "<command>" --crash-restart "<command>"] [--operator-permission REF]
                      [--extended] [--executed <url>] [--body-cheap FILE --body-dear FILE] [--replica <url>] [--error-route <url>]
                      [--redirect-route <url> [--location-is-the-goods]] [--throws-route <url>] [--status-route 201=<url>]... [--fault-hook <url>]
+                     [--refused-route <url>] [--refused-body FILE]
                      [--item-cheap <url> --item-cheap-body FILE --item-dear <url> --item-dear-body FILE [--item-dear-says TEXT]]
                      [--orders-url <url> --orders-paid-says TEXT] [--effects-url <url> [--effects-taken-back]] [--behind <url>]
                      [--chain-env NAME [--proof-header "NAME: FORM"] [--waits-for-blocks N]]
@@ -196,6 +197,9 @@ usage:
               happens on a redirect is told and not graded; R15, which graded it, is deprecated: shown, counted nowhere
   --location-is-the-goods  (with --redirect-route) your word that the address in the redirect's Location is what you sell: R36 then warns when it goes
               out and nothing is settled
+  --refused-route, --refused-body  also run R33, a warning: a paid request of yours that your handler refuses with a 4xx other than 402, such as an order
+              for an item that isn't there. --refused-route is its address (without it, the one of --resource), --refused-body a file with its JSON body,
+              sent with --method, or with POST. It is paid once: nothing may be charged for it, or the answer names the transaction
   --status-route  also run R22, once for each: the 2xx status a paid route's handler sets, then its URL, e.g. 201=http://...
   --fault-hook  also run R25: an address on loopback that makes your server's next step after a settlement fail
   --item-cheap, --item-cheap-body, --item-dear, --item-dear-body  also run R11h: two items of one POST route, each named in its address
@@ -341,7 +345,7 @@ exit codes (a failed row of resource --advertised: see --fail-on-error): 0 nothi
 const BINDING = ["cheap", "expensive", "by-method", "by-query", "param", "free", "siwx-cheap", "siwx-expensive"];
 const FLAGS = new Set(["--resource", "--port", "--start", "--out", "--network", "--url", "--crash-kill", "--crash-restart",
   "--min-interval", "--max-requests", "--tool", "--arguments", "--operator-permission", "--method", "--body", "--log", "--agent", "--redeem", "--holds", "--second-address-env", "--trust-env", "--trust-answer",
-  "--executed", "--body-cheap", "--body-dear", "--replica", "--error-route", "--redirect-route", "--throws-route", "--status-route",
+  "--executed", "--body-cheap", "--body-dear", "--replica", "--error-route", "--redirect-route", "--throws-route", "--refused-route", "--refused-body", "--status-route",
   "--fault-hook", "--advertised", "--item-cheap", "--item-cheap-body", "--item-dear", "--item-dear-body", "--item-dear-says", "--orders-url",
   "--orders-paid-says", "--payments-between", "--effects-url", "--behind", "--arguments-nothing", "--credential-env", "--facilitator-env", "--chain-env", "--proof-header", "--waits-for-blocks", "--offers", "--facilitator-is", "--let-out", "--goods-from",
   ...BINDING.map((b) => `--${b}`)]);
@@ -352,7 +356,7 @@ FLAGS.add("--timeout").add("--known-faults");
 /** The checks each subcommand grades with the flags it has: what --list-checks prints (XC-294). They are named one by one
  * and held against what a run really grades, in tests/test_listed_checks.py and tools/catalog_walk.py (XC-335). */
 const RUNS: Record<string, string> = {
-  probe: "R0 R1 R2 R3 R4 R5 R6 R7 R8 R9 R10 R11 R11a R11b R11c R11d R11e R11f R11g R11h R11i R12 R13 R14 R15 R16 R17 R18 R19 R20 R20a R20b R20c R20d R21 R22 R23 R25 R27 R28 R29 R30 R31 R32 R35 R36 R37 R40 R41 R42 R43 R44 R45 R46 R47 R48 R49 R50 R51 R52 R53 R54",
+  probe: "R0 R1 R2 R3 R4 R5 R6 R7 R8 R9 R10 R11 R11a R11b R11c R11d R11e R11f R11g R11h R11i R12 R13 R14 R15 R16 R17 R18 R19 R20 R20a R20b R20c R20d R21 R22 R23 R25 R27 R28 R29 R30 R31 R32 R33 R35 R36 R37 R40 R41 R42 R43 R44 R45 R46 R47 R48 R49 R50 R51 R52 R53 R54",
   resource: "P1 P2 P3 P4 P5 P6 P7 P11 P12 P13 P14 P15 P17",
   live: "P1 P2 P3 P4 P5 P6 P7 P11 P12 P13 P15 R16a R24",
   mcp: "P3 P4 P5 P7 R44 X1 X2 X3 X4 X6",
@@ -789,14 +793,14 @@ function via(): Via {
 /** The options that change what is graded, as they were given; a file's content is not repeated. */
 const GRADING = ["all", "network", "method", "timeout", "max-requests", "retry", "full", "browser", "crash", "no-initialize", "tool", "paid", "pays", "pays-for-a-time", "one-route", "private-goods", "sign-in-opens-the-path", "payments-between", "effects-taken-back", "location-is-the-goods", "goods-from", "refuses-payer",
   "returns-response", "mcp", "second-address-env", "trust-env", "pays-without-trust",
-  ...PROBE_FLAGS.filter((f) => !f.startsWith("body-") && f !== "chain-env"), ...BINDING];
+  ...PROBE_FLAGS.filter((f) => !f.startsWith("body-") && f !== "refused-body" && f !== "chain-env"), ...BINDING];
 const given = (o: Record<string, string>): Record<string, unknown> => ({
   ...Object.fromEntries(GRADING.filter((k) => o[k] !== undefined).map((k) => [k.replaceAll("-", "_"), BOOL.has(`--${k}`) ? true : o[k]])),
   ...(o["facilitator-env"] !== undefined ? { facilitator_env: each(o["facilitator-env"]) } : {}), ...(o.offers !== undefined ? { offers: each(o.offers) } : {}),
   ...(o["chain-env"] !== undefined ? { chain_env: each(o["chain-env"]) } : {}),
   ...(o["facilitator-is"] !== undefined ? { facilitator_is: true } : {}), ...(o["let-out"] !== undefined ? { let_out: true } : {}),   // that they were given, and no address
   ...(o["trust-answer"] !== undefined ? { trust_answer: true } : {}),
-  ...(o.start || o["crash-kill"] ? { started: true } : {}), ...(o.body !== undefined ? { body: true } : {}), ...(o.arguments !== undefined ? { arguments: true } : {}), ...(o["credential-env"] !== undefined ? { credential: true } : {}), ...(o["operator-permission"] ? { operator_permission: true } : {}) });
+  ...(o.start || o["crash-kill"] ? { started: true } : {}), ...(o.body !== undefined ? { body: true } : {}), ...(o["refused-body"] !== undefined ? { refused_body: true } : {}), ...(o.arguments !== undefined ? { arguments: true } : {}), ...(o["credential-env"] !== undefined ? { credential: true } : {}), ...(o["operator-permission"] ? { operator_permission: true } : {}) });
 
 // Writes --out, and with --share the anonymised case; prints the JSON, then the funnel footer on stderr.
 function finish(o: Record<string, string>, kind: Kind, target: string, results: Result[] | ReturnType<typeof makeReport>["results"],

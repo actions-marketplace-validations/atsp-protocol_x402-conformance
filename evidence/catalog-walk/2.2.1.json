@@ -451,7 +451,6 @@
    ],
    "failed": [
     "C1",
-    "C10",
     "C13",
     "C14",
     "C2",
@@ -460,8 +459,7 @@
     "C4",
     "C5",
     "C6",
-    "C7",
-    "C8"
+    "C7"
    ]
   },
   "x402conf-svm demo": {
@@ -985,6 +983,27 @@
    ],
    "failed": [
     "R42"
+   ]
+  },
+  "x402conf-svm probe --refused-route": {
+   "passed": [
+    "R0",
+    "R1",
+    "R10",
+    "R2",
+    "R3",
+    "R33",
+    "R37",
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "R9"
+   ],
+   "failed": [
+    "R10",
+    "R33"
    ]
   },
   "x402conf-svm probe --replica": {
@@ -2469,8 +2488,9 @@
   {
    "id": "R33",
    "result": "ran",
-   "route": "library only: `probeRefusedOrder` from `x402-conformance-svm`",
+   "route": "`x402conf-svm probe --refused-route`, and `probeRefusedOrder` from `x402-conformance-svm`",
    "walked": [
+    "x402conf-svm probe --refused-route",
     "probeRefusedOrder"
    ],
    "controls": 2,
@@ -3185,6 +3205,7 @@
    "R30",
    "R31",
    "R32",
+   "R33",
    "R35",
    "R36",
    "R37",

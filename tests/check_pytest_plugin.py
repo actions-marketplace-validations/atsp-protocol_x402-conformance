@@ -143,6 +143,17 @@ class Plugin(unittest.TestCase):
         self.assertIn("1 failed, 1 passed", p.stdout, p.stdout + p.stderr)
         self.assertRegex(p.stdout, r"(FIXES\.md|/fixes/[\d.]+/)#r3")
 
+    @unittest.skipUnless(HAVE_NODE or REQUIRE, "Node or ts/dist missing")
+    def test_probe_asks_with_the_order_that_the_shop_refuses(self):   # XC-594: R33, a warning
+        shop = os.path.join(ROOT, "ts/dist/test/start-example.js")
+        p = run_pytest(f'''
+            def test_refused(x402):
+                r = x402.probe("http://127.0.0.1:4724/ok", port=4725, start="PORT=4724 node {shop} delivery",
+                               refused_route="http://127.0.0.1:4724/refuses")
+                assert [x["status"] for x in r["results"] if x["check"].startswith("R33 ")] == ["pass"]
+        ''', env={"X402CONF_SVM": f"node {os.path.join(ROOT, 'ts/dist/src/cli.js')}"})
+        self.assertIn("1 passed", p.stdout, p.stdout + p.stderr)
+
     @unittest.skipUnless((HAVE_NODE and HAVE_FASTAPI) or REQUIRE, "Node, ts/dist or the x402 Python SDK missing")
     def test_probe_passes_the_stock_fastapi_middleware(self):
         app = os.path.join(ROOT, "examples/python/fastapi_server.py")

@@ -66,7 +66,7 @@ Pin `x402-conformance==2.2.1`, `x402-conformance-svm@2.2.1` or the Action at `@v
 A program that buys: [examples/buyer](https://github.com/atsp-protocol/x402-conformance/tree/main/examples/buyer) has a whole one to copy, in JavaScript and in Python.
 
 <!-- docs-aligned:counts -->
-The catalogue has 161 checks in 11 families: 54 normative, 67 security profile and 40 resilience ([docs/COVERAGE.md](https://github.com/atsp-protocol/x402-conformance/blob/main/docs/COVERAGE.md)); 3 cells of the coverage are open ([the list](https://github.com/atsp-protocol/x402-conformance/blob/main/docs/COVERAGE.md#open-cells)). The contract, `proofline.json`, has 536 tasks and 3143 acceptance criteria; 440 tasks are claimed done, and CI holds each of them to every criterion ([docs/VV.md](https://github.com/atsp-protocol/x402-conformance/blob/main/docs/VV.md)).
+The catalogue has 161 checks in 11 families: 54 normative, 67 security profile and 40 resilience ([docs/COVERAGE.md](https://github.com/atsp-protocol/x402-conformance/blob/main/docs/COVERAGE.md)); 2 cells of the coverage are open ([the list](https://github.com/atsp-protocol/x402-conformance/blob/main/docs/COVERAGE.md#open-cells)). The contract, `proofline.json`, has 536 tasks and 3143 acceptance criteria; 440 tasks are claimed done, and CI holds each of them to every criterion ([docs/VV.md](https://github.com/atsp-protocol/x402-conformance/blob/main/docs/VV.md)).
 <!-- /docs-aligned:counts -->
 
 Every check, its spec text and its fix: [docs/COVERAGE.md](https://github.com/atsp-protocol/x402-conformance/blob/main/docs/COVERAGE.md) and

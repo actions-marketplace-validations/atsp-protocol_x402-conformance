@@ -100,15 +100,20 @@ class X402:
         return self._keep(C.make_report("resource-402", url, run["checks"], via=VIA, facts=run.get("buyer_facts")))
 
     def probe(self, resource_url: str, *, start: str | None = None, network: str = "auto", port: int = 4402,
-              timeout: float = 600) -> dict[str, Any]:
+              timeout: float = 600, refused_route: str | None = None, refused_body: str | None = None) -> dict[str, Any]:
         """R0-R10 against your server through the facilitator double on 127.0.0.1:port. With start, the probe starts
-        your server with X402_FACILITATOR_URL set; without it, your server must already use that URL."""
+        your server with X402_FACILITATOR_URL set; without it, your server must already use that URL.
+        refused_route (a URL) and refused_body (the path of a JSON file) name a paid request that your handler refuses with a
+        4xx other than 402, such as an order for an item that isn't there: then R33 runs too, a warning (XC-594)."""
         with tempfile.TemporaryDirectory() as d:
             out = os.path.join(d, "resource-server.json")
             cmd = [*_svm_command(), "probe", "--resource", resource_url, "--port", str(port), "--network", network,
                    "--out", out]
             if start:
                 cmd += ["--start", start]
+            for option, value in (("--refused-route", refused_route), ("--refused-body", refused_body)):
+                if value is not None:
+                    cmd += [option, value]
             try:
                 p = subprocess.run(cmd, env={**os.environ, H.VIA_ENV: VIA}, capture_output=True, text=True,
                                    timeout=timeout)

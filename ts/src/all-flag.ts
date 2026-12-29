@@ -37,7 +37,7 @@ const MORE: Readonly<Record<string, readonly [option: string, words: string]>> =
   R11i: ["by-query by-method", NEEDS.R11i],
   R14: ["crash", '--start "<command>", or --crash-kill "<command>" and --crash-restart "<command>": this program has to end your server and start it again'],
   R16a: LIVE, R24: LIVE,
-  R33: ["", "probeRefusedOrder of the package x402-conformance-svm: no command runs it, because it needs a route of yours that refuses an order after the payment was verified"],
+  R33: ["refused-route refused-body", NEEDS.R33],
 };
 /** A case of a check that ran: what it needs is a number that only the seller knows. */
 const BETWEEN_CASE = "one case more of R41: --payments-between N, how many payments of others come within the time that one payment is good for";

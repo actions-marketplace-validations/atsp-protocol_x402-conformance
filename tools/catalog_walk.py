@@ -402,6 +402,8 @@ ROUTE_CASES: tuple[tuple[str, str, list[str], dict[str, str]], ...] = (
     ("x402conf-svm probe --error-route", "delivery", ["--resource", "BASE/ok", "--error-route", "BASE/fail", "--redirect-route",
                                                       "BASE/moved", "--throws-route", "BASE/throws"],
      {"R15": "settle_first", "R36": "settle_first"}),
+    ("x402conf-svm probe --refused-route", "delivery", ["--resource", "BASE/ok", "--refused-route", "BASE/refuses"],
+     {"R33": "settle_unnamed"}),
     ("x402conf-svm probe --status-route", "status", ["--resource", "BASE/created", "--status-route", "201=BASE/created",
                                                      "--status-route", "202=BASE/accepted"], {"R22": "rewrite_200"}),
     ("x402conf-svm probe --fault-hook", "settle-fault", ["--resource", "BASE/paid", "--fault-hook", "BASE/fault"],

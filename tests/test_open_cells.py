@@ -24,9 +24,11 @@ def roadmap(line: str, heading: str = "## Later: breadth") -> list[str]:
 
 
 def made(cat: dict[str, dict[str, Any]] | None = None, runs: dict[str, str] | None = None,
-         ledger: dict[str, Any] | None = None, reasons: dict[str, str] | None = None) -> dict[str, Any]:
+         ledger: dict[str, Any] | None = None, reasons: dict[str, str] | None = None,
+         closing: dict[str, tuple[str, str, str]] | None = None) -> dict[str, Any]:
     return open_cells.registry(cat or CAT, ledger or LEDGER, {**build_coverage.RUNS, **(runs or {})}, build_coverage.ROUTES,
-                               open_cells.REASONS if reasons is None else reasons)
+                               open_cells.REASONS if reasons is None else reasons,
+                               open_cells.CLOSING if closing is None else closing)
 
 
 def names(reg: dict[str, Any]) -> list[str]:
@@ -80,14 +82,13 @@ class Cells(unittest.TestCase):
             self.assertEqual(w == ["library"], build_coverage.RUNS[i].startswith("library only"), i)
 
     def test_a_check_only_a_library_call_reaches_is_an_open_cell(self) -> None:
-        reg = made()
-        self.assertEqual({c["name"] for c in reg["open"] if c["open"] == "only a library call reaches it"},
-                         {i for i in CAT if build_coverage.RUNS[i].startswith("library only")})
-        self.assertIn("R33", names(reg))
+        library = {"R33": "library only: `probeRefusedOrder` from `x402-conformance-svm`"}   # as it was before XC-594
+        self.assertEqual({i for i in CAT if build_coverage.RUNS[i].startswith("library only")}, set(), "none is left")
+        reg = made(runs=library)
+        self.assertEqual({c["name"] for c in reg["open"] if c["open"] == "only a library call reaches it"}, {"R33"})
+        self.assertNotIn("R33", names(made()), "`x402conf-svm probe --refused-route` runs it")
         self.assertNotIn("D1", names(reg), "the hosted full run grades it where the site gave its permission")
-        closed = made(runs={"R33": "`x402conf-svm probe --refused`, and `probeRefusedOrder` from `x402-conformance-svm`"})
-        self.assertNotIn("R33", names(closed))
-        self.assertEqual(closed["count"], reg["count"] - 1)
+        self.assertEqual(made()["count"], reg["count"] - 1)
 
     def test_the_nine_client_checks_have_a_command_path(self) -> None:
         nine = set("C1 C2 C3 C5 C6 C7 C8 C10 C11 C12 C13 C15 C16 C17 C18 C19 C21 C22 C23 C24 C25 C26 C27".split())
@@ -126,7 +127,8 @@ class Cells(unittest.TestCase):
         self.assertIn("batch-settlement", names(made(cat=without)))
 
     def test_a_cell_with_a_written_reason_shows_the_reason(self) -> None:
-        reg = made(reasons={"R33": "a reason of this test"})
+        reg = made(reasons={"R33": "a reason of this test"},
+                   runs={"R33": "library only: `probeRefusedOrder` from `x402-conformance-svm`"})
         self.assertEqual({c["name"]: c["reason"] for c in reg["open"]}["R33"], "a reason of this test")
         self.assertIn("| R33 | check | only a library call reaches it | a reason of this test |", open_cells.section(reg))
         with mock.patch.dict(build_coverage.RUNS, {"F16": "`python3 -m unittest tests.test_offline.F16`"}):
@@ -141,6 +143,52 @@ class Cells(unittest.TestCase):
         self.assertEqual(reasoned["count"], bare["count"])
         self.assertEqual(names(reasoned), names(bare))
         self.assertEqual(reasoned["count"], len(reasoned["open"]))
+
+
+class Closing(unittest.TestCase):
+    """XC-594: every open cell says what is open, what evidence is missing, what closes it, and the task or 'none, because'."""
+
+    def refused(self, member: str, *values: Any) -> None:
+        words = open_cells.MEMBERS[member]
+        self.assertEqual(open_cells.lacking(made()), [], "the control: as they stand, all four are said")
+        for value in values:
+            reg = made()
+            reg["open"][0][member] = value
+            said = f"{reg['open'][0]['name']}: the cell doesn't say {words}"
+            self.assertEqual(open_cells.lacking(reg), [said], repr(value))
+            for flag in ("--check", "--write"):   # and the command refuses it, before it writes anything
+                with mock.patch.object(open_cells, "load", return_value=reg), mock.patch("builtins.print") as told, \
+                        mock.patch("builtins.open", side_effect=AssertionError("a file was touched")):
+                    self.assertEqual(open_cells.main([flag]), 1)
+                self.assertIn(said, told.call_args[0][0])
+
+    def test_a_cell_without_what_is_open_is_refused(self) -> None:
+        self.refused("open", None, "", " ")
+
+    def test_a_cell_without_the_missing_evidence_is_refused(self) -> None:
+        self.refused("missing", None, "", " ")
+
+    def test_a_cell_without_what_closes_it_is_refused(self) -> None:
+        self.refused("closes", None, "", " ")
+
+    def test_a_cell_without_a_task_or_the_reason_for_none_is_refused(self) -> None:
+        self.refused("task", None, "", "none", "none, because ", "later")
+        named = made(closing={i: ("evidence", "a check", "XC-1") for i in open_cells.CLOSING})
+        self.assertEqual(open_cells.lacking(named), [], "a task's id will do")
+        new = made(ledger={**LEDGER, "schemes": [*LEDGER["schemes"], {"name": "brand-new", "task": "XC-1"}]})
+        self.assertEqual(len(open_cells.lacking(new)), 3, "a new cell says none of the three until somebody writes them")
+
+    def test_the_page_shows_the_four_members_of_each_open_cell(self) -> None:
+        page = (ROOT / open_cells.PAGE).read_text(encoding="utf-8")
+        block = page[page.index(open_cells.BEGIN):page.index(open_cells.END)]
+        cells = json.loads((ROOT / open_cells.OUT).read_text(encoding="utf-8"))["open"]
+        self.assertEqual([c["name"] for c in cells], names(made()))
+        self.assertGreater(len(cells), 0)
+        for c in cells:
+            self.assertIn(f"| {c['name']} | {c['kind']} | {c['open']} |", block)
+            self.assertIn(f"| {c['name']} | {c['missing']} | {c['closes']} | {c['task']} |", block)
+            self.assertIn("reason", c, "what a reader of the list found before stays")
+        self.assertEqual(set(open_cells.CLOSING), {c["name"] for c in cells}, "a line for a cell that has closed goes with it")
 
 
 class Count(unittest.TestCase):

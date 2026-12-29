@@ -20,12 +20,12 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import catalog_walk as walk  # noqa: E402
 
-IDS = {"B1", "B2", "B3", "B4", "D1", "G1", "R11g", "R13", "R15", "R19", "R21", "R22", "R25", "R29", "R31", "R36",
+IDS = {"B1", "B2", "B3", "B4", "D1", "G1", "R11g", "R13", "R15", "R19", "R21", "R22", "R25", "R29", "R31", "R33", "R36",
        "R11h", "R40", "R41", "R42", "R43", "R44", "R45", "R46", "R47", "R48", "R49", "R50", "R51", "R52", "R53", "R54", "R55",
        "X3", "U1", "U2", "U3", "U4", "W1", "W2", "W3", "X2", "X4", "X6"}
 SUBS = ("probe", "upto", "batch", "siwx", "mcp", "a2a", "discovery")
-# red on their faulty build; the exit code stays 0. R50 is a warning too, but its faulty build ends with 1 for another
-# reason: goods before the money are red in R3 to R10 as well
+# red on their faulty build; the exit code stays 0. R33 and R50 are warnings too, but their faulty builds end with 1 for
+# another reason: a shop that settles before it has the goods is red in R10, and goods before the money in R3 to R10
 WARNINGS = {"R43", "R44", "R45", "R46", "R47", "R48", "R49", "R51", "R52", "R53", "R54", "X4", "X6", "B4"}
 FAR = "http://shop.example"
 
@@ -205,7 +205,7 @@ class Needs(unittest.TestCase):
         self.assertTrue(all(s["needs"].startswith("--redeem") for s in self.batch["skipped"]))
         self.assertEqual({s["id"] for s in self.hook["skipped"]},
                          {"R19", "R21", "R31", "R40", "R41", "R43", "R44", "R45", "R46", "R47", "R48", "R49", "R53", "R29",
-                          "R11g", "R13", "R15", "R36", "R22", "R11", "R11h",
+                          "R11g", "R13", "R15", "R33", "R36", "R22", "R11", "R11h",
                           "R42", "R51", "R52", "R54"})
         self.assertEqual(set(verdicts(self.hook)) & {s["id"] for s in self.hook["skipped"]}, set(), "no result is made up")
         self.assertEqual([s["id"] for s in self.plain["skipped"]], ["R11"],

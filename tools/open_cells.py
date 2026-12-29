@@ -8,7 +8,9 @@
 
 The ways a check can be run are read from RUNS and ROUTES of tools/build_coverage.py, the checks from the catalogue, the
 schemes, transports and extensions from docs/coverage-ledger.json. A check with no command, no Action input and no hosted tool,
-and a ledger entry with no check, is an open cell. REASONS may say why one is open; the cell is counted all the same."""
+and a ledger entry with no check, is an open cell. REASONS may say why one is open; the cell is counted all the same.
+CLOSING says of each what evidence is missing, what closes it, and the task that does or 'none, because': --write and --check
+refuse a cell without one of them (XC-594)."""
 from __future__ import annotations
 
 import importlib
@@ -40,6 +42,24 @@ REASONS = {
     "eip2612-gas-sponsoring": HELD,
     "erc20-approval-gas-sponsoring": HELD,
 }
+MEMBERS = {"open": "what is open", "missing": "what evidence is missing", "closes": "what closes it",
+           "task": "the task that closes it, or 'none, because ...'"}
+NO_TASK = "none, because the check needs a chain that knows this extension first, and nobody has built one here"
+# cell: (what evidence is missing, what closes it, the task). A cell that closes takes its line here with it.
+CLOSING: dict[str, tuple[str, str, str]] = {
+    "eip2612-gas-sponsoring": (
+        "a payment service under test that settles a sound permit, and refuses one whose spender isn't the Permit2 contract "
+        "that the specification names, one whose signature isn't the buyer's, and one for a token that takes no permit",
+        "a check in `x402conf facilitator` that sends these four; for them the stand-in for the chain has to know a token with "
+        "`permit` and the call `settleWithPermit`, or the run goes to a test network with such a token", NO_TASK),
+    "erc20-approval-gas-sponsoring": (
+        "a payment service under test that settles with a sound signed approval, and refuses one for another spender than the "
+        "Permit2 contract, one that goes to another contract than the token, and one that the buyer didn't sign",
+        "a check in `x402conf facilitator` that sends these four; for them the stand-in for the chain has to run the funding, "
+        "the approval and the settlement as one step, or the run goes to a test network with a token that has no `permit`",
+        NO_TASK),
+}
+TASK = re.compile(r"XC-\d+\b|none, because \S")
 # What a ledger entry is called in a text, and the checks it has: by family, or by a word in the published text of a check.
 NAMED: dict[str, tuple[str, str]] = {
     "exact": (r"`exact`|\bexact scheme\b", r"\b(EVM|SVM|XRPL) exact\b"),
@@ -83,7 +103,8 @@ def checks_of(name: str, cat: Mapping[str, Mapping[str, Any]]) -> list[str]:
 
 
 def registry(cat: Mapping[str, Mapping[str, Any]], ledger: Mapping[str, Any], runs: Mapping[str, str],
-             routes: Mapping[str, Mapping[str, Any]], reasons: Mapping[str, str]) -> dict[str, Any]:
+             routes: Mapping[str, Mapping[str, Any]], reasons: Mapping[str, str],
+             closing: Mapping[str, tuple[str, str, str]] = CLOSING) -> dict[str, Any]:
     checks = [{"id": c, "ways": ways(c, runs, routes)} for c in sorted(cat, key=build_coverage.key)]
     entries = [{"kind": one, "name": e["name"], "checks": checks_of(e["name"], cat)}
                for many, one in KINDS.items() for e in ledger[many]]
@@ -94,11 +115,22 @@ def registry(cat: Mapping[str, Mapping[str, Any]], ledger: Mapping[str, Any], ru
                           "nothing a user can run reaches it", "reason": reasons.get(str(c["id"]))})
     cells += [{"kind": e["kind"], "name": e["name"], "open": "no check of the catalogue", "reason": reasons.get(str(e["name"]))}
               for e in entries if not e["checks"]]
+    for c in cells:
+        c.update(zip(("missing", "closes", "task"), closing.get(str(c["name"]), (None, None, None)), strict=True))
     unknown = sorted(set(reasons) - {str(c["name"]) for c in cells})
     if unknown:
         raise SystemExit(f"open_cells: a reason for something that is not open: {', '.join(unknown)}: remove it from REASONS")
     return {"schema": SCHEMA, "ways": {w: text for w, (text, _) in WAYS.items()}, "checks": checks, "ledger": entries,
             "open": cells, "count": len(cells)}
+
+
+def lacking(reg: Mapping[str, Any]) -> list[str]:
+    """What an open cell doesn't say: the four of MEMBERS, and its task is a task's id or 'none, because ...'."""
+    out = []
+    for c in reg["open"]:
+        out += [f"{c['name']}: the cell doesn't say {words}" for member, words in MEMBERS.items()
+                if not str(c.get(member) or "").strip() or (member == "task" and not TASK.match(str(c["task"])))]
+    return out
 
 
 def load(root: str) -> dict[str, Any]:
@@ -113,6 +145,8 @@ def as_json(reg: Mapping[str, Any]) -> str:
 
 def section(reg: Mapping[str, Any]) -> str:
     rows = "\n".join(f"| {c['name']} | {c['kind']} | {c['open']} | {c['reason'] or 'no reason written'} |" for c in reg["open"])
+    closing = "\n".join("| " + " | ".join(str(c[k] or "not said") for k in ("name", "missing", "closes", "task")) + " |"
+                        for c in reg["open"])
     only = sum(1 for c in reg["open"] if c["kind"] == "check")
     ledger = "\n".join(f"| {e['name']} | {e['kind']} | {', '.join(e['checks']) or 'none'} |" for e in reg["ledger"])
     return f"""{BEGIN}
@@ -125,6 +159,12 @@ still open and still counted. The whole list, with every way each check can be r
 | cell | kind | what is open | why |
 |---|---|---|---|
 {rows}
+
+What closes each. No day is promised.
+
+| cell | what evidence is missing | what closes it | task |
+|---|---|---|---|
+{closing}
 
 The checks each scheme, transport and extension of the ledger has. A check stands here when its published text names the entry,
 or when its whole family is about it:
@@ -200,6 +240,10 @@ def main(argv: list[str]) -> int:
         print(__doc__)
         return 2
     reg = load(root)
+    missing = lacking(reg)
+    if missing:
+        print("\n".join(missing) + f"\n{OUT}: every open cell says four things: write them into CLOSING of tools/open_cells.py")
+        return 1
     page = read(root, PAGE)
     want = {OUT: as_json(reg), PAGE: spliced(page, section(reg))}
     stale = [rel for rel, text in want.items() if read(root, rel) != text]
