@@ -61,8 +61,10 @@ export function ungraded(kind: string, results: readonly Said[]): string[] {
 /** `untold`: the checks this run could not ask because nobody named what they need. Silence is no evidence, so it is not complete (XC-486). */
 export function reportWords(kind: string, results: readonly Said[], error?: string, untold: readonly string[] = []): ReportWords {
   const failed = results.some((r) => r.status === "fail" && r.severity !== "warning");
+  // R0 is the look at the unpaid route: where it alone passed, nothing that was paid could be graded, and that is no pass (K102)
+  const passed = results.some((r) => r.status === "pass" && bareId(r.check ?? "") !== "R0");
   return {
-    verdict: failed ? "fail" : error || !results.some((r) => r.status === "pass") ? "not_graded" : "pass",
+    verdict: failed ? "fail" : error || !passed ? "not_graded" : "pass",
     complete: !error && !untold.length && results.length > 0 && results.every((r) => ["pass", "fail", "not_applicable"].includes(r.status ?? "")),
     not_tested: [...ungraded(kind, results), ...(Object.hasOwn(NOT_TESTED, kind) ? NOT_TESTED[kind] : [MONEY])], exit_code_note: EXIT_CODE_NOTE,
   };

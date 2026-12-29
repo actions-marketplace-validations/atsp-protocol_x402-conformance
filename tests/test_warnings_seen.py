@@ -146,7 +146,8 @@ class Seen(Served):
                 self.assertIn("A warning fails no run", closing)
                 self.assertEqual([line for line in said.lines if "Add the badge" in line or "All checks passed" in line], [])
         # the closing line counts the warnings whatever else it says, and each shape of a warning is one
-        failed = {"check": "P5 x", "pass": False}
+        # P3: a check that no known fault of this release speaks of
+        failed = {"check": "P3 x", "pass": False}
         lint = {"check": "P13 a lint", "pass": False, "severity": "warning", "detail": {"problems": ["a first problem", "b"]}}
         aside = {"check": "P1 x", "pass": False, "status": "not_applicable", "detail": {"warning": "not a paid route"}}
         told = {"check": "X2 x", "pass": True, "detail": {"warnings": ["a  sentence\nin two lines", {"warning": "one more"}]}}

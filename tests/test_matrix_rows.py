@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 import maintainer_run as run  # noqa: E402
 import matrix_rows as M  # noqa: E402
 from matrix_rows import (  # noqa: E402
+    BADGE_DAYS,
     alignment,
     badge_svg,
     badge_text,
@@ -697,8 +698,34 @@ class Freshness(unittest.TestCase):
         pages = json.load(open(os.path.join(root, "docs", "site", "matrix", "rows.json")))
         v = next(x for x in pages["rows"] if x["slug"] == "example-pay")
         self.assertEqual(v["readme_badge"], "missing (flagged)")
+        # the log is public too, and says the table's own words: here, and on a day on which no badge is due yet
+        for day in ("2026-11-08", v["last_run"][:10]):
+            said = subprocess.run([sys.executable, tool, "--today", day, "--root", root, "--facts", facts],
+                                  capture_output=True, text=True).stdout
+            pages = json.load(open(os.path.join(root, "docs", "site", "matrix", "rows.json")))
+            word = next(x for x in pages["rows"] if x["slug"] == "example-pay")["readme_badge"]
+            self.assertIn(f"badge in README: {word}\n", said)
+        self.assertEqual(word, "none due yet")
         r = subprocess.run([sys.executable, TOOL, "--check", "--root", root], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_a_badge_is_due_two_weeks_after_the_result_and_not_on_its_day(self) -> None:
+        def flag(checked: str, badge: bool | None = False) -> str:
+            return readme_flag({"readme_badge": badge, "checked_at": checked}, True, "2026-12-28T16:28:51Z")
+        self.assertEqual([flag(d) for d in ("2026-12-28", "2027-01-10")], ["none due yet"] * 2)
+        self.assertEqual(flag("2027-01-11"), "missing (flagged)")
+        self.assertEqual(flag("2026-12-28", True), "shown", "one that is there is shown at once")
+        self.assertEqual(flag("2026-12-28", None), "not checked yet")
+        self.assertIn(f"{BADGE_DAYS} days", pathlib.Path(ROOT, "docs", "BADGE.md").read_text(encoding="utf-8"))
+
+    def test_a_name_of_its_own_is_never_behind_a_release_of_the_repository(self) -> None:
+        """A service calls its version beta-2026-12-26 and its repository releases another program as v2.2.1."""
+        release = {"checked_at": "2026-12-29", "latest": "v2.2.1", "behind_since": None}
+        for own in ("beta-2026-12-26", "27f2c1b"):
+            says = f"current ({own}, the project's own name for its version)"
+            self.assertEqual(alignment(own, "2026-12-29", release), (says, False))
+            self.assertEqual(alignment(own, "2026-12-29", {**release, "checked_at": "2027-01-28"})[1], False)
+        self.assertEqual(alignment("2.2.0", "2026-12-29", release), ("behind (v2.2.0 tested, v2.2.1 latest)", False))
 
     def test_a_badge_is_missing_only_where_one_is_due(self) -> None:
         """Three rows of the table of 28 December 2026: each would have said something wrong of a project in public."""

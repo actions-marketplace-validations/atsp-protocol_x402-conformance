@@ -17,7 +17,7 @@ import { answered, noWord } from "./no-word.js";
 import { fetchNoFollow, isRedirect, redirectDetail } from "./nofollow.js";
 import { isLoopback } from "./pace.js";
 import { userAgent, type Via } from "./report.js";
-import { encodePaymentSignatureHeader, type OperatorPermission, signedExactPayload, whyNotPaid } from "./signer.js";
+import { encodePaymentSignatureHeader, type OperatorPermission, signedExactPayload, whyNotPaid, payableFirst } from "./signer.js";
 
 export const R25 = "R25 a server that fails after a successful settlement serves the content or names the transaction";
 
@@ -81,7 +81,7 @@ async function run(url: string, double: Double, opts: SettleFaultOptions): Promi
   const want: readonly string[] = (opts.network ?? "auto") === "auto" ? NETWORKS : [opts.network as string];
   let accepted: any;
   for (const n of want) {
-    accepted = required?.accepts?.find((a: any) => a.network === n && a.scheme === "exact");
+    accepted = payableFirst(required?.accepts)?.find((a: any) => a.network === n && a.scheme === "exact");
     if (accepted) break;
   }
   if (noWord(unpaid.status)) return unsupported({ status: unpaid.status, reason: `the unpaid request got no more than this: ${answered(unpaid.status)}. That is no word on the price, so nothing was paid` });

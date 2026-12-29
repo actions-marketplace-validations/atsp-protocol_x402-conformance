@@ -10,7 +10,7 @@ import { refuseRoute, routeInit, type Result, type RouteRequest } from "./probe.
 import { noteRequest } from "./request-lines.js";
 import { fetchNoFollow, hostOf, isRedirect, redirectDetail } from "./nofollow.js";
 import { answered, isLimit, NO_WORD } from "./no-word.js";
-import { encodePaymentSignatureHeader, signedExactPayload, whyNotPaid, type OperatorPermission } from "./signer.js";
+import { encodePaymentSignatureHeader, signedExactPayload, whyNotPaid, type OperatorPermission, payableFirst } from "./signer.js";
 
 export const R31 = "R31 duplicate or conflicting PAYMENT-SIGNATURE headers are refused with a structured 4xx before /settle";
 export interface DuplicateHeaderOptions extends OperatorPermission, RouteRequest {
@@ -78,7 +78,7 @@ export async function probeDuplicateHeaders(url: string, double: Double, opts: D
   let required: any = null;
   try { required = ph ? decodePaymentRequiredHeader(ph) : null; } catch { required = null; }
   const want = opts.network ? [opts.network] : [...NETWORKS];
-  const accepted = required?.accepts?.find((a: any) => a.scheme === "exact" && want.includes(a.network));
+  const accepted = payableFirst(required?.accepts)?.find((a: any) => a.scheme === "exact" && want.includes(a.network));
   if (first?.status !== 402 || !accepted) return [res(false, "unsupported", { status: first?.status ?? null,
     error: "the route did not answer 402 with an exact offer on a gradable network" })];
   const notPaid = whyNotPaid(accepted, url, opts.operatorPermission);

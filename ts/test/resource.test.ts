@@ -60,6 +60,7 @@ const FIXTURES: Record<string, Fixture> = {
   "svm short feePayer": [402, { "payment-required": b64(v2([{ ...svm, extra: { feePayer: "2".repeat(32) } }])) }, "{}"],
   "evm no name": [402, { "payment-required": b64(v2([{ ...evm, extra: { version: "2" } }])) }, "{}"],
   "evm permit2": [402, { "payment-required": b64(v2([{ ...evm, extra: { assetTransferMethod: "permit2" } }])) }, "{}"],
+  "valid evm transaction-proof": [402, { "payment-required": b64(v2([{ ...evm, extra: { assetTransferMethod: "transaction-proof", paymentFlow: "upfront" } }])) }, "{}"],
   "evm unknown method": [402, { "payment-required": b64(v2([{ ...evm, extra: { assetTransferMethod: "magic" } }])) }, "{}"],
   "v1 missing description": [402, {}, JSON.stringify({ ...v1, accepts: [{ ...v1.accepts[0], description: undefined }] })],
   "upto scheme ignored by P5": [402, { "payment-required": b64(v2([{ ...svm, scheme: "upto", extra: {} }])) }, "{}"],

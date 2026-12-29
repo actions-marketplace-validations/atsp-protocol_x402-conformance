@@ -23,6 +23,17 @@ merge. A fix text that was wrong for the latest release goes out with its merge 
 which writes that text into `docs/corrections.json`. A new command, option, Action input or check carries the words "from the next
 release" where a page names it, and the pull request that sets the next version takes them away; `--check` finds both in CI.
 
+From 2.3.0 on a release says against which x402 specification it was read. The snapshot under `docs/spec-snapshots/` has to be the head of
+upstream's main at most 14 days before the release's day; when it isn't, it is moved and the difference is read first. Then, right after the look:
+
+    gh api repos/x402-foundation/x402/commits/main > main.json
+    python3 tools/spec_read.py --record X.Y.Z --answer main.json --seen 2026-12-29T10:00:00Z      # when you asked, in UTC
+
+It writes `evidence/spec-read/X.Y.Z.json`: the commit with GitHub's answer, the checks whose quoted text changed since the release before, and how
+many binding lines got which word. The release's section on this page links that file and names the commit.
+`python3 tools/spec_read.py --releases --from 2.3.0 --max-age 14` asks for all of it, and the tests run it. A rule that upstream states without
+MUST, SHALL, REQUIRED or SHOULD isn't caught.
+
 The npm MCP package is published with `npm run release` in `ts/mcp`, after `x402-conformance-svm`. In this repository it
 depends on the core package by path (`file:..`), which no registry can serve, so the release command publishes a packed
 copy that names the released range and then installs it from the registry in an empty folder. `npm publish` in that

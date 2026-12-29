@@ -23,7 +23,7 @@ import { requestsOf } from "./request-lines.js";
 import { answered, noWord, NO_WORD, saidNo } from "./no-word.js";
 import { saysNotCharged } from "./charge-claim.js";
 import { digestOf, FROM_THE_RECORD, namedTransaction, notFromTheRecord } from "./stored-answer.js";
-import { encodePaymentSignatureHeader, type OperatorPermission, signedExactPayload, whyNotPaid } from "./signer.js";
+import { encodePaymentSignatureHeader, type OperatorPermission, signedExactPayload, whyNotPaid, paidOtherwise, payableFirst } from "./signer.js";
 import { isLoopback } from "./pace.js";
 import { PAYS_FOR_A_TIME, SAY_SO } from "./bought-time.js";
 import { isJson, postAloneHint } from "./post-alone.js";
@@ -262,7 +262,7 @@ export async function probe(resourceUrl: string, double: Double, opts: ProbeOpti
   const offered: [string, string][] = required?.accepts?.map((a: any) => [a.scheme, a.network]) ?? [];
   let accepted: any;
   for (const n of want) {
-    accepted = required?.accepts?.find((a: any) => a.network === n && a.scheme === "exact");
+    accepted = payableFirst(required?.accepts)?.find((a: any) => a.network === n && a.scheme === "exact");
     if (accepted) break;
   }
   const r0 = "R0 unpaid request: 402 with a PAYMENT-REQUIRED header offering a network the probe grades";
@@ -332,6 +332,12 @@ export async function probe(resourceUrl: string, double: Double, opts: ProbeOpti
   while (served(ok) && wired && !later && !double.successes.includes(mine) && Date.now() - asked < SETTLE_WAIT_MS) await new Promise((r) => setTimeout(r, 50));
   const settledThis = double.successes.includes(mine), waited = Date.now() - asked;
   const unsettled = served(ok) && wired && !later && !settledThis;
+  // K100: only where the shop refused it before it asked anybody. One that got its yes and serves nothing is graded as ever.
+  const otherwise = !wired && ok.status >= 400 && ok.status < 500 ? paidOtherwise(accepted) : null;
+  if (otherwise) {
+    out.push(res(R1, false, { status: ok.status, facilitator_calls_seen: 0, reason: otherwise }, "unsupported"));
+    return tagMethod(out, rr);
+  }
   out.push(res(R1, served(ok) && wired && !unsettled,
     { status: ok.status, facilitator_calls_seen: ok.settles,
       ...(served(ok) && wired && !later ? { settled_this_payment: settledThis, ...(settledThis && !ok.settled.includes(mine)

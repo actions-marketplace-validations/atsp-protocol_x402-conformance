@@ -22,7 +22,7 @@ import type { Result } from "./probe.js";
 
 import { answered, noWord, NO_WORD, saidNo } from "./no-word.js";
 import { fetchNoFollow, hostOf, isRedirect, redirectDetail } from "./nofollow.js";
-import { encodePaymentSignatureHeader, type OperatorPermission, signedExactPayload, whyNotPaid } from "./signer.js";
+import { encodePaymentSignatureHeader, type OperatorPermission, signedExactPayload, whyNotPaid, payableFirst } from "./signer.js";
 export const W1 = "W1 sign-in-with-x domain and uri are checked against the server's configured origin, never the "
   + "Host or X-Forwarded-Host header";
 export const W2 = "W2 a sign-in-with-x nonce is single-use: the same signed message is refused the second time";
@@ -74,7 +74,7 @@ export async function probeSiwx(url: string, double: Double, opts: SiwxOptions =
     try { pr = h ? decodePaymentRequiredHeader(h) : null; } catch { pr = null; }
     const ext: any = pr?.extensions?.["sign-in-with-x"];
     const chain = ext?.supportedChains?.find((c: any) => c.chainId === BASE_SEPOLIA && c.type === "eip191");
-    const accepted = pr?.accepts?.find((a: any) => a.scheme === "exact" && a.network === BASE_SEPOLIA);
+    const accepted = payableFirst(pr?.accepts)?.find((a: any) => a.scheme === "exact" && a.network === BASE_SEPOLIA);
     return { status: r?.status ?? 0, location: r?.headers.get("location") ?? null, pr, accepted, info: ext?.info && chain ? { ...ext.info, chainId: chain.chainId,
       type: chain.type } : null };
   };

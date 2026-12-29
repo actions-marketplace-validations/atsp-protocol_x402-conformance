@@ -2,7 +2,8 @@
 
 Each folder holds files of [x402-foundation/x402](https://github.com/x402-foundation/x402) as they stood at one commit. A normative check quotes
 lines of one of them; [check-ids.json](../check-ids.json) names the file, the lines and their hash, and `python3 tools/spec_anchors.py --check --offline`
-holds each quote against the text.
+holds each quote against the text. A folder that a file of [spec-reads](../spec-reads) or a release's record in `evidence/spec-read/` names is never taken
+away: what was read between two of them is reckoned again from both.
 
 | commit | its day | in upstream's history | used for |
 |---|---|---|---|

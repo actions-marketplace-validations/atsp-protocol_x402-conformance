@@ -1,0 +1,1562 @@
+{
+ "from": "0e6e8c55d86b4f14234fb6e49a4052074fb93e57",
+ "to": "06279b235a501893a82f545719de3f7ff8a5498a",
+ "note": "tools/spec_read.py says what this is and checks it. A rule that upstream states without MUST, SHALL, REQUIRED or SHOULD is not in here.",
+ "lines": [
+  {
+   "file": "specs/extensions/bazaar.md",
+   "kind": "new",
+   "line": 247,
+   "text": "Over HTTP, this extension travels base64-encoded in the `PAYMENT-REQUIRED` header of every 402 response, with its examples and its schema. It is often the largest part of that header. Keep the input and output examples to one representative item, not a full response, so that the response stays within the [header size limits](../transports-v2/http.md#header-size) of common HTTP clients.",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "Advice on the size of the bazaar examples. P6 measures the whole PAYMENT-REQUIRED header, whatever fills it."
+  },
+  {
+   "file": "specs/extensions/builder_code.md",
+   "kind": "changed",
+   "line": 325,
+   "text": "The resource server is the authority for `a`. Before forwarding a v2 payment to the facilitator, the resource server MUST reject the payment (`extension_echo_mismatch`) when `PaymentPayload.extensions[\"builder-code\"].info.a` is present and does not exactly match `PaymentRequired.extensions[\"builder-code\"].info.a` (including when the server did not declare `a`).",
+   "was": "The resource server is the authority for `a`. Before forwarding a v2 payment to the facilitator, the resource server MUST reject the payment (`extension_echo_mismatch`) when `PaymentPayload.extensions[\"builder-code\"].a` is present and does not exactly match `PaymentRequired.extensions[\"builder-code\"].info.a` (including when the server did not declare `a`).",
+   "word": "check mended",
+   "reader": "the project",
+   "reason": "XC-260 moved the snapshot and mended the builder-code check with it: the echo stands under info, and the check reads info.a."
+  },
+  {
+   "file": "specs/extensions/extension-offer-and-receipt.md",
+   "kind": "changed",
+   "line": 100,
+   "text": "For JWS format, the header MUST include `alg` and `kid`, and MAY include `jwk`:",
+   "was": "For JWS format, the header MUST include:",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "jwk may stand in a JWS header, and what it proves. The check of a signed receipt reads its claims alone, says that it does not verify the signature, and refuses no header member."
+  },
+  {
+   "file": "specs/extensions/extension-offer-and-receipt.md",
+   "kind": "new",
+   "line": 232,
+   "text": "4. Obtain the public key: if `jwk` is present in the header, the verifier MAY use it instead of resolving `kid`; otherwise resolve `kid`. If `jwk` is present and `kid` resolution succeeds, the two keys MUST match, and the verifier MUST reject the artifact if they differ. Two keys match when, after the resolved key is expressed as a JWK, both have the same JWK thumbprint per [RFC 7638](https://www.rfc-editor.org/rfc/rfc7638)",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "jwk may stand in a JWS header, and what it proves. The check of a signed receipt reads its claims alone, says that it does not verify the signature, and refuses no header member."
+  },
+  {
+   "file": "specs/extensions/extension-offer-and-receipt.md",
+   "kind": "new",
+   "line": 249,
+   "text": "A `jwk` in the header supplies key material and nothing else: it is carried by the artifact it verifies, so it demonstrates possession of the signing key and never that the key was authorized to sign for `resourceUrl`. Authorization is established only by a source outside the artifact, as above. When the verification key was taken from `jwk` and `kid` was not resolved, the lookup MUST be made for the key itself (for example by its [RFC 7638](https://www.rfc-editor.org/rfc/rfc7638) thumbprint), never for the `kid` value alone.",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "jwk may stand in a JWS header, and what it proves. The check of a signed receipt reads its claims alone, says that it does not verify the signature, and refuses no header member."
+  },
+  {
+   "file": "specs/extensions/extension-offer-and-receipt.md",
+   "kind": "new",
+   "line": 384,
+   "text": "4. Obtain the public key: if `jwk` is present in the header, the verifier MAY use it instead of resolving `kid`; otherwise resolve `kid`. If `jwk` is present and `kid` resolution succeeds, the two keys MUST match, and the verifier MUST reject the artifact if they differ. Two keys match when, after the resolved key is expressed as a JWK, both have the same JWK thumbprint per [RFC 7638](https://www.rfc-editor.org/rfc/rfc7638)",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "jwk may stand in a JWS header, and what it proves. The check of a signed receipt reads its claims alone, says that it does not verify the signature, and refuses no header member."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact.md",
+   "kind": "changed",
+   "line": 39,
+   "text": "- **Transfer correctness**: settlement MUST produce exactly one identifiable transfer of `amount` of `asset` to `payTo`. When the optional `extra.splits` extension is present (see Multi-Payee Splits below), this applies per payment leg: `payTo` receives the remainder and each split recipient its declared amount, each in a distinct transfer. Operations incidental to making that payment, such as fee payment or change outputs, do not disqualify it; a binding MAY constrain transaction structure further as sponsor policy.",
+   "was": "- **Transfer correctness**: settlement MUST produce exactly one identifiable transfer of `amount` of `asset` to `payTo`. Operations incidental to making that payment, such as fee payment or change outputs, do not disqualify it; a binding MAY constrain transaction structure further as sponsor policy.",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "The outcome is the same for one payee; per leg with splits. No check pays an offer with splits, so none counts legs wrongly."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact.md",
+   "kind": "changed",
+   "line": 51,
+   "text": "- **Request binding**: a proof establishes that a payment happened, not that it was made for this request. Unbound, a proof is equally valid at any resource server sharing `payTo` whose amount it satisfies. A method MUST bind the payment to the requirements by one of: an instrument unique to this request; a server-issued nonce carried in the payment; a payer signature over the requirements; or a payee commitment to the requirements embedded in the instrument. A binding unique to a single request (such as a per-request instrument or unique server-issued nonce) also keeps deduplication within a single facilitator: the proof can only be replayed against that request, so the settling facilitator needs no store beyond its own. A binding over payment terms or request content alone still requires every facilitator serving that `payTo` to share a consumption store (in practice, using one facilitator per `payTo`).",
+   "was": "- **Request binding**: a proof establishes that a payment happened, not that it was made for this request. Unbound, a proof is equally valid at any resource server sharing `payTo` whose amount it satisfies. A method MUST bind the payment to the requirements by one of: an instrument unique to this request; a server-issued nonce carried in the payment; a payer signature over the requirements; or a payee commitment to the requirements embedded in the instrument. Binding also keeps deduplication within a single facilitator: a bound proof can only be replayed against the request it was bound to, so the settling facilitator needs no store beyond its own, whereas an unbound proof would have to be checked against a store shared by every facilitator serving that `payTo`.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "How a proof is bound to one request. No task yet: it concerns transaction-proof, a payment that the buyer sends; R53 asks part of it (one transfer, one sale) and says so."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact.md",
+   "kind": "new",
+   "line": 66,
+   "text": "- Each split entry declares an absolute `amount` in base units of the same `asset` (not a percentage or basis points). It MUST be a positive integer within the asset's base-unit range on that network.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "Splits: no check offers, pays or grades an offer with extra.splits, so no verdict changes. No task yet: a check needs a facilitator that advertises maxSplits."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact.md",
+   "kind": "new",
+   "line": 67,
+   "text": "- The primary recipient (`payTo`) receives the remainder: `amount − Σ splits[].amount`. This remainder MUST be greater than zero; requirements that consume the entire amount with splits MUST be rejected.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "Splits: no check offers, pays or grades an offer with extra.splits, so no verdict changes. No task yet: a check needs a facilitator that advertises maxSplits."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact.md",
+   "kind": "new",
+   "line": 68,
+   "text": "- Each payment leg (primary plus each split) MUST be settled to its declared recipient, and a verifier MUST match each leg to a distinct on-chain transfer. Split legs MUST settle for exactly their declared amount. The primary leg MUST settle for at least the remainder, keeping whatever overpayment tolerance the network binding allows for a single-payee payment, so any excess goes to `payTo` and never to a split recipient.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "Splits: no check offers, pays or grades an offer with extra.splits, so no verdict changes. No task yet: a check needs a facilitator that advertises maxSplits."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact.md",
+   "kind": "new",
+   "line": 69,
+   "text": "- Clients MUST validate the split schema and amount semantics before signing. Clients SHOULD accept valid split terms without a separate split-specific approval step. Applications MAY screen recipients, amounts, and labels through their existing before-payment policy hooks, as for the primary `payTo`. Any displayed label MUST appear alongside the recipient address rather than in place of it.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "Splits: no check offers, pays or grades an offer with extra.splits, so no verdict changes. What a client does with split terms before it signs is asked by no check, and there is no task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact.md",
+   "kind": "new",
+   "line": 70,
+   "text": "- Split support is an advertised facilitator capability, not an unadvertised local policy. A facilitator MUST announce the maximum number of splits it accepts (and any related sponsorship, such as recipient account creation) in the `extra` of the matching `kinds[]` entry of its `/supported` response; absent advertisement means no support. Resource servers MUST NOT issue requirements exceeding what the selected facilitator advertises.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "Splits: no check offers, pays or grades an offer with extra.splits, so no verdict changes. Whether /supported announces maxSplits soundly is asked by no S check, and there is no task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact.md",
+   "kind": "new",
+   "line": 72,
+   "text": "When `extra.splits` is absent or empty, the scheme behaves as a single-payee `exact` payment. Networks that do not implement the extension MUST reject requirements that carry a non-empty `splits` array rather than silently ignoring it (which would misdirect the merchant's expected distribution).",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "Splits: no check offers, pays or grades an offer with extra.splits, so no verdict changes. No task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact.md",
+   "kind": "gone",
+   "line": 60,
+   "text": "While implementation details vary by network, facilitators MUST enforce security constraints that prevent sponsorship abuse. Examples include:",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "The Solana paragraph left the core document; the same rules stand in scheme_exact_svm.md, which the snapshot keeps and F21 and F22 are quoted from."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact.md",
+   "kind": "gone",
+   "line": 64,
+   "text": "- Fee payer safety: the fee payer MUST NOT appear as an account in sensitive instructions or be the transfer authority/source.",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "The Solana paragraph left the core document; the same rules stand in scheme_exact_svm.md, which the snapshot keeps and F21 and F22 are quoted from."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact.md",
+   "kind": "gone",
+   "line": 65,
+   "text": "- Destination correctness: the receiver MUST match the `payTo` derived destination for the specified `asset`.",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "The Solana paragraph left the core document; the same rules stand in scheme_exact_svm.md, which the snapshot keeps and F21 and F22 are quoted from."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact.md",
+   "kind": "gone",
+   "line": 66,
+   "text": "- Amount exactness: the transferred amount MUST equal `maxAmountRequired`.",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "The Solana paragraph left the core document; the same rules stand in scheme_exact_svm.md, which the snapshot keeps and F21 and F22 are quoted from."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact.md",
+   "kind": "gone",
+   "line": 70,
+   "text": "- Facilitator safety: the facilitator's address MUST NOT appear as transaction source, operation source, transfer `from` address, or in authorization entries.",
+   "word": "not ours",
+   "reader": "the project",
+   "reason": "A paragraph on Stellar, TON, Starknet or Hedera that left the core document for one of its own network, which the snapshot does not keep. The rule was moved, not dropped. No check pays on these networks."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact.md",
+   "kind": "gone",
+   "line": 71,
+   "text": "- Authorization integrity: auth entries MUST use address-based credentials only, either `sorobanCredentialsAddress` or `sorobanCredentialsAddressV2` (CAP-71). It MUST NOT contain sub-invocations, and expiration MUST NOT exceed `currentLedger + ceil(maxTimeoutSeconds / estimatedLedgerSeconds)` (fallback to `5` seconds).",
+   "word": "not ours",
+   "reader": "the project",
+   "reason": "A paragraph on Stellar, TON, Starknet or Hedera that left the core document for one of its own network, which the snapshot does not keep. The rule was moved, not dropped. No check pays on these networks."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact.md",
+   "kind": "gone",
+   "line": 72,
+   "text": "- Transfer correctness: `to` MUST equal `payTo` and `amount` MUST equal `requirements.amount` exactly.",
+   "word": "not ours",
+   "reader": "the project",
+   "reason": "A paragraph on Stellar, TON, Starknet or Hedera that left the core document for one of its own network, which the snapshot does not keep. The rule was moved, not dropped. No check pays on these networks."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact.md",
+   "kind": "gone",
+   "line": 73,
+   "text": "- Simulation verification: MUST emit events showing only the expected balance changes (recipient increase, payer decrease) for `requirements.amount`—no other balance changes allowed.",
+   "word": "not ours",
+   "reader": "the project",
+   "reason": "A paragraph on Stellar, TON, Starknet or Hedera that left the core document for one of its own network, which the snapshot does not keep. The rule was moved, not dropped. No check pays on these networks."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact.md",
+   "kind": "gone",
+   "line": 78,
+   "text": "- Signature validity: Ed25519 signature MUST verify against a public key derived from the BoC's `stateInit` (seqno == 0) or from the on-chain `get_public_key` getter (seqno > 0). Only `internal_signed` (0x73696e74) opcode is supported in the current gasless flow.",
+   "word": "not ours",
+   "reader": "the project",
+   "reason": "A paragraph on Stellar, TON, Starknet or Hedera that left the core document for one of its own network, which the snapshot does not keep. The rule was moved, not dropped. No check pays on these networks."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact.md",
+   "kind": "gone",
+   "line": 79,
+   "text": "- Wallet code validity: contract code MUST match a known W5 wallet contract, using `stateInit` for `nonexist`/`uninit` wallets and on-chain code for `active` wallets.",
+   "word": "not ours",
+   "reader": "the project",
+   "reason": "A paragraph on Stellar, TON, Starknet or Hedera that left the core document for one of its own network, which the snapshot does not keep. The rule was moved, not dropped. No check pays on these networks."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact.md",
+   "kind": "gone",
+   "line": 80,
+   "text": "- Replay protection: seqno MUST be strictly equal to on-chain value; duplicate `settlementBoc` submissions rejected via BoC hash dedup.",
+   "word": "not ours",
+   "reader": "the project",
+   "reason": "A paragraph on Stellar, TON, Starknet or Hedera that left the core document for one of its own network, which the snapshot does not keep. The rule was moved, not dropped. No check pays on these networks."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact.md",
+   "kind": "gone",
+   "line": 81,
+   "text": "- Simulation verification: SHOULD simulate via emulation during `/verify` to confirm expected balance changes.",
+   "word": "not ours",
+   "reader": "the project",
+   "reason": "A paragraph on Stellar, TON, Starknet or Hedera that left the core document for one of its own network, which the snapshot does not keep. The rule was moved, not dropped. No check pays on these networks."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact.md",
+   "kind": "gone",
+   "line": 85,
+   "text": "- Facilitator safety: the submitting executor MUST come from facilitator configuration, never client input, and MUST NOT be the payer (it MAY equal `payTo` for merchant-sponsored settlement).",
+   "word": "not ours",
+   "reader": "the project",
+   "reason": "A paragraph on Stellar, TON, Starknet or Hedera that left the core document for one of its own network, which the snapshot does not keep. The rule was moved, not dropped. No check pays on these networks."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact.md",
+   "kind": "gone",
+   "line": 86,
+   "text": "- Transfer correctness: the signed SNIP-9 OutsideExecution MUST contain exactly one call — `transfer` on `requirements.asset` with calldata `[payTo, amount_low, amount_high]` — and the u256 amount MUST equal `requirements.amount` exactly.",
+   "word": "not ours",
+   "reader": "the project",
+   "reason": "A paragraph on Stellar, TON, Starknet or Hedera that left the core document for one of its own network, which the snapshot does not keep. The rule was moved, not dropped. No check pays on these networks."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact.md",
+   "kind": "gone",
+   "line": 87,
+   "text": "- Signature validity: the SNIP-12 hash MUST be computed from the facilitator's own canonical reconstruction of the typed data and validate via SNIP-6 `is_valid_signature`.",
+   "word": "not ours",
+   "reader": "the project",
+   "reason": "A paragraph on Stellar, TON, Starknet or Hedera that left the core document for one of its own network, which the snapshot does not keep. The rule was moved, not dropped. No check pays on these networks."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact.md",
+   "kind": "gone",
+   "line": 88,
+   "text": "- Caller binding and expiry: `Caller` MUST equal `extra.feePayer` — the required sponsor address the facilitator announces via `/supported` and the resource server puts in the requirements; `Execute Before` MUST cover the advertised `maxTimeoutSeconds` window (within a skew margin) at verification, with a minimum remaining window at settlement.",
+   "word": "not ours",
+   "reader": "the project",
+   "reason": "A paragraph on Stellar, TON, Starknet or Hedera that left the core document for one of its own network, which the snapshot does not keep. The rule was moved, not dropped. No check pays on these networks."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact.md",
+   "kind": "gone",
+   "line": 89,
+   "text": "- Replay protection: the SNIP-9 nonce MUST be unused at verification; it is consumed onchain at execution.",
+   "word": "not ours",
+   "reader": "the project",
+   "reason": "A paragraph on Stellar, TON, Starknet or Hedera that left the core document for one of its own network, which the snapshot does not keep. The rule was moved, not dropped. No check pays on these networks."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact.md",
+   "kind": "gone",
+   "line": 90,
+   "text": "- Simulation verification: MUST simulate the settlement and fail closed unless it shows exactly one asset `Transfer` sent by the payer, to `payTo`, for the exact amount.",
+   "word": "not ours",
+   "reader": "the project",
+   "reason": "A paragraph on Stellar, TON, Starknet or Hedera that left the core document for one of its own network, which the snapshot does not keep. The rule was moved, not dropped. No check pays on these networks."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact.md",
+   "kind": "gone",
+   "line": 94,
+   "text": "- Fee payer safety: the fee payer MUST NOT be debited beyond the network fee. Under `cryptoTransfer` it MUST NOT appear as a negative entry in any transfer list; under `transferExecutor` its net HBAR debit MUST equal the transaction fee, or the fee plus `requirements.amount` when it is also the payer.",
+   "word": "not ours",
+   "reader": "the project",
+   "reason": "A paragraph on Stellar, TON, Starknet or Hedera that left the core document for one of its own network, which the snapshot does not keep. The rule was moved, not dropped. No check pays on these networks."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact.md",
+   "kind": "gone",
+   "line": 95,
+   "text": "- Transfer correctness: the net credit to `payTo` in `asset` MUST equal `requirements.amount` exactly, and no other account may be credited in `asset` beyond the network's fee collection accounts.",
+   "word": "not ours",
+   "reader": "the project",
+   "reason": "A paragraph on Stellar, TON, Starknet or Hedera that left the core document for one of its own network, which the snapshot does not keep. The rule was moved, not dropped. No check pays on these networks."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact.md",
+   "kind": "gone",
+   "line": 96,
+   "text": "- Payer signature validity (`cryptoTransfer`): the facilitator MUST confirm the payload carries a signature satisfying the payer's on-chain account key before sponsoring.",
+   "word": "not ours",
+   "reader": "the project",
+   "reason": "A paragraph on Stellar, TON, Starknet or Hedera that left the core document for one of its own network, which the snapshot does not keep. The rule was moved, not dropped. No check pays on these networks."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact.md",
+   "kind": "gone",
+   "line": 97,
+   "text": "- Executor admission (`transferExecutor`): the executor is client-chosen contract code, so admission MUST be default deny, the call MUST be built by the facilitator rather than from client calldata, and the gas limit MUST be the facilitator's own.",
+   "word": "not ours",
+   "reader": "the project",
+   "reason": "A paragraph on Stellar, TON, Starknet or Hedera that left the core document for one of its own network, which the snapshot does not keep. The rule was moved, not dropped. No check pays on these networks."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact.md",
+   "kind": "gone",
+   "line": 98,
+   "text": "- Outcome from the record (`transferExecutor`): settlement success MUST be established from the merged parent and child consensus records, never from the receipt status.",
+   "word": "not ours",
+   "reader": "the project",
+   "reason": "A paragraph on Stellar, TON, Starknet or Hedera that left the core document for one of its own network, which the snapshot does not keep. The rule was moved, not dropped. No check pays on these networks."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_evm.md",
+   "kind": "new",
+   "line": 329,
+   "text": "The method is client-submitted and MUST use the `upfront` payment flow. The facilitator submits no transaction and needs no funds.",
+   "word": "check mended",
+   "reader": "the project",
+   "reason": "transaction-proof is a method of exact on EVM now. P5 called it unknown and failed a sound offer: it knows the name now (K100)."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_evm.md",
+   "kind": "new",
+   "line": 339,
+   "text": "Wire values MAY use EIP-55 checksum casing. Implementations MUST lowercase them for binding objects and consumption keys.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "How a payment by transaction-proof is made, bound and verified. The suite sends no such payment, and F23 takes a name of its own for the method that nobody knows. No task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_evm.md",
+   "kind": "new",
+   "line": 360,
+   "text": "The transaction receipt `status` MUST be `1`. Let `expectedPayTo` and `expectedAmount` be `paymentRequirements.payTo` and `paymentRequirements.amount` in `signature` mode, or `accepted.payTo` and `accepted.amount` in `instrument` mode. Then:",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "How a payment by transaction-proof is made, bound and verified. The suite sends no such payment, and F23 takes a name of its own for the method that nobody knows. No task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_evm.md",
+   "kind": "new",
+   "line": 362,
+   "text": "- **ERC-20**: the receipt MUST contain a `Transfer(address indexed from, address indexed to, uint256 value)` log emitted by `asset` with `to == expectedPayTo` and `value >= expectedAmount`. In `signature` mode, the log's `from` MUST equal `payload.payer`; in `instrument` mode, the log's `from` is reported as `payer` in `SettlementResponse`. Using the log's `from` rather than `tx.from` ensures transfers executed by smart accounts through bundlers or relayers qualify.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "How a payment by transaction-proof is made, bound and verified. The suite sends no such payment, and F23 takes a name of its own for the method that nobody knows. No task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_evm.md",
+   "kind": "new",
+   "line": 364,
+   "text": "- **Top-level transfer** (always accepted): `tx.to == expectedPayTo` and `tx.value >= expectedAmount`. In `signature` mode, `tx.from` MUST equal `payload.payer`; in `instrument` mode, `tx.from` is reported as `payer`. Covers EOAs and EIP-7702 accounts that send the top-level transaction themselves, using only `eth_getTransactionByHash` and `eth_getTransactionReceipt`.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "How a payment by transaction-proof is made, bound and verified. The suite sends no such payment, and F23 takes a name of its own for the method that nobody knows. No task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_evm.md",
+   "kind": "new",
+   "line": 365,
+   "text": "- **Internal transfer** (accepted only when `paymentRequirements.extra.internalNativeTransfers` is `true`): when the top-level check does not match, the facilitator inspects the transaction's execution call trace (e.g. `debug_traceTransaction` with `callTracer`, or `trace_transaction`). The trace MUST contain a `CALL` frame (`DELEGATECALL` and `CALLCODE` MUST NOT match) with `to == expectedPayTo` and `value >= expectedAmount` (and `from == payload.payer` in `signature` mode), such that neither that frame nor any ancestor call frame reverted. In `instrument` mode, the matching frame's `from` is reported as `payer`. Requiring the full ancestor path to succeed handles contracts such as ERC-4337 `EntryPoint`, where `receipt.status` can be `1` even though an inner `UserOperation` reverted.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "How a payment by transaction-proof is made, bound and verified. The suite sends no such payment, and F23 takes a name of its own for the method that nobody knows. No task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_evm.md",
+   "kind": "new",
+   "line": 371,
+   "text": "- **Facilitator (`/supported`)**: advertises `\"internalNativeTransfers\": true` in `kinds[].extra[\"transaction-proof\"]` for `network` when it supports call tracing on that network. Absence or `false` means top-level native transfers only. A facilitator that does not support internal native transfers on `network` MUST reject `paymentRequirements` carrying `extra.internalNativeTransfers: true` with `invalid_payment_requirements`.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "How a payment by transaction-proof is made, bound and verified. The suite sends no such payment, and F23 takes a name of its own for the method that nobody knows. No task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_evm.md",
+   "kind": "new",
+   "line": 373,
+   "text": "- **Client**: an account that moves native ETH via an internal call (such as an ERC-4337 account or Safe, as opposed to an EOA or top-level EIP-7702 sender) MUST NOT select a native ETH `transaction-proof` entry unless `extra.internalNativeTransfers` is `true`.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "How a payment by transaction-proof is made, bound and verified. The suite sends no such payment, and F23 takes a name of its own for the method that nobody knows. No task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_evm.md",
+   "kind": "new",
+   "line": 381,
+   "text": "Facilitators MUST set `kinds[].extra[\"transaction-proof\"].maxTimeoutSeconds` well above the time their policy takes to reach finality on the network.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "How a payment by transaction-proof is made, bound and verified. The suite sends no such payment, and F23 takes a name of its own for the method that nobody knows. No task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_evm.md",
+   "kind": "new",
+   "line": 386,
+   "text": "- **`payTo`**: in `signature` mode, receives `asset` only through `transaction-proof`, unless the facilitator prevents other methods' settlements to it from being accepted here (see [Resource Server](./scheme_exact_transaction_proof.md#resource-server)). For EVM facilitator-submitted methods (`eip3009`, `permit2`, `erc7710`), rejecting transactions whose `tx.from` is one of the facilitator's dedicated submitter addresses satisfies this rule without writing those settlements to the consumption store. In `instrument` mode, MUST be a fresh single-use address per challenge. A native transfer to a contract that rejects ETH reverts and moves no funds.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "How a payment by transaction-proof is made, bound and verified. The suite sends no such payment, and F23 takes a name of its own for the method that nobody knows. No task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 81,
+   "text": "- `extra.ataCreationRequired` (optional): Boolean, default `false`. Marks the primary `payTo` as a recipient whose Associated Token Account for `asset` may not exist yet and may need to be created in the payment transaction. When set, the `feePayer` funds the creation, so it MUST only be set when the Sponsor advertises `ataCreationSponsored` in `/supported`. See §5.4 and §5.5.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "A sponsored account creation (ataCreationRequired, ataCreationSponsored): no S or P check asks that the flag is set only where the sponsor advertises it. No task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 96,
+   "text": "The `transaction` field contains the base64-encoded, serialized, **partially-signed** versioned Solana transaction. Its message version MUST be one the requirements advertise in `extra.transactionVersions`, or version `0` when that field is absent (see §1.5).",
+   "word": "check mended",
+   "reader": "the project",
+   "reason": "`x402conf facilitator` writes version 0. It reads extra.transactionVersions now: a service that takes version 1 alone is told as not run and is sent nothing."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 147,
+   "text": "For a single-payee charge (no `extra.splits`), the transaction MUST result in:",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "The old sentence, now for an offer without splits: the only kind that the checks pay."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "changed",
+   "line": 189,
+   "text": "Across all top-level instructions and the full CPI trace, **exactly one** transfer MUST match the requirements (correct mint, correct destination ATA, and the amount rule below). A verifier:",
+   "was": "Across all top-level instructions and the full CPI trace, **exactly one** transfer MUST match the requirements (correct mint, correct destination ATA, amount `>=` required). A verifier:",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "Exactly one matching transfer, with the amount rule moved to its own sentence. F21 asks the same."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "changed",
+   "line": 196,
+   "text": "A matching transfer MUST NOT be less than `PaymentRequirements.amount`. On Path 2 (§3.2) it MAY exceed that amount (overpayment is tolerated to accommodate smart wallets with internal fee rounding); on Path 1 (§3.1) it MUST equal it.",
+   "was": "A matching transfer MAY exceed `PaymentRequirements.amount` (overpayment is tolerated to accommodate smart wallets with internal fee rounding); it MUST NOT be less.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "More than the amount must be refused on the static path and may pass on the other. F2 asks for less than the amount alone; from outside nobody sees which path answered. No task yet for the reason that a refusal and a yes can both be right."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 198,
+   "text": "When `extra.splits` is present, this rule applies **per payment leg**: exactly one matching transfer per leg, matched to a distinct instruction (§5.3). Only the primary leg tolerates overpayment, and only on Path 2; split legs MUST match their declared amount exactly.",
+   "word": "check mended",
+   "reader": "the project",
+   "reason": "One transfer per leg with splits. F21's advice said exactly one without an exception; its fix text names the legs now, in both languages. The check itself pays no splits and stays."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 202,
+   "text": "### 1.5 Transaction Versions (MUST)",
+   "word": "check mended",
+   "reader": "the project",
+   "reason": "What a valid extra.transactionVersions is. An invalid one (no list, empty, another entry than the integers 0 and 1) is told as not run: a client has to sign nothing then."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 208,
+   "text": "server MUST copy that value into `PaymentRequirements.extra.transactionVersions`.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "A server copies transactionVersions into its offer. `x402conf facilitator` does so in the offers it makes; no P check asks it of a seller. No task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 209,
+   "text": "Entries MUST be the JSON integers `0` and `1` only. Unlike Wallet Standard",
+   "word": "check mended",
+   "reader": "the project",
+   "reason": "What a valid extra.transactionVersions is. An invalid one (no list, empty, another entry than the integers 0 and 1) is told as not run: a client has to sign nothing then."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 211,
+   "text": "string such as `\"1\"` is not a valid entry. A client or server MUST treat a field",
+   "word": "check mended",
+   "reader": "the project",
+   "reason": "What a valid extra.transactionVersions is. An invalid one (no list, empty, another entry than the integers 0 and 1) is told as not run: a client has to sign nothing then."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 218,
+   "text": "`extra.transactionVersions` and clients MUST NOT build them. A facilitator MAY",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "No legacy message is built by the suite: its payments are version 0."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 223,
+   "text": "- The client MUST intersect the advertised versions (`[0]` when the field is",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "Which version a client builds. No C check offers transactionVersions, and there is no task yet: the suite can't read a version 1 message."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 225,
+   "text": "version in that intersection. It MUST fail with",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "Which version a client builds. No C check offers transactionVersions, and there is no task yet: the suite can't read a version 1 message."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 227,
+   "text": "A version-1 message MUST NOT use Address Lookup Tables because that message",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "The form and the limits of a version 1 message. The suite writes version 0 (under 1,232 bytes, with its two compute budget instructions, as asked for it), so no verdict changes. No task yet: a check needs a writer and a reader of version 1."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 230,
+   "text": "- The sponsor MUST reject a message whose version is outside the set it",
+   "word": "check mended",
+   "reader": "the project",
+   "reason": "The refusal that this asks for is what a sound version 1 service gives our version 0 payment: told as not run, and not held against it. Who advertises 0, or nothing, and refuses it is told as before."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 234,
+   "text": "- A legacy or version-0 transaction MUST NOT exceed 1232 serialized bytes; a version-1",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "The form and the limits of a version 1 message. The suite writes version 0 (under 1,232 bytes, with its two compute budget instructions, as asked for it), so no verdict changes. No task yet: a check needs a writer and a reader of version 1."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 235,
+   "text": "transaction MUST NOT exceed 4096 serialized bytes.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "The form and the limits of a version 1 message. The suite writes version 0 (under 1,232 bytes, with its two compute budget instructions, as asked for it), so no verdict changes. No task yet: a check needs a writer and a reader of version 1."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 253,
+   "text": "instructions, so a client-built version-1 transaction MUST set both.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "The form and the limits of a version 1 message. The suite writes version 0 (under 1,232 bytes, with its two compute budget instructions, as asked for it), so no verdict changes. No task yet: a check needs a writer and a reader of version 1."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 257,
+   "text": "MUST NOT contain them, and the sponsor MUST reject one that does.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "The form and the limits of a version 1 message. The suite writes version 0 (under 1,232 bytes, with its two compute budget instructions, as asked for it), so no verdict changes. No task yet: a check needs a writer and a reader of version 1."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 264,
+   "text": "§2.2.1 for the defaults. The sponsor MUST evaluate both sides of the",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "How the priority fee is compared, without rounding. Our payment asks far less than the default ceiling."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 294,
+   "text": "The fee payer MUST NOT appear in any other account position, in any other instruction (including inside a smart-wallet wrapper), or as the source of any other System Program instruction in the CPI trace.",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "Where the fee payer may not stand. F22's faulty payments (a memo that names it, a System Program transfer from it) stay refused under the new text."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "changed",
+   "line": 312,
+   "text": "The transaction MUST satisfy the **Exact Payment Outcome Definition** (§1), including the exactly-one-matching-transfer rule (§1.4). When `extra.splits` is present, this extends to every payment leg and the split-specific acceptance rules of §5.5.",
+   "was": "The transaction MUST satisfy the **Exact Payment Outcome Definition** (§1), including the exactly-one-matching-transfer rule (§1.4).",
+   "word": "check mended",
+   "reader": "the project",
+   "reason": "One transfer per leg with splits. F21's advice said exactly one without an exception; its fix text names the legs now, in both languages. The check itself pays no splits and stays."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 336,
+   "text": "instead (§1.5): `computeUnitLimit` (bit 2) MUST be set and MUST NOT exceed the",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "The form and the limits of a version 1 message. The suite writes version 0 (under 1,232 bytes, with its two compute budget instructions, as asked for it), so no verdict changes. No task yet: a check needs a writer and a reader of version 1."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 337,
+   "text": "configured maximum, `loadedAccountsDataSizeLimit` (bit 3) MUST be set, and",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "The form and the limits of a version 1 message. The suite writes version 0 (under 1,232 bytes, with its two compute budget instructions, as asked for it), so no verdict changes. No task yet: a check needs a writer and a reader of version 1."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 338,
+   "text": "`priorityFee` (bits 0 and 1, total lamports) MUST satisfy",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "The form and the limits of a version 1 message. The suite writes version 0 (under 1,232 bytes, with its two compute budget instructions, as asked for it), so no verdict changes. No task yet: a check needs a writer and a reader of version 1."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 342,
+   "text": "Budget instruction MUST be rejected (an x402 sponsor rule; the runtime treats",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "The form and the limits of a version 1 message. The suite writes version 0 (under 1,232 bytes, with its two compute budget instructions, as asked for it), so no verdict changes. No task yet: a check needs a writer and a reader of version 1."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "changed",
+   "line": 359,
+   "text": "The ComputeBudget and SPL Memo programs are **category-exempt** — they are not wallet programs and are permitted independently of the allowlist (ComputeBudget is bounded by §2.2.1; Memo is enforced in §3.2). The Associated Token Account program (`ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL`) is exempt on the same basis, but only for `CreateIdempotent` instructions that satisfy §5.4. Any other top-level program not on the allowlist SHOULD be rejected (`smart_wallet_program_not_allowed`). Operators MAY override the allowlist.",
+   "was": "The ComputeBudget and SPL Memo programs are **category-exempt** — they are not wallet programs and are permitted independently of the allowlist (ComputeBudget is bounded by §2.2.1; Memo is enforced in §3.2). Any other top-level program not on the allowlist SHOULD be rejected (`smart_wallet_program_not_allowed`). Operators MAY override the allowlist.",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "Which programs are exempt on the simulated path. No check sends a wallet program."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 393,
+   "text": "- **Protocol instructions** — for legacy and version-0 transactions, Compute Budget `SetComputeUnitLimit`, Compute Budget `SetComputeUnitPrice`, SPL Token/Token-2022 `TransferChecked`, and an optional SPL Memo (`MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr`) — MUST appear in that fixed **relative** order (interspersed guard instructions do not break the ordering). Version-1 transactions omit the Compute Budget instructions and use the message-header budget (§1.5). Encountering a `SetComputeUnitLimit`, `SetComputeUnitPrice`, or `TransferChecked` out of order, or more than once, MUST be rejected (`invalid_exact_svm_payload_transaction_instructions_order`), except for the additional payment legs and ATA creations defined in §5.7. Memo instructions after the transfer MAY repeat; their count is constrained only when `extra.memo` is present. A `Memo` before the first `TransferChecked` MUST be rejected (`invalid_exact_svm_payload_transaction_instructions_order`). A transaction without a `TransferChecked` is rejected (`invalid_exact_svm_payload_no_transfer_instruction`).",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "The fixed order became a relative one, with guard instructions anywhere and no cap of seven. Our payment has the order asked for (compute budget, transfer, memo) and four instructions; no check fails anybody for the number of instructions."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 394,
+   "text": "- **Guard instructions** — only Lighthouse (`L2TExMFKdjpN9kozasaurPirfHy9P8sbXoAN1qA3S95`) assertion variants with a first data byte in `2..=17` — MAY appear anywhere in the instruction list: before, after, or interspersed among the protocol instructions, with no upper bound on their count. Every guard MUST pass fee payer isolation (§2.1.1) before it is skipped. Lighthouse is not an assertion-only program: `MemoryWrite` (`0`) and `MemoryClose` (`1`) can mutate state. Those variants, empty data, and unknown variants MUST be rejected as non-recoverable failures (`invalid_exact_svm_payload_invalid_lighthouse_instruction`), including inside configured instruction tuples; they MUST NOT fall through to Path 2. The assertion discriminator range follows [Lighthouse's instruction enum](https://github.com/Jac0xb/lighthouse/blob/4c579479c98635e419b1b167f08be02a71604a71/programs/lighthouse/src/instruction.rs).",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "The fixed order became a relative one, with guard instructions anywhere and no cap of seven. Our payment has the order asked for (compute budget, transfer, memo) and four instructions; no check fails anybody for the number of instructions."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 395,
+   "text": "- **Any other program**, anywhere in the sequence, MUST be rejected (`invalid_exact_svm_payload_unknown_instruction`). This is what still makes an unrecognized wrapper (e.g. a smart wallet CPI) fail Path 1 and fall through to Path 2 when enabled (§3.3).",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "The fixed order became a relative one, with guard instructions anywhere and no cap of seven. Our payment has the order asked for (compute budget, transfer, memo) and four instructions; no check fails anybody for the number of instructions."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "changed",
+   "line": 396,
+   "text": "- When `extra.memo` is absent, the Memo instruction's random nonce ensures transaction uniqueness across concurrent payments with identical parameters. Clients MUST include a Memo instruction containing either the value of `extra.memo` (when present) or a random nonce (at least 16 bytes, hex-encoded for UTF-8 compliance).",
+   "was": "- The Memo instruction ensures transaction uniqueness across concurrent payments with identical parameters. Clients MUST include a Memo instruction containing either the value of `extra.memo` (when present) or a random nonce (at least 16 bytes, hex-encoded for UTF-8 compliance).",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "A memo of 16 random bytes in hex, behind the first transfer: what our payment carries."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "changed",
+   "line": 397,
+   "text": "- If `extra.memo` is present, the Memo is a reconciliation reference. The facilitator MUST verify that exactly one Memo instruction exists (`invalid_exact_svm_payload_memo_count` otherwise) and that its data matches `extra.memo` encoded as UTF-8. The seller MUST deduplicate repeated references itself.",
+   "was": "- If `extra.memo` is present, the facilitator MUST verify that exactly one Memo instruction exists and that its data matches `extra.memo` encoded as UTF-8.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "extra.memo as a reference: one memo, with that text, and the seller tells repeated references apart. No check offers extra.memo. No task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 400,
+   "text": "version-1 total priority fee MUST each be no greater than",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "The form and the limits of a version 1 message. The suite writes version 0 (under 1,232 bytes, with its two compute budget instructions, as asked for it), so no verdict changes. No task yet: a check needs a writer and a reader of version 1."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 404,
+   "text": "When `extra.splits` is present or any recipient is marked `ataCreationRequired`, the verifier applies the payment-leg and `CreateIdempotent` layout defined in §5.7, with guard instructions permitted anywhere. Split charges from standard wallets are expected to verify on Path 1 and MUST NOT be rejected, or sent to Path 2, solely because of their instruction count.",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "The layout with splits or a created account, on the static path. No check pays such an offer."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 417,
+   "text": "- Because a configured tuple is sponsor-supplied and not part of the fixed, pre-audited protocol/guard instruction set, a matched block MUST be fee-payer-isolation-checked (§2.1.1 style: the fee payer MUST NOT appear in any of the block's instruction accounts or as a program ID) before being accepted; failure is rejected as `invalid_exact_svm_preflight_postflight_fee_payer_not_isolated`.",
+   "word": "not ours",
+   "reader": "the project",
+   "reason": "Programs that an operator allows for himself. Nothing advertises them, so nothing from outside can ask."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 418,
+   "text": "- A tuple MUST be non-empty and every identity MUST carry a non-empty discriminator. An empty tuple or an empty discriminator never matches (fail closed), so a whole program cannot be allowlisted by accident.",
+   "word": "not ours",
+   "reader": "the project",
+   "reason": "Programs that an operator allows for himself. Nothing advertises them, so nothing from outside can ask."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 420,
+   "text": "- Matched blocks MUST NOT contain a top-level SPL Token/Token-2022 `TransferChecked`; a configured tuple MUST NOT hide an additional top-level transfer from the identity scan. This is a non-recoverable policy failure (`invalid_exact_svm_preflight_postflight_transfer_not_allowed`).",
+   "word": "not ours",
+   "reader": "the project",
+   "reason": "Programs that an operator allows for himself. Nothing advertises them, so nothing from outside can ask."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 421,
+   "text": "- Configured programs are operator-trusted for their full CPI execution. Path 1 does not inspect their inner instructions or re-apply the §1.4 transfer-count check inside those CPIs. Operators MUST vet their effects, including preventing additional matching payments and sponsor spending; otherwise they MUST leave the allowlists empty. This explicit trust boundary does not waive the fee payer isolation checks above.",
+   "word": "not ours",
+   "reader": "the project",
+   "reason": "Programs that an operator allows for himself. Nothing advertises them, so nothing from outside can ask."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 422,
+   "text": "- Tuple matching is first-match in configuration order; operators SHOULD list longer overlapping tuples before shorter prefixes.",
+   "word": "not ours",
+   "reader": "the project",
+   "reason": "Programs that an operator allows for himself. Nothing advertises them, so nothing from outside can ask."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 423,
+   "text": "- This specification does not define discovery of configured tuples through `/supported` or `PaymentRequired`. Clients MUST NOT assume custom instructions are accepted; operators and clients must coordinate out of band until a discovery extension is specified.",
+   "word": "not ours",
+   "reader": "the project",
+   "reason": "Programs that an operator allows for himself. Nothing advertises them, so nothing from outside can ask."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 431,
+   "text": "1. **Fee payer isolation** (§2.1.1): the fee payer MUST NOT appear in any instruction's accounts or as a program ID, after ALT resolution (§2.1.2). The only exception is the bounded `CreateIdempotent` one in §2.1.1 (funding payer or wallet owner of a top-level `CreateIdempotent` for a marked recipient, plus that instruction's rent CPI). The fee payer MUST NOT appear in any other instruction, including inside a smart-wallet wrapper.",
+   "word": "check mended",
+   "reader": "the project",
+   "reason": "The one exception to the fee payer's isolation: a sponsored CreateIdempotent. F22's advice knew none; its fix text names it now, in both languages. The check sends no such instruction and stays."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "changed",
+   "line": 436,
+   "text": "6. **Match exactly one transfer** (§1.4): across top-level and inner instructions, exactly one `TransferChecked` MUST match the required mint, destination ATA (derived for both token programs), and amount (`>=` required). The fee payer / sponsor MUST NOT be the authority on any observed transfer (self-spend protection). When `extra.splits` is present, this generalizes to exactly one matching `TransferChecked` per payment leg (§5.3) — one for the primary remainder and one for each split — and no `asset` transfer to any account outside the declared recipient set (§5.5).",
+   "was": "6. **Match exactly one transfer** (§1.4): across top-level and inner instructions, exactly one `TransferChecked` MUST match the required mint, destination ATA (derived for both token programs), and amount (`>=` required). The fee payer / sponsor MUST NOT be the authority on any observed transfer (self-spend protection).",
+   "word": "check mended",
+   "reader": "the project",
+   "reason": "One transfer per leg with splits. F21's advice said exactly one without an exception; its fix text names the legs now, in both languages. The check itself pays no splits and stays."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "changed",
+   "line": 442,
+   "text": "Semantic failures — amount mismatch, mint mismatch, recipient mismatch, memo count/mismatch, self-spend, invalid Lighthouse variants, guard fee payer isolation, a top-level `TransferChecked` inside a matched extension tuple, or a failed Path 1 simulation — return their real reason and MUST NOT fall through to Path 2. This prevents a legitimate semantic rejection from being masked behind a misleading `smart_wallet_*` error code. (A transaction that fails Path 1 simulation would fail Path 2 simulation too, so there is nothing to recover.)",
+   "was": "Semantic failures — amount mismatch, mint mismatch, recipient mismatch, memo count/mismatch, self-spend, or a failed Path 1 simulation — return their real reason and MUST NOT fall through to Path 2. This prevents a legitimate semantic rejection from being masked behind a misleading `smart_wallet_*` error code. (A transaction that fails Path 1 simulation would fail Path 2 simulation too, so there is nothing to recover.)",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "Which failures give their reason at once. The checks read whether a payment is refused, and warn of a code that isn't the specification's (F3a)."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 451,
+   "text": "- **Fallback**: if inner instructions are unavailable (indexing lag), check the balance delta of every leg's destination ATA, trying both SPL Token and Token-2022 programs. The primary ATA's delta MUST be `>=` its required amount (`amount` for a single-payee charge, the remainder with splits) and each split ATA's delta MUST equal that split's `amount`.",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "How a sponsor looks for the payment after it landed when the node is behind. Inside the service."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 509,
+   "text": "| `splits[].payTo` | string | REQUIRED | Base58-encoded recipient public key. |",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "Splits: no check offers, pays or grades an offer with extra.splits, so no verdict changes. The schema and the sums of splits. No task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 510,
+   "text": "| `splits[].amount` | string | REQUIRED | Decimal string in base units of `asset`. An **absolute** amount, not a percentage or basis points. MUST be a positive integer no greater than `2^64 − 1` (the SPL Token `u64` range), with no sign, decimal point, exponent, or leading zeros. |",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "Splits: no check offers, pays or grades an offer with extra.splits, so no verdict changes. The schema and the sums of splits. No task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 511,
+   "text": "| `splits[].memo` | string | OPTIONAL | Human-readable label for this leg (e.g. `\"platform fee\"`, `\"referral\"`), ≤ 566 bytes. Applications displaying the label MUST show it with the leg's `payTo` address and `amount`, never instead of the address (§5.6). It is bound like every other requirements field through `PaymentPayload.accepted`; the label does not establish recipient identity. It is **not** emitted as an on-chain Memo instruction. Mirrors `splits[].memo` in the MPP Solana charge draft for wire parity. |",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "Splits: no check offers, pays or grades an offer with extra.splits, so no verdict changes. The schema and the sums of splits. No task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 512,
+   "text": "| `splits[].ataCreationRequired` | boolean | OPTIONAL | Default `false`. Marks this recipient's ATA as possibly needing creation in the payment transaction, funded by the `feePayer`. MUST only be set when the Sponsor advertises `ataCreationSponsored` (§5.4, §5.5). Meaningful only for SPL / Token-2022 assets. |",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "A sponsored account creation (ataCreationRequired, ataCreationSponsored): no S or P check asks that the flag is set only where the sponsor advertises it. No task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 516,
+   "text": "Every split shares the top-level `asset`; a split MUST NOT name a different mint. Split `payTo` values MUST be distinct from one another and from the primary `payTo`.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "Splits: no check offers, pays or grades an offer with extra.splits, so no verdict changes. The schema and the sums of splits. No task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 518,
+   "text": "### 5.2 Amount Semantics (MUST)",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "Splits: no check offers, pays or grades an offer with extra.splits, so no verdict changes. The schema and the sums of splits. No task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 523,
+   "text": "- `Σ splits[].amount` MUST be strictly less than `amount`; equivalently, the primary remainder MUST be greater than zero. A Resource Server MUST NOT issue, and a Sponsor MUST reject, requirements in which splits consume the entire amount (`split_remainder_not_positive`).",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "Splits: no check offers, pays or grades an offer with extra.splits, so no verdict changes. The schema and the sums of splits. No task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 524,
+   "text": "- All amounts are integers in base units. No rounding or remainder redistribution is performed; the arithmetic MUST balance exactly.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "Splits: no check offers, pays or grades an offer with extra.splits, so no verdict changes. The schema and the sums of splits. No task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 526,
+   "text": "A charge with `N` splits produces `N + 1` payment legs (one primary plus `N` splits), for a maximum of nine legs. The practical maximum may be lower than eight splits: the transaction MUST still fit the size limit of its message version (§1.5: 1232 bytes for legacy and version 0, 4096 bytes for version 1), which additional `TransferChecked` and ATA-creation instructions consume. A version-0 transaction MAY use Address Lookup Tables to raise this ceiling (subject to §2.1.2); a version-1 transaction cannot use them, but its larger limit fits a full eight-split charge with room to spare.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "Splits: no check offers, pays or grades an offer with extra.splits, so no verdict changes. The schema and the sums of splits. No task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 528,
+   "text": "### 5.3 Payment Outcome with Splits (MUST)",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "Splits: no check offers, pays or grades an offer with extra.splits, so no verdict changes. One distinct transfer for each leg, a split leg exact. No task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 530,
+   "text": "When `extra.splits` is present, the transaction MUST produce, atomically:",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "Splits: no check offers, pays or grades an offer with extra.splits, so no verdict changes. One distinct transfer for each leg, a split leg exact. No task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 535,
+   "text": "Each required payment leg MUST be matched to a **distinct** transfer instruction. A single transfer MUST NOT satisfy more than one leg. This generalizes the exactly-one-matching-transfer rule (§1.4): the verifier requires exactly one matching transfer *per leg*, and MUST reject if any leg is unmatched (`split_leg_unmatched`) or if any `asset` transfer matches no declared leg (`split_unexpected_transfer`).",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "Splits: no check offers, pays or grades an offer with extra.splits, so no verdict changes. One distinct transfer for each leg, a split leg exact. No task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 537,
+   "text": "Split legs MUST match their declared `amount` **exactly** (`==`). The primary leg follows §1.4: on Path 1 (§3.1) it MUST equal the primary remainder; on Path 2 (§3.2) it MAY exceed it (`≥ primary`) to accommodate smart-wallet fee rounding, and any excess accrues to `payTo` and never to a split recipient.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "Splits: no check offers, pays or grades an offer with extra.splits, so no verdict changes. One distinct transfer for each leg, a split leg exact. No task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 539,
+   "text": "### 5.4 Recipient ATA Creation (MUST)",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "A sponsored account creation (ataCreationRequired, ataCreationSponsored): who marks, who pays, what must be refused. F22's advice names the exception; no check asks for the refusals. No task yet: XC-328, open, asks about the fee payer in a protocol instruction and has to be read beside this."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 543,
+   "text": "- **Resource Server**: marks each recipient whose ATA may need creating — `extra.ataCreationRequired: true` for the primary `payTo`, `splits[].ataCreationRequired: true` for a split recipient. Setting a flag authorizes the `feePayer` to fund that creation, so the Resource Server MUST NOT set either flag when the selected Sponsor does not advertise `ataCreationSponsored` (§5.5).",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "A sponsored account creation (ataCreationRequired, ataCreationSponsored): who marks, who pays, what must be refused. F22's advice names the exception; no check asks for the refusals. No task yet: XC-328, open, asks about the fee payer in a protocol instruction and has to be read beside this."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 544,
+   "text": "- **Sponsor**: advertises whether it funds such creation via `ataCreationSponsored` in `/supported` (§5.5). The funding payer of every `CreateIdempotent` in the transaction MUST be the `feePayer`, and the fee payer MAY fund it **only** for a recipient marked `ataCreationRequired: true`, and only by a Sponsor that advertises `ataCreationSponsored`. A Sponsor MUST reject any transaction in which the fee payer funds ATA creation for an unmarked recipient, for an owner outside the declared recipient set (`payTo` and every `splits[].payTo`), or when it has not advertised ATA sponsorship (`split_ata_creation_not_authorized`).",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "A sponsored account creation (ataCreationRequired, ataCreationSponsored): who marks, who pays, what must be refused. F22's advice names the exception; no check asks for the refusals. No task yet: XC-328, open, asks about the fee payer in a protocol instruction and has to be read beside this."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 545,
+   "text": "- **Client**: constructs the transaction and consents by signing it, naming the `feePayer` as the funding payer. The client MUST include a `CreateIdempotent` instruction for each marked recipient whose ATA it has not confirmed to exist, and SHOULD omit it for recipients whose ATA already exists. When included, the instruction MUST be `CreateIdempotent`, not `Create`: a non-idempotent `Create` fails if the ATA is created between transaction construction and settlement (for example by a concurrent charge to the same recipient), which would fail the whole payment. When the ATA already exists, `CreateIdempotent` is a cheap no-op, so the cost of including it is transaction size, not rent.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "A sponsored account creation (ataCreationRequired, ataCreationSponsored): who marks, who pays, what must be refused. F22's advice names the exception; no check asks for the refusals. No task yet: XC-328, open, asks about the fee payer in a protocol instruction and has to be read beside this."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 546,
+   "text": "- ATA-creation instructions for unmarked recipients, or for any owner outside the declared recipient set, MUST NOT appear in the transaction regardless of who funds them.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "A sponsored account creation (ataCreationRequired, ataCreationSponsored): who marks, who pays, what must be refused. F22's advice names the exception; no check asks for the refusals. No task yet: XC-328, open, asks about the fee payer in a protocol instruction and has to be read beside this."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 549,
+   "text": "This is a deliberate, bounded exception to Fee Payer Isolation (§2.1.1) and Fee Payer Fund Safety (§2.1.3); §2.1.1 lists the exact account positions and the rent CPI in which the fee payer may appear. The Sponsor MUST also check that the created account is the ATA derived from the marked owner, `asset`, and the instruction's token program.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "A sponsored account creation (ataCreationRequired, ataCreationSponsored): who marks, who pays, what must be refused. F22's advice names the exception; no check asks for the refusals. No task yet: XC-328, open, asks about the fee payer in a protocol instruction and has to be read beside this."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 551,
+   "text": "Per transaction, rent exposure is opt-in per Sponsor (advertised), opt-in per recipient (marked), and never charged for an ATA that already exists, since `CreateIdempotent` is then a no-op. It is **not** bounded over time. An owner can close its ATA, reclaiming the rent to an address it chooses, and the next charge funds creation again. A Resource Server that controls its recipients can therefore cycle create and close to extract ≈0.002 SOL per charge, and can rotate `payTo` addresses to the same effect. A Sponsor that advertises `ataCreationSponsored` SHOULD bound this, for example by tracking sponsored creations per owner and mint and refusing or pricing repeats, by rate-limiting sponsored creations per Resource Server (§2.2), or by recovering the cost through a split to itself.",
+   "word": "not ours",
+   "reader": "the project",
+   "reason": "How a sponsor bounds the rent it pays over time: its own controls, which nothing from outside shows."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 553,
+   "text": "Splits do not automatically reimburse rent. This section defines no sponsorship-fee negotiation or dynamic rent quote; a Sponsor SHOULD apply its own out-of-band controls before advertising sponsored creation.",
+   "word": "not ours",
+   "reader": "the project",
+   "reason": "How a sponsor bounds the rent it pays over time: its own controls, which nothing from outside shows."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 555,
+   "text": "### 5.5 Capability Advertisement and Sponsor Acceptance with Splits (MUST)",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "Splits: no check offers, pays or grades an offer with extra.splits, so no verdict changes. What a sponsor advertises, accepts and refuses, and with which codes. No task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 574,
+   "text": "| `maxSplits` | number | Maximum number of `extra.splits` entries the Sponsor accepts, `0`–`8`. **Absent ⇒ `0`**: the Sponsor does not accept splits and MUST reject requirements carrying a non-empty `splits` array. |",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "Splits: no check offers, pays or grades an offer with extra.splits, so no verdict changes. What a sponsor advertises, accepts and refuses, and with which codes. No task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 577,
+   "text": "These keys sit in `kinds[].extra`, next to `feePayer`, rather than in a discriminator-style `capabilities` map. They are not variants of the payload a client may choose between. `maxSplits` is a numeric bound and `ataCreationSponsored` is a commitment of the Sponsor's own funds, and both MUST fail closed: a Sponsor that predates this extension advertises neither key, and that MUST be read as no support. A capabilities map where absence means full support would read the same silence as unlimited splits and sponsored rent.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "Splits: no check offers, pays or grades an offer with extra.splits, so no verdict changes. What a sponsor advertises, accepts and refuses, and with which codes. No task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 579,
+   "text": "A Resource Server MUST NOT issue requirements with more splits than the selected Sponsor advertises, and MUST NOT mark recipients `ataCreationRequired` for a Sponsor that does not advertise `ataCreationSponsored` (marking a recipient authorizes fee-payer funding, §5.4). Clients MUST NOT assume split support that the Sponsor has not advertised.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "Splits: no check offers, pays or grades an offer with extra.splits, so no verdict changes. What a sponsor advertises, accepts and refuses, and with which codes. No task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 581,
+   "text": "A Sponsor that signs a split transaction as `feePayer` MUST, in addition to the baseline in §2.1:",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "Splits: no check offers, pays or grades an offer with extra.splits, so no verdict changes. What a sponsor advertises, accepts and refuses, and with which codes. No task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 591,
+   "text": "Malformed split schemas or field values without a more specific error code MUST be rejected with `invalid_exact_svm_splits_invalid`. Transfer legs that use different authorities MUST be rejected with `invalid_exact_svm_payload_split_authority_mismatch`. These codes are shared across SDKs; the `split_*` codes above retain their specified names.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "Splits: no check offers, pays or grades an offer with extra.splits, so no verdict changes. What a sponsor advertises, accepts and refuses, and with which codes. No task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 595,
+   "text": "Clients MUST validate the split schema and amount semantics (§5.1–§5.2) before signing. Splits are carve-outs from the quoted top-level `amount`, not additional charges (§5.2). Splits do not change the overpayment rule for the primary leg (§1.4, §5.3). The Sponsor funds transaction fees and authorized ATA creation (§5.4).",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "Splits: no check offers, pays or grades an offer with extra.splits, so no verdict changes. What a client or an application does before it signs or shows a split. No task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 597,
+   "text": "Clients SHOULD accept valid split requirements without a separate split-specific approval step, as they do for the primary `payTo`. Applications MAY apply recipient, amount, or label policies to any payment, including split payments, through their existing before-payment hooks. Such a policy MUST be able to reject a payment before transaction construction and signing.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "Splits: no check offers, pays or grades an offer with extra.splits, so no verdict changes. What a client or an application does before it signs or shows a split. No task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 599,
+   "text": "When displaying a split's `memo`, applications MUST show it alongside that leg's address and amount, never in place of the address. Labels are unauthenticated server-supplied text and do not establish recipient identity.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "Splits: no check offers, pays or grades an offer with extra.splits, so no verdict changes. What a client or an application does before it signs or shows a split. No task yet."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 601,
+   "text": "### 5.7 Static Layout with Splits (MUST)",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "The layout with splits and created accounts. No check pays such an offer, and none fails a facilitator for taking it."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 603,
+   "text": "Path 1 (§3.1) generalizes for splits and for ATA creation. With `N` splits and `K` `CreateIdempotent` instructions (`0 ≤ K ≤` the number of recipients marked `ataCreationRequired: true`), a legacy or version-0 transaction MUST contain the following protocol instructions in this relative order. Assertion guards satisfying §3.1 MAY appear anywhere, with no count cap:",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "The layout with splits and created accounts. No check pays such an offer, and none fails a facilitator for taking it."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 612,
+   "text": "A version-1 transaction carries its compute budget in the message header (§1.5), so it omits steps 1 and 2 and MUST contain the protocol instructions in the same relative order from step 3, with assertion guards permitted anywhere. When `K > 0`, the transaction also invokes the Associated Token Account program, whose program data counts against `loadedAccountsDataSizeLimit`, so the client MUST size that limit to include it.",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "The layout with splits and created accounts. No check pays such an offer, and none fails a facilitator for taking it."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "new",
+   "line": 614,
+   "text": "Guard placement and count do not change the payment-leg order: the first `TransferChecked` after the `K` creates is the primary leg, and the next `N` are `extra.splits[0]` through `extra.splits[N - 1]`. A transaction that departs from this protocol layout is a recoverable layout failure (§3.3) and MAY still verify on Path 2; non-recoverable guard or extension policy failures remain non-recoverable. Reference clients cap their estimated compute unit limit at the reference default Sponsor ceiling of 400,000 CU. A charge that cannot execute within that budget needs fewer splits or ATA creations; simulation MUST reject it rather than silently increasing Sponsor exposure. The compute unit limit naturally grows with `N` and `K`, and remains subject to §2.2.1 (and, on version 1, the `TransactionConfig` rules of §1.5).",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "The layout with splits and created accounts. No check pays such an offer, and none fails a facilitator for taking it."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "gone",
+   "line": 142,
+   "text": "The transaction MUST result in:",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "The old sentence, now for an offer without splits: the only kind that the checks pay."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "gone",
+   "line": 291,
+   "text": "The fast path for standard wallets. The decompiled transaction MUST contain 3 to 7 instructions in this order:",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "The fixed order became a relative one, with guard instructions anywhere and no cap of seven. Our payment has the order asked for (compute budget, transfer, memo) and four instructions; no check fails anybody for the number of instructions."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "gone",
+   "line": 302,
+   "text": "- Phantom wallet injects up to 3 Lighthouse instructions; Solflare injects 2. These are wallet-injected user protection mechanisms and MUST be allowed. The cap of 7 instructions keeps these wallets on the fast path without needing Path 2.",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "The fixed order became a relative one, with guard instructions anywhere and no cap of seven. Our payment has the order asked for (compute budget, transfer, memo) and four instructions; no check fails anybody for the number of instructions."
+  },
+  {
+   "file": "specs/schemes/exact/scheme_exact_svm.md",
+   "kind": "gone",
+   "line": 311,
+   "text": "1. **Fee payer isolation** (§2.1.1): the fee payer MUST NOT appear in any instruction's accounts or as a program ID, after ALT resolution (§2.1.2).",
+   "word": "check mended",
+   "reader": "the project",
+   "reason": "The one exception to the fee payer's isolation: a sponsored CreateIdempotent. F22's advice knew none; its fix text names it now, in both languages. The check sends no such instruction and stays."
+  },
+  {
+   "file": "specs/schemes/upto/scheme_upto.md",
+   "kind": "changed",
+   "line": 25,
+   "text": "Each authorization MUST be settled at most once. A nonzero settlement consumes the authorization and",
+   "was": "Each authorization MUST be settled at most once. After settlement (regardless of amount), the authorization is consumed and cannot be reused.",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "A settlement of zero leaves the authorization usable. No U check asks that it is used up; U2 takes an amount of zero."
+  },
+  {
+   "file": "specs/schemes/upto/scheme_upto.md",
+   "kind": "new",
+   "line": 31,
+   "text": "- Implementation: Each network-specific spec MUST define replay protection for nonzero settlements",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "Asks something of the documents of each network, and not of a program."
+  },
+  {
+   "file": "specs/schemes/upto/scheme_upto.md",
+   "kind": "new",
+   "line": 42,
+   "text": "- Implementation: Each network-specific spec MUST define how these time bounds are enforced.",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "Asks something of the documents of each network, and not of a program."
+  },
+  {
+   "file": "specs/schemes/upto/scheme_upto.md",
+   "kind": "new",
+   "line": 49,
+   "text": "- Implementation: Each network-specific spec MUST define how the recipient is bound.",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "Asks something of the documents of each network, and not of a program."
+  },
+  {
+   "file": "specs/schemes/upto/scheme_upto.md",
+   "kind": "changed",
+   "line": 68,
+   "text": "- Implementation: The resource server MUST set the `amount` field in the `PaymentRequirements` passed to the facilitator's settle endpoint to the desired settlement amount. The facilitator MUST verify that this amount does not exceed the authorized maximum from the client's signed authorization. **Critically, the facilitator MUST re-verify the client's signature using the signed maximum, not the settlement-time `requirements.amount`.** See the network-specific specs (e.g., [`scheme_upto_evm.md`](./scheme_upto_evm.md)) for the exact procedure.",
+   "was": "- Implementation: The resource server MUST set the `amount` field in the `PaymentRequirements` passed to the facilitator's settle endpoint to the desired settlement amount. The facilitator MUST verify that this amount does not exceed the authorized maximum from the client's signed authorization. **Critically, the facilitator MUST re-verify the client's signature using the authorized maximum (`permitted.amount`), not the settlement-time `requirements.amount`.** See network-specific specs (e.g., [EVM — Settle-Time Verification](./scheme_upto_evm.md#settle-time-verification)) for the exact procedure.",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "The settled amount is the server's, the maximum the client's. U1 and U2 grade just that."
+  },
+  {
+   "file": "specs/schemes/upto/scheme_upto.md",
+   "kind": "new",
+   "line": 81,
+   "text": "Servers SHOULD bound unpaid exposure, re-verify immediately before expensive or irreversible work,",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "Advice on work that nobody paid for yet. U4 warns where goods go out for payments whose settlement was refused."
+  },
+  {
+   "file": "specs/schemes/upto/scheme_upto.md",
+   "kind": "gone",
+   "line": 28,
+   "text": "- Implementation: On EVM, Permit2's nonce mechanism enforces this. Other networks MUST implement equivalent replay protection.",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "The EVM half of these sentences moved to scheme_upto_evm.md, which the snapshot keeps."
+  },
+  {
+   "file": "specs/schemes/upto/scheme_upto.md",
+   "kind": "gone",
+   "line": 38,
+   "text": "- Implementation: On EVM, Permit2's `deadline` and witness `validAfter` enforce this. Other networks MUST implement equivalent time bounds.",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "The EVM half of these sentences moved to scheme_upto_evm.md, which the snapshot keeps."
+  },
+  {
+   "file": "specs/schemes/upto/scheme_upto.md",
+   "kind": "gone",
+   "line": 45,
+   "text": "- Implementation: On EVM, the Permit2 witness pattern binds `witness.to`. Other networks MUST implement equivalent recipient binding.",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "The EVM half of these sentences moved to scheme_upto_evm.md, which the snapshot keeps."
+  },
+  {
+   "file": "specs/schemes/upto/scheme_upto_evm.md",
+   "kind": "new",
+   "line": 15,
+   "text": "existing integrations backward compatible. It is required for the EIP-3009 path: servers MUST",
+   "word": "check mended",
+   "reader": "the project",
+   "reason": "eip3009 is a second method of upto on EVM. The probe took each upto offer for permit2's: now it pays a permit2 offer where there is one, and sends nothing to an offer of another method and says why."
+  },
+  {
+   "file": "specs/schemes/upto/scheme_upto_evm.md",
+   "kind": "new",
+   "line": 16,
+   "text": "publish `assetTransferMethod: \"eip3009\"`, and clients MUST echo it in `accepted.extra`.",
+   "word": "check mended",
+   "reader": "the project",
+   "reason": "eip3009 is a second method of upto on EVM. The probe took each upto offer for permit2's: now it pays a permit2 offer where there is one, and sends nothing to an offer of another method and says why."
+  },
+  {
+   "file": "specs/schemes/upto/scheme_upto_evm.md",
+   "kind": "new",
+   "line": 18,
+   "text": "A facilitator MUST reject an unknown or unimplemented `assetTransferMethod` with",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "A facilitator refuses a method it does not know, with a code of its own. F23 asks that of exact; nobody asks it of upto. No task yet."
+  },
+  {
+   "file": "specs/schemes/upto/scheme_upto_evm.md",
+   "kind": "new",
+   "line": 19,
+   "text": "`invalid_upto_evm_unsupported_asset_transfer_method`. It MUST NOT fall back to another method.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "A facilitator refuses a method it does not know, with a code of its own. F23 asks that of exact; nobody asks it of upto. No task yet."
+  },
+  {
+   "file": "specs/schemes/upto/scheme_upto_evm.md",
+   "kind": "new",
+   "line": 44,
+   "text": "`transferWithAuthorization` MUST NOT be used for this flow. A third party could submit it directly",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "The eip3009 path of upto: its nonce, its checks in order, its settlement. The suite signs no such payment, so nothing of it is graded. No task yet."
+  },
+  {
+   "file": "specs/schemes/upto/scheme_upto_evm.md",
+   "kind": "new",
+   "line": 79,
+   "text": "`extra` MUST contain `assetTransferMethod: \"eip3009\"`, the token's EIP-712 domain `name` and",
+   "word": "check mended",
+   "reader": "the project",
+   "reason": "eip3009 is a second method of upto on EVM. The probe took each upto offer for permit2's: now it pays a permit2 offer where there is one, and sends nothing to an offer of another method and says why."
+  },
+  {
+   "file": "specs/schemes/upto/scheme_upto_evm.md",
+   "kind": "new",
+   "line": 82,
+   "text": "Permit2 path. A server that settles directly uses an address it controls. The address MUST remain",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "The eip3009 path of upto: its nonce, its checks in order, its settlement. The suite signs no such payment, so nothing of it is graded. No task yet."
+  },
+  {
+   "file": "specs/schemes/upto/scheme_upto_evm.md",
+   "kind": "new",
+   "line": 135,
+   "text": "- `authorization.to` MUST equal the canonical `x402UptoERC3009Proxy`.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "The eip3009 path of upto: its nonce, its checks in order, its settlement. The suite signs no such payment, so nothing of it is graded. No task yet."
+  },
+  {
+   "file": "specs/schemes/upto/scheme_upto_evm.md",
+   "kind": "new",
+   "line": 136,
+   "text": "- `authorization.value` MUST equal the maximum `PaymentRequirements.amount`.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "The eip3009 path of upto: its nonce, its checks in order, its settlement. The suite signs no such payment, so nothing of it is graded. No task yet."
+  },
+  {
+   "file": "specs/schemes/upto/scheme_upto_evm.md",
+   "kind": "new",
+   "line": 137,
+   "text": "- `salt` MUST be a fresh random 32-byte value.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "The eip3009 path of upto: its nonce, its checks in order, its settlement. The suite signs no such payment, so nothing of it is graded. No task yet."
+  },
+  {
+   "file": "specs/schemes/upto/scheme_upto_evm.md",
+   "kind": "new",
+   "line": 140,
+   "text": "SHOULD set `validBefore` to the signing time plus `maxTimeoutSeconds`.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "The eip3009 path of upto: its nonce, its checks in order, its settlement. The suite signs no such payment, so nothing of it is graded. No task yet."
+  },
+  {
+   "file": "specs/schemes/upto/scheme_upto_evm.md",
+   "kind": "new",
+   "line": 141,
+   "text": "- `authorization.nonce` MUST equal:",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "The eip3009 path of upto: its nonce, its checks in order, its settlement. The suite signs no such payment, so nothing of it is graded. No task yet."
+  },
+  {
+   "file": "specs/schemes/upto/scheme_upto_evm.md",
+   "kind": "new",
+   "line": 172,
+   "text": "The verifier MUST execute these checks in order:",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "The eip3009 path of upto: its nonce, its checks in order, its settlement. The suite signs no such payment, so nothing of it is graded. No task yet."
+  },
+  {
+   "file": "specs/schemes/upto/scheme_upto_evm.md",
+   "kind": "new",
+   "line": 197,
+   "text": "expected charge is already known and is below that maximum, the verifier SHOULD also simulate",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "The eip3009 path of upto: its nonce, its checks in order, its settlement. The suite signs no such payment, so nothing of it is graded. No task yet."
+  },
+  {
+   "file": "specs/schemes/upto/scheme_upto_evm.md",
+   "kind": "new",
+   "line": 204,
+   "text": "server. `/settle` is stateless and its `paymentRequirements` are untrusted, so the facilitator MUST",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "The eip3009 path of upto: its nonce, its checks in order, its settlement. The suite signs no such payment, so nothing of it is graded. No task yet."
+  },
+  {
+   "file": "specs/schemes/upto/scheme_upto_evm.md",
+   "kind": "new",
+   "line": 207,
+   "text": "The facilitator MUST first repeat Phase 2 steps 1–6 with two settle-time differences:",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "The eip3009 path of upto: its nonce, its checks in order, its settlement. The suite signs no such payment, so nothing of it is graded. No task yet."
+  },
+  {
+   "file": "specs/schemes/upto/scheme_upto_evm.md",
+   "kind": "new",
+   "line": 215,
+   "text": "**Zero settlement.** When `PaymentRequirements.amount` is `0`, the facilitator MUST still complete",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "The eip3009 path of upto: its nonce, its checks in order, its settlement. The suite signs no such payment, so nothing of it is graded. No task yet."
+  },
+  {
+   "file": "specs/schemes/upto/scheme_upto_evm.md",
+   "kind": "new",
+   "line": 223,
+   "text": "**Nonzero settlement.** When the amount is greater than zero, the facilitator MUST also:",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "The eip3009 path of upto: its nonce, its checks in order, its settlement. The suite signs no such payment, so nothing of it is graded. No task yet."
+  },
+  {
+   "file": "specs/schemes/upto/scheme_upto_evm.md",
+   "kind": "new",
+   "line": 247,
+   "text": "transaction succeeded. A reverted transaction MUST return `success: false` with",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "The eip3009 path of upto: its nonce, its checks in order, its settlement. The suite signs no such payment, so nothing of it is graded. No task yet."
+  },
+  {
+   "file": "specs/schemes/upto/scheme_upto_evm.md",
+   "kind": "new",
+   "line": 280,
+   "text": "balance MUST equal its balance before receiving the authorization, so a settlement cannot spend a",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "The eip3009 path of upto: its nonce, its checks in order, its settlement. The suite signs no such payment, so nothing of it is graded. No task yet."
+  },
+  {
+   "file": "specs/schemes/upto/scheme_upto_evm.md",
+   "kind": "new",
+   "line": 283,
+   "text": "A supported token MUST enforce that a `receiveWithAuthorization` caller equals the authorization's",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "The eip3009 path of upto: its nonce, its checks in order, its settlement. The suite signs no such payment, so nothing of it is graded. No task yet."
+  },
+  {
+   "file": "specs/schemes/upto/scheme_upto_evm.md",
+   "kind": "new",
+   "line": 284,
+   "text": "`to` address. Before supporting an asset, a facilitator MUST simulate a valid authorization from a",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "The eip3009 path of upto: its nonce, its checks in order, its settlement. The suite signs no such payment, so nothing of it is graded. No task yet."
+  },
+  {
+   "file": "specs/schemes/upto/scheme_upto_evm.md",
+   "kind": "changed",
+   "line": 464,
+   "text": "Before executing an on-chain settlement, the facilitator MUST re-verify the client's signature. Because the `upto` scheme uses phase-dependent `amount` semantics (see [§3 PaymentRequirements Schema](#3-paymentrequirements-schema)), the `/settle` request will carry `paymentRequirements.amount` set to the **actual settlement amount** (as communicated by the resource server via `setSettlementOverrides`), which may be less than `paymentPayload.payload.permit2Authorization.permitted.amount` (the **authorized maximum** the client signed).",
+   "was": "Before executing an on-chain settlement, the facilitator MUST re-verify the client's signature. Because the `upto` scheme uses phase-dependent `amount` semantics (see [§2 PaymentRequirements Schema](#2-paymentrequirements-schema)), the `/settle` request will carry `paymentRequirements.amount` set to the **actual settlement amount** (as communicated by the resource server via `setSettlementOverrides`), which may be less than `paymentPayload.payload.permit2Authorization.permitted.amount` (the **authorized maximum** the client signed).",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "The same sentence; the section it points to has another number."
+  },
+  {
+   "file": "specs/schemes/upto/scheme_upto_evm.md",
+   "kind": "new",
+   "line": 551,
+   "text": "- **`eip3009`**: `extra` MUST contain `assetTransferMethod: \"eip3009\"` and the token-domain `name`",
+   "word": "check mended",
+   "reader": "the project",
+   "reason": "eip3009 is a second method of upto on EVM. The probe took each upto offer for permit2's: now it pays a permit2 offer where there is one, and sends nothing to an offer of another method and says why."
+  },
+  {
+   "file": "specs/schemes/upto/scheme_upto_evm.md",
+   "kind": "new",
+   "line": 647,
+   "text": "MUST recompute the nonce from the requirements and `salt` before displaying or relying on those",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "The eip3009 path of upto: its nonce, its checks in order, its settlement. The suite signs no such payment, so nothing of it is graded. No task yet."
+  },
+  {
+   "file": "specs/transports-v2/http.md",
+   "kind": "new",
+   "line": 57,
+   "text": "Servers should keep the encoded `PAYMENT-REQUIRED` header at or under 8,190 bytes. Two different limits apply, and past either one common HTTP clients fail before the application can read the 402:",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "The size of the 402's header: 8,190 bytes for one value, 16 KB for all in Node's fetch. P6 warns and fails at about these sizes. Its reason in the catalogue says that the specification sets no budget; that sentence is held by XC-155 word for word and has to be mended with that criterion."
+  },
+  {
+   "file": "specs/transports-v2/http.md",
+   "kind": "new",
+   "line": 60,
+   "text": "- **All response headers together:** Node.js `fetch` (undici) fails with `UND_ERR_HEADERS_OVERFLOW` once the names and values of all response headers reach 16 KB (16,384 bytes) in total. `Cache-Control`, CORS headers and cookies count as well, so a `PAYMENT-REQUIRED` header under 8,190 bytes does not by itself keep a response under this limit.",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "The size of the 402's header: 8,190 bytes for one value, 16 KB for all in Node's fetch. P6 warns and fails at about these sizes. Its reason in the catalogue says that the specification sets no budget; that sentence is held by XC-155 word for word and has to be mended with that criterion."
+  },
+  {
+   "file": "specs/transports-v2/http.md",
+   "kind": "new",
+   "line": 184,
+   "text": "therefore cannot read `PAYMENT-REQUIRED` or `PAYMENT-RESPONSE` unless the",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "What a browser needs to read the two headers and to send the third. R32 asks for that and stays a warning. Its reason in the catalogue says that the specification has no rule for it; a released reason does not change under its id, so that sentence has to be mended by a task of its own."
+  },
+  {
+   "file": "specs/transports-v2/http.md",
+   "kind": "new",
+   "line": 188,
+   "text": "A resource server intended to be reachable from a browser SHOULD:",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "What a browser needs to read the two headers and to send the third. R32 asks for that and stays a warning. Its reason in the catalogue says that the specification has no rule for it; a released reason does not change under its id, so that sentence has to be mended by a task of its own."
+  },
+  {
+   "file": "specs/transports-v2/http.md",
+   "kind": "new",
+   "line": 193,
+   "text": "- name `PAYMENT-REQUIRED` and `PAYMENT-RESPONSE` in",
+   "word": "no change",
+   "reader": "the project",
+   "reason": "What a browser needs to read the two headers and to send the third. R32 asks for that and stays a warning. Its reason in the catalogue says that the specification has no rule for it; a released reason does not change under its id, so that sentence has to be mended by a task of its own."
+  },
+  {
+   "file": "specs/x402-specification-v2.md",
+   "kind": "changed",
+   "line": 291,
+   "text": "Omitting `extra.assetTransferMethod` or `extra.paymentFlow` means the mechanism default when resolving. When the resolved payment flow is not `authorization`, `PaymentRequired` `accepts[].extra.paymentFlow` MUST be present so clients can reason about pre-handler fund commitment without scheme-specific knowledge (for example, distinguishing an SVM upto `escrow` default from an EVM upto `authorization` default). `authorization` MAY be omitted or explicit. Resource servers MUST reject unsupported `assetTransferMethod` / payment flow combinations. Clients MUST NOT construct a payment for an `assetTransferMethod` they do not implement or a `paymentFlow` they do not recognize, and SHOULD skip such `accepts[]` entries when selecting. When a resource offers both `authorization` (post-handler settlement) and a pre-handler-settlement flow (`upfront` or `escrow`) for the same request, clients SHOULD prefer `authorization`.",
+   "was": "Omitting `extra.assetTransferMethod` or `extra.paymentFlow` means the mechanism default when resolving. When the resolved payment flow is not `authorization`, `PaymentRequired` `accepts[].extra.paymentFlow` MUST be present so clients can reason about pre-handler fund commitment without scheme-specific knowledge (for example, distinguishing an SVM upto `escrow` default from an EVM upto `authorization` default). `authorization` MAY be omitted or explicit. Resource servers MUST reject unsupported `assetTransferMethod` / payment flow combinations. Clients MUST NOT construct a payment for a `paymentFlow` they do not recognize, and SHOULD skip such `accepts[]` entries when selecting. When a resource offers both `authorization` (post-handler settlement) and a pre-handler-settlement flow (`upfront` or `escrow`) for the same request, clients SHOULD prefer `authorization`.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "A client that does not know the assetTransferMethod or the flow makes no payment. C27 asks it of the flow; nobody asks it of the method. No task yet."
+  },
+  {
+   "file": "specs/x402-specification-v2.md",
+   "kind": "new",
+   "line": 595,
+   "text": "The optional `invalidMessage` and `errorMessage` fields provide human-readable diagnostics for logs and operators. Their text is free-form and may change across facilitators or releases. When matching specific error conditions, clients MUST use the corresponding `invalidReason` or `errorReason` code and MUST NOT rely on message text.",
+   "word": "new rule, no check yet",
+   "reader": "the project",
+   "reason": "A client goes by the code and not by the message. No C check changes the message alone. No task yet."
+  },
+  {
+   "file": "specs/x402-specification-v2.md",
+   "kind": "new",
+   "line": 603,
+   "text": "- **`invalid_exact_evm_facilitator_insufficient_balance`**: The facilitator's own native balance cannot cover the gas for the settlement transaction. The payment itself is valid. Clients SHOULD NOT re-sign the payment; retrying later or using another facilitator may succeed.",
+   "word": "check mended",
+   "reader": "the project",
+   "reason": "The new code came into the list that F3a and F15 read (SPEC9_CODES) with XC-260. That a client signs no second payment after it is asked by no check, and there is no task yet."
+  }
+ ]
+}

@@ -17,7 +17,7 @@ import { freshPayload } from "./retry.js";
 import { RequestBudgetExceeded } from "./pace.js";
 import { answered, noWord, NO_WORD } from "./no-word.js";
 import { fetchNoFollow, isRedirect, redirectDetail } from "./nofollow.js";
-import { testPayment, facilitatorCallsSince, type OperatorPermission, REFUSED, refusedBeforeFacilitator, whyNotPaid } from "./signer.js";
+import { testPayment, facilitatorCallsSince, type OperatorPermission, REFUSED, refusedBeforeFacilitator, whyNotPaid, payableFirst } from "./signer.js";
 import { userAgent, type Via } from "./report.js";
 
 export const X1 = "X1 a paid MCP tool called without a payment answers a tool result with isError true, the "
@@ -283,7 +283,7 @@ export async function probeMcpTransport(target: McpTarget, double: Double, opts:
   const want: readonly string[] = opts.network ? [opts.network] : NETWORKS;
   let accepted: any;
   for (const n of want) {
-    accepted = sc?.accepts?.find((x: any) => x?.scheme === "exact" && x?.network === n);
+    accepted = payableFirst(sc?.accepts)?.find((x: any) => x?.scheme === "exact" && x?.network === n);
     if (accepted) break;
   }
   if (unpaid.result?.isError !== true || !accepted) {

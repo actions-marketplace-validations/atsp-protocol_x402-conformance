@@ -240,8 +240,8 @@ function extraProblems(a: Record<string, any>): string[] {
     if (method === "eip3009" && !(typeof extra.name === "string" && typeof extra.version === "string")) {
       return ["EVM exact (eip3009) needs extra.name and extra.version, the token's EIP-712 domain"];
     }
-    if (!["eip3009", "permit2", "erc7710"].includes(method)) {
-      return [`EVM exact extra.assetTransferMethod '${method}' is not eip3009, permit2 or erc7710`];
+    if (!["eip3009", "permit2", "erc7710", "transaction-proof"].includes(method)) {
+      return [`EVM exact extra.assetTransferMethod '${method}' is not eip3009, permit2, erc7710 or transaction-proof`];
     }
   }
   if (net.startsWith("solana:") || SOLANA_V1.has(net)) {

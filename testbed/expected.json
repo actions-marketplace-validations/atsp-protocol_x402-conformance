@@ -34,7 +34,8 @@
    "nothing was tested\\. It offers",
    "did not answer (?:GET with |an unpaid request with |an unpaid GET with )?402",
    "no exact offer the probe can pay",
-   "offers no exact payment on "
+   "offers no exact payment on ",
+   "this suite writes no such payment"
   ],
   "its control did not hold": [
    "so the others prove nothing",
@@ -735,6 +736,114 @@
    "since": "2.2.1",
    "covers": [
     "K98"
+   ]
+  },
+  {
+   "id": "offers-transaction-proof",
+   "group": "sound",
+   "kind": "read",
+   "language": "JavaScript",
+   "file": "sellers/sells-by-transaction-proof.mjs",
+   "shows": "An offer to be paid by transaction-proof is a sound offer.",
+   "source": {
+    "from": [
+     "the specification"
+    ],
+    "says": "The specification has the method since December 2026 (scheme_exact_evm.md, section 4): the buyer broadcasts the transfer and names it. So its offer has nothing wrong.",
+    "red": {}
+   },
+   "expect": {
+    "only": true,
+    "checks": {
+     "P1": "pass",
+     "P2": "pass",
+     "P3": "pass",
+     "P4": "pass",
+     "P5": "pass",
+     "P6": "pass",
+     "P7": "pass",
+     "P11": "pass",
+     "P12": "pass"
+    }
+   },
+   "since": "2.2.1",
+   "covers": [
+    "K100"
+   ]
+  },
+  {
+   "id": "sells-by-transaction-proof",
+   "group": "nothing to grade",
+   "kind": "seller",
+   "language": "JavaScript",
+   "file": "sellers/sells-by-transaction-proof.mjs",
+   "shows": "A shop that sells by a method the suite can't write is sent no payment, and no check is red.",
+   "source": {
+    "from": [
+     "the specification"
+    ],
+    "says": "The specification has the method since December 2026 (scheme_exact_evm.md, section 4): the buyer broadcasts the transfer and names it. The suite writes no such payment, so nothing that is paid can be graded, and a refusal of another payment is right.",
+    "red": {}
+   },
+   "expect": {
+    "checks": {
+     "R0": "pass",
+     "R1": "unsupported",
+     "R2": "unsupported",
+     "R3": "unsupported",
+     "R4": "unsupported",
+     "R5": "unsupported",
+     "R6": "unsupported",
+     "R7": "unsupported",
+     "R8": "unsupported",
+     "R9": "unsupported",
+     "R10": "unsupported",
+     "R37": "unsupported",
+     "R12": "not_applicable",
+     "R16": "unsupported",
+     "R17": "unsupported",
+     "R18": "unsupported",
+     "R23": "unsupported",
+     "R27": "unsupported",
+     "R30": "unsupported",
+     "R35": "unsupported",
+     "R50": "not_applicable",
+     "R28": "not_applicable",
+     "R11": "not_applicable"
+    },
+    "only": true,
+    "reasons": {
+     "R1": "no offer it can pay",
+     "R2": "no offer it can pay",
+     "R3": "no offer it can pay",
+     "R4": "no offer it can pay",
+     "R5": "no offer it can pay",
+     "R6": "no offer it can pay",
+     "R7": "no offer it can pay",
+     "R8": "no offer it can pay",
+     "R9": "no offer it can pay",
+     "R10": "no offer it can pay",
+     "R37": "no offer it can pay",
+     "R12": "its own answer",
+     "R16": "no offer it can pay",
+     "R17": "no offer it can pay",
+     "R18": "no offer it can pay",
+     "R23": "no offer it can pay",
+     "R27": "no offer it can pay",
+     "R30": "no offer it can pay",
+     "R35": "no offer it can pay",
+     "R50": "an option of its maker",
+     "R28": "deprecated",
+     "R11": "an option of its maker"
+    },
+    "verdict": "not_graded",
+    "complete": false,
+    "exit": 2
+   },
+   "since": "2.2.1",
+   "covers": [
+    "K101",
+    "K102"
    ]
   },
   {

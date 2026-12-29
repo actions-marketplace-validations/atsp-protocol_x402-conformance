@@ -232,11 +232,29 @@ export function paymentWithoutAccepted(payment: any, signedFor: any): any {
 /** The same as a header. */
 export const headerWithoutAccepted = (payment: any, signedFor: any): string => encodeHeader(paymentWithoutAccepted(payment, signedFor));
 
+/** The asset transfer method of an exact offer on EVM; one that names none, or null, means eip3009. Undefined for every other offer. */
+const methodOf = (a: any): unknown => a?.scheme === "exact" && String(a?.network ?? "").startsWith("eip155:") ? a.extra?.assetTransferMethod ?? "eip3009" : undefined;
+/** The probes sign eip3009. A permit2 offer is paid so too (the suite's stand-in for a payment service takes it, and R27 writes Permit2's own). A payment
+ * by another method, such as transaction-proof, where the buyer sends the transfer, is one the suite can't write. */
+const METHODS: readonly unknown[] = [undefined, "eip3009", "permit2"];
+export const whyOtherMethod = (accepted: any): string | null => METHODS.includes(methodOf(accepted)) ? null
+  : `the offer is to be paid by ${JSON.stringify(methodOf(accepted)).slice(0, 80)} (extra.assetTransferMethod), and this suite writes no such payment, so nothing was signed`;
+/** Why a refusal of the suite's own payment for this offer proves nothing of the shop, or null: it was paid by eip3009, and the offer asks for permit2. */
+export const paidOtherwise = (accepted: any): string | null => methodOf(accepted) !== "permit2" ? null
+  : "the offer asks for permit2 (extra.assetTransferMethod) and was paid by eip3009: a shop that looks at the payment is right to refuse it";
+/** The offers of a 402 in the order the checks look through them: first those that the suite signs as they ask, then permit2's, then the ones it can't
+ * pay. Within each the shop's own order stays. What is no list stays as it is. */
+export function payableFirst(accepts: any): any {
+  if (!Array.isArray(accepts)) return accepts;
+  const rank = (a: any) => whyOtherMethod(a) !== null ? 2 : methodOf(a) === "permit2" ? 1 : 0;
+  return [...accepts].sort((a, b) => rank(a) - rank(b));
+}
+
 /** The exact offer a check pays: the one on `network` when it is named; else the first on a network the suite grades, then on any test
  * network. A route may offer a main network first and still be graded on its test one. With no test offer at all it is the first exact
  * offer, which whyNotPaid refuses with the reason. */
 export function exactOffer(accepts: any, network?: string): any {
-  const exact = (Array.isArray(accepts) ? accepts : []).filter((a: any) => a?.scheme === "exact");
+  const exact = (Array.isArray(accepts) ? payableFirst(accepts) : []).filter((a: any) => a?.scheme === "exact");
   if (network) return exact.find((a: any) => a.network === network);
   return exact.find((a: any) => (NETWORKS as readonly string[]).includes(a.network)) ?? exact.find((a: any) => isTestNetwork(a.network)) ?? exact[0];
 }
@@ -265,6 +283,8 @@ export function costsLess(a: any, b: any): boolean {
 export function whyUnsignable(accepted: any): string | null {
   const network = String(accepted?.network ?? "");
   if (!network.startsWith("eip155:")) return whyNotTestNetwork(accepted);
+  const other = whyOtherMethod(accepted);
+  if (other) return other;
   const name = accepted?.extra?.name, version = accepted?.extra?.version;
   if (typeof name !== "string" || !name || typeof version !== "string" || !version) return NO_DOMAIN;
   const chain = network.slice("eip155:".length);

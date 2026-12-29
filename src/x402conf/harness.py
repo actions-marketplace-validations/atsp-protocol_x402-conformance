@@ -549,8 +549,8 @@ def _extra_problems(a: Json) -> list[str]:
         method = _transfer_method(extra)
         if method == "eip3009" and not (isinstance(extra.get("name"), str) and isinstance(extra.get("version"), str)):
             return ["EVM exact (eip3009) needs extra.name and extra.version, the token's EIP-712 domain"]
-        if method not in ("eip3009", "permit2", "erc7710"):
-            return [f"EVM exact extra.assetTransferMethod {method!r} is not eip3009, permit2 or erc7710"]
+        if method not in ("eip3009", "permit2", "erc7710", "transaction-proof"):
+            return [f"EVM exact extra.assetTransferMethod {method!r} is not eip3009, permit2, erc7710 or transaction-proof"]
     if net.startswith("solana:") or net in S.SOLANA_V1_NAMES:
         if not S.is_solana_pubkey(extra.get("feePayer")):
             return ["SVM exact needs extra.feePayer, a 32-byte base58 key"]

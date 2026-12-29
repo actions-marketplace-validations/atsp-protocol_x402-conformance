@@ -66,9 +66,11 @@ def missing(notes: str, have: list[dict[str, Any]]) -> list[str]:
 
 
 def known_and_not_here(faults: list[dict[str, Any]], have: list[dict[str, Any]]) -> list[str]:
-    """The false alarms of docs/known-faults.json that this file lacks: the two lists speak of the same ones."""
+    """The false alarms of docs/known-faults.json that this file lacks: the two lists speak of the same ones. This one names the
+    release that mended each: a fault whose mend no release carries yet comes in with that release, and is missed from then."""
     mine = {(e["task"], c) for e in have for c in e["checks"]}
-    return [f"{f['id']}: {f['task']}, {c}" for f in faults if f["kind"] == "false alarm" for c in f["where"]
+    return [f"{f['id']}: {f['task']}, {c}" for f in faults
+            if f["kind"] == "false alarm" and f.get("mended_in") for c in f["where"]
             if c in CATALOG and (f["task"], c) not in mine]
 
 
@@ -116,6 +118,13 @@ class File(unittest.TestCase):
                     self.assertRegex(out, rf"(?m)^\s*ok \d+ - .*{re.escape(want)}")
                 self.assertNotIn("skipped=", out)
 
+    def test_a_known_false_alarm_is_missed_from_the_release_that_mends_it(self) -> None:
+        fault = {"id": "K1", "kind": "false alarm", "task": "XC-1", "where": ["R1"]}
+        self.assertEqual(known_and_not_here([fault], []), [])
+        self.assertEqual(known_and_not_here([{**fault, "mended_in": "9.9.9"}], []), ["K1: XC-1, R1"])
+        there = [{"task": "XC-1", "checks": ["R1"]}]
+        self.assertEqual(known_and_not_here([{**fault, "mended_in": "9.9.9"}], there), [])
+
     def test_a_false_alarm_without_an_entry_is_red(self) -> None:
         notes, have = read("CHANGELOG.md"), entries()
         head = re.search(r"(?m)^## \d+\.\d+\.\d+ .*\n", notes)
@@ -125,7 +134,7 @@ class File(unittest.TestCase):
         self.assertEqual(missing(planted, have), [f"{release}: XC-9999 is a false alarm of the notes and has no entry"])
         gone = [e for e in have if e["checks"] != ["R31"]]
         self.assertTrue(any("XC-525" in m for m in missing(notes, gone)), missing(notes, gone))
-        one = {"id": "K99", "kind": "false alarm", "where": ["R9", "docs/FIXES.md"], "task": "XC-9999"}
+        one = {"id": "K99", "kind": "false alarm", "where": ["R9", "docs/FIXES.md"], "task": "XC-9999", "mended_in": release}
         self.assertEqual(known_and_not_here([one, {**one, "kind": "let pass"}], have), ["K99: XC-9999, R9"])
         moved = [{**e, "checks": ["R1"]} if e["checks"] == ["R31"] else e for e in have]
         self.assertTrue(any("the notes name R31" in m for m in missing(notes, moved)), missing(notes, moved))

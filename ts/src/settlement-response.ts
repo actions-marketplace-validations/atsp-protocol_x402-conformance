@@ -7,7 +7,7 @@ import { NETWORKS, type Double } from "./double.js";
 import { refuseRoute, routeInit, type Result, type RouteRequest } from "./probe.js";
 import { answered, noWord, saidNo } from "./no-word.js";
 import { fetchNoFollow, isRedirect, redirectDetail } from "./nofollow.js";
-import { encodePaymentSignatureHeader, signedExactPayload, whyNotPaid, type OperatorPermission } from "./signer.js";
+import { encodePaymentSignatureHeader, signedExactPayload, whyNotPaid, type OperatorPermission, payableFirst } from "./signer.js";
 
 export const R30 = "R30 the PAYMENT-RESPONSE is a well-formed SettlementResponse: success names a non-empty transaction and the offer's network, and a failed request reports no success";
 export interface SettlementResponseOptions extends OperatorPermission, RouteRequest {
@@ -41,7 +41,7 @@ export async function probeSettlementResponse(url: string, double: Double, opts:
   let required: any = null;
   try { required = ph ? decodePaymentRequiredHeader(ph) : null; } catch { required = null; }
   const want = opts.network ? [opts.network] : [...NETWORKS];
-  const accepted = required?.accepts?.find((a: any) => a.scheme === "exact" && want.includes(a.network));
+  const accepted = payableFirst(required?.accepts)?.find((a: any) => a.scheme === "exact" && want.includes(a.network));
   if (first?.status !== 402 || !accepted) return [res(false, "unsupported", { status: first?.status ?? null,
     error: "the route did not answer 402 with an exact offer on a gradable network" })];
   const notPaid = whyNotPaid(accepted, url, opts.operatorPermission);

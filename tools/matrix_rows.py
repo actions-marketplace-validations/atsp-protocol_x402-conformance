@@ -56,6 +56,7 @@ COMPAT = "docs/compat-matrix.json"
 PAGE_DIR = "docs/site/matrix"
 BADGES = "docs/site/badge"
 STALE_DAYS = 30
+BADGE_DAYS = 14   # a project hears of its result, and of its badge, on the day of the run at the earliest
 PIN = "matrix/queue/suite.json"
 PROGRAM_MONTHS = 6
 NOTICE_MONTHS = 5
@@ -365,6 +366,12 @@ def days(a: str, b: str) -> int:
     return (datetime.date.fromisoformat(b[:10]) - datetime.date.fromisoformat(a[:10])).days
 
 
+def is_release(version: object) -> bool:
+    """Whether a version is a release number. A commit, or a service's own name such as beta-2026-12-26, is held against no
+    release: the repository of the row may release another program."""
+    return re.match(r"v?\d+(\.\d+)+", str(version)) is not None
+
+
 def alignment(version: str, last_run: str | None, release: object, program_end: object = None) -> tuple[str, bool]:
     """Release alignment, and whether the row is stale. It is computed only from what is committed (the run date and
     the release check tools/matrix_freshness.py records), never from today's date, so the output is reproducible.
@@ -378,6 +385,9 @@ def alignment(version: str, last_run: str | None, release: object, program_end: 
     if program_end and checked > str(program_end) and last_run[:10] <= str(program_end):
         return f"stale (free run program ended {program_end})", True
     latest = release.get("latest")
+    if not is_release(version):
+        old = days(last_run, checked) > STALE_DAYS
+        return ("stale" if old else f"current ({version}, the project's own name for its version)"), old
     behind = bool(latest) and norm(latest) != norm(version)
     since = str(release.get("behind_since") or checked)
     if days(last_run, checked) > STALE_DAYS or (behind and days(since, checked) >= STALE_DAYS):
@@ -673,7 +683,7 @@ def view(rows: list[dict[str, object]], root: str) -> list[dict[str, object]]:
             "not_applicable": c.get("not_applicable"), "needs_self_hosted": c.get("needs_self_hosted"),  # type: ignore[union-attr]
             "na_reasons": got.get("na") or {}, "last_run": last,
             "tested_with": f"tested with {got.get('suite_tag')}" if tier else "not run yet",
-            "readme_badge": readme_flag(r.get("release"), bool(tier)),
+            "readme_badge": readme_flag(r.get("release"), bool(tier), last),
             "free_run": bool((r.get("consent") or {}).get("hook")),  # type: ignore[union-attr]
             "program_end": r.get("program_end"),
             "evidence": got.get("evidence"),
@@ -690,11 +700,15 @@ def view(rows: list[dict[str, object]], root: str) -> list[dict[str, object]]:
     return out
 
 
-def readme_flag(release: object, listed: bool = True) -> str:
-    """A row without a result has no badge to show, so none can be missing."""
+def readme_flag(release: object, listed: bool = True, last_run: str | None = None) -> str:
+    """A row without a result has no badge to show, so none can be missing; and none is missing yet when the README was read
+    less than BADGE_DAYS after the run that the badge stands for."""
     if not listed:
         return "none due yet"
     v = release.get("readme_badge") if isinstance(release, dict) else None
+    read = release.get("checked_at") if isinstance(release, dict) else None
+    if v is False and last_run and read and days(last_run, str(read)) < BADGE_DAYS:
+        return "none due yet"
     return "shown" if v is True else "missing (flagged)" if v is False else "not checked yet"
 
 

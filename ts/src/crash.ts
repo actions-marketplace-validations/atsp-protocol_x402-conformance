@@ -27,7 +27,7 @@ import { BASE_SEPOLIA, DEVNET, NETWORKS, type Double, type Network } from "./dou
 import { answered, EMPTY, handsOver, isLimit, noWord, saidNo } from "./no-word.js";
 import { refuseRoute, routeInit, tagMethod, type Result, type RouteRequest } from "./probe.js";
 import { userAgent, type Via } from "./report.js";
-import { encodePaymentSignatureHeader, type OperatorPermission, signedExactPayload, whyNotPaid } from "./signer.js";
+import { encodePaymentSignatureHeader, type OperatorPermission, signedExactPayload, whyNotPaid, payableFirst } from "./signer.js";
 
 export const R14 = "R14 a crash between a successful /settle and the response settles once, never asks the client " +
   "to pay again, and ends delivered once or refused with the payment surfaced";
@@ -242,7 +242,7 @@ async function probeCrashRun(url: string, double: Double, control: ServerControl
   catch { required = null; }
   let accepted: any;
   for (const n of want) {
-    accepted = required?.accepts?.find((a: any) => a.network === n && a.scheme === "exact");
+    accepted = payableFirst(required?.accepts)?.find((a: any) => a.network === n && a.scheme === "exact");
     if (accepted) break;
   }
   if (noWord(unpaid.status) && !(unpaid.status >= 300 && unpaid.status < 400)) {

@@ -22,7 +22,7 @@ import { type Result, type Status, whyRouteRefused } from "./probe.js";
 import { type FreeAddress, freeWayIn } from "./free-way-in.js";
 import { answered, noWord, NO_WORD, saidNo } from "./no-word.js";
 import { fetchNoFollow, isRedirect, redirectDetail } from "./nofollow.js";
-import { atomicUnits, costsLess, encodePaymentSignatureHeader, exactOffer, facilitatorCallsSince, NO_AMOUNT, type OperatorPermission, priceIsNoNumber, REFUSED, refusedBeforeFacilitator, signedExactPayload, TEST_CHAINS, whyNotPaid } from "./signer.js";
+import { atomicUnits, costsLess, encodePaymentSignatureHeader, exactOffer, facilitatorCallsSince, NO_AMOUNT, type OperatorPermission, priceIsNoNumber, REFUSED, refusedBeforeFacilitator, signedExactPayload, TEST_CHAINS, whyNotPaid, payableFirst } from "./signer.js";
 export interface BindingOptions extends OperatorPermission {
   /** The seller's word: a purchase opens the whole path here, whatever the query and the method. R11i does not apply then. */
   signInOpensThePath?: boolean;
@@ -75,7 +75,7 @@ async function challenge(url: string, network?: string | ((network: string) => b
   const h = r.headers["payment-required"];
   let pr: any = null;
   try { pr = h ? decodePaymentRequiredHeader(h) : null; } catch { pr = null; }
-  const accepted = typeof network === "function" ? pr?.accepts?.find((a: any) => a.scheme === "exact" && network(String(a.network)))
+  const accepted = typeof network === "function" ? payableFirst(pr?.accepts)?.find((a: any) => a.scheme === "exact" && network(String(a.network)))
     : exactOffer(pr?.accepts, network);
   return { status: r.status, required: pr, accepted, location: r.headers.location ?? null };
 }
