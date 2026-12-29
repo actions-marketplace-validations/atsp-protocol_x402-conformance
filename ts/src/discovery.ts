@@ -11,13 +11,20 @@
 //       PaymentRequired in x402.payment.required whose accepts equal the PAYMENT-REQUIRED offers of the HTTP route
 //       (specs/transports-v2/a2a.md). No payment is sent.
 import { decodePaymentRequiredHeader } from "@x402/core/http";
-import type { Result } from "./probe.js";
+import { type Result, whyRouteRefused } from "./probe.js";
+import type { OperatorPermission } from "./signer.js";
 
+import { answered, noWord, NO_WORD } from "./no-word.js";
+import { fetchNoFollow, isRedirect, redirectDetail } from "./nofollow.js";
+import { trimTrailing } from "./upstream.js";
 export const D1 = "D1 /discovery/resources and /discovery/search answer in the V2 section 8 shapes, with complete "
   + "items, and honour limit and the network filter";
 export const G1 = "G1 an A2A payment-required task carries the same requirements as the HTTP 402 it mirrors";
 
-export interface DiscoveryOptions { timeoutMs?: number; query?: string }
+export interface DiscoveryOptions extends OperatorPermission {
+  timeoutMs?: number;
+  query?: string;
+}
 
 const isObj = (v: unknown): v is Record<string, any> => !!v && typeof v === "object" && !Array.isArray(v);
 const REQ = ["scheme", "network", "amount", "asset", "payTo"] as const;
@@ -49,28 +56,35 @@ export function itemProblems(it: unknown, where: string): string[] {
 
 async function getJson(url: string, timeoutMs: number) {
   try {
-    const r = await fetch(url, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(timeoutMs) });
+    const r = await fetchNoFollow(url, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(timeoutMs) });
     const text = await r.text();
     let body: unknown = undefined;
     try { body = JSON.parse(text); } catch { body = undefined; }
-    return { status: r.status, body, text: text.slice(0, 200) };
+    return { status: r.status, body, text: text.slice(0, 200), location: r.headers.get("location") };
   } catch (e) {
-    return { status: 0, body: undefined, text: String(e).slice(0, 200) };
+    return { status: 0, body: undefined, text: String(e).slice(0, 200), location: null };
   }
 }
 
 /** Runs D1 against a facilitator's discovery API. GET only. */
 export async function checkDiscovery(facilitatorUrl: string, opts: DiscoveryOptions = {}): Promise<Result[]> {
   const t = opts.timeoutMs ?? 15_000;
-  const base = facilitatorUrl.replace(/\/+$/, "");
+  const base = trimTrailing(facilitatorUrl, "/");
   const limit = 2;
   const list = await getJson(`${base}/discovery/resources?limit=${limit}`, t);
   const search = await getJson(`${base}/discovery/search?query=${encodeURIComponent(opts.query ?? "weather")}&limit=${limit}`, t);
   // Not served: a 4xx or 501. A 5xx is a broken endpoint, not an absent one.
   const absent = (st: number) => (st >= 400 && st < 500) || st === 501;
   if (absent(list.status) && absent(search.status)) {
+    // XC-497: the service's own answers show that it serves none, and they are optional: the check does not apply to it
+    return [{ check: D1, pass: false, status: "not_applicable", detail: { resources_status: list.status,
+      search_status: search.status, reason: "the facilitator serves no discovery endpoints; they are optional" } }];
+  }
+  // A 3xx is not followed (XC-156): the endpoint that redirected could not be graded, and that is not a failure.
+  const moved = [list, search].find((x) => isRedirect(x.status));
+  if (moved) {
     return [{ check: D1, pass: false, status: "unsupported", detail: { resources_status: list.status,
-      search_status: search.status, note: "the facilitator serves no discovery endpoints; they are optional" } }];
+      search_status: search.status, ...redirectDetail(moved.status, moved.location) } }];
   }
   const errors: string[] = [];
   const detail: Record<string, unknown> = { resources_status: list.status, search_status: search.status };
@@ -133,28 +147,38 @@ export interface A2aTarget {
   text?: string;
 }
 
-/** Runs G1: one unpaid message/send and one unpaid GET. No payment is sent. */
+/** Runs G1: one unpaid message/send and one unpaid GET. No payment is sent. message/send is a POST: to an agent off
+ * loopback it goes only with the operator's written permission (opts.operatorPermission, owner rule 2); without it G1
+ * is unsupported and nothing is sent, not even the GET. */
 export async function checkA2aMirrorsHttp(target: A2aTarget, opts: DiscoveryOptions = {}): Promise<Result[]> {
   const t = opts.timeoutMs ?? 15_000;
-  const http = await fetch(target.httpUrl, { signal: AbortSignal.timeout(t) }).catch(() => null);
+  const refused = whyRouteRefused(target.a2aUrl, "POST", opts.operatorPermission);
+  if (refused) return [{ check: G1, pass: false, status: "unsupported", detail: { method: "POST", reason: refused } }];
+  const http = await fetchNoFollow(target.httpUrl, { signal: AbortSignal.timeout(t) }).catch(() => null);
   let required: any = null;
   try { const h = http?.headers.get("payment-required"); required = h ? decodePaymentRequiredHeader(h) : null; }
   catch { required = null; }
   if (http?.status !== 402 || !Array.isArray(required?.accepts)) {
     return [{ check: G1, pass: false, status: "unsupported", detail: { http_status: http?.status ?? 0,
-      error: "the HTTP route did not answer 402 with a PAYMENT-REQUIRED header to compare against" } }];
+      error: "the HTTP route did not answer 402 with a PAYMENT-REQUIRED header to compare against",
+      ...(isRedirect(http?.status) ? redirectDetail(http!.status, http!.headers.get("location")) : {}) } }];
   }
   let answer: any = null, status = 0;
   try {
-    const r = await fetch(target.a2aUrl, { method: "POST", headers: { "content-type": "application/json" },
+    const r = await fetchNoFollow(target.a2aUrl, { method: "POST", headers: { "content-type": "application/json" },
       signal: AbortSignal.timeout(t), body: JSON.stringify({ jsonrpc: "2.0", id: "x402-conformance-g1",
         method: "message/send", params: { message: { kind: "message", role: "user", messageId: `g1-${Date.now()}`,
           parts: [{ kind: "text", text: target.text ?? "run the paid skill" }] } } }) });
     status = r.status;
     answer = await r.json().catch(() => null);
   } catch (e) { answer = { transport_error: String(e).slice(0, 200) }; }
-  const errors: string[] = [];
   const task = answer?.result;
+  // a task that came is judged whatever the status; without one an error, a limit or silence is no answer of the agent's
+  if (!isObj(task) && noWord(status)) {
+    return [{ check: G1, pass: false, status: "unsupported", detail: { http_status: 402, a2a_status: status,
+      reason: `message/send to the agent got no word: ${answered(status)}, and no task. ${NO_WORD}` } }];
+  }
+  const errors: string[] = [];
   const meta = task?.status?.message?.metadata;
   const pr = meta?.["x402.payment.required"];
   if (answer?.error) errors.push(`message/send answered a JSON-RPC error (${JSON.stringify(answer.error).slice(0, 120)})`);

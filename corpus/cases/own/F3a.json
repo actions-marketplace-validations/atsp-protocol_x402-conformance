@@ -1,0 +1,38 @@
+{
+ "schema": "x402-conformance.case/1",
+ "source": "own faulty build",
+ "via": "corpus-build",
+ "kind": "self-test",
+ "target": "loopback",
+ "expected": "The refusal of that second settlement says why: a reason that tells \"this has settled already\" from \"this was never good\"",
+ "fix": "docs/FIXES.md#f3a",
+ "failed_ids": [
+  "F3a"
+ ],
+ "regression": {
+  "control": "py:tests.test_offline.Offline.test_reference_passes_all",
+  "faulty": "fault:dup_same_reason",
+  "expect_failed": [
+   "F3a"
+  ]
+ },
+ "tool_version": "2.2.0",
+ "stack": {
+  "language": "python"
+ },
+ "results": [
+  {
+   "id": "F3a",
+   "check": "The refusal of that second settlement says why: a reason that tells \"this has settled already\" from \"this was never good\"",
+   "status": "fail",
+   "severity": "warning",
+   "detail": {
+    "reason": "invalid_payload",
+    "never_valid_reason": "invalid_payload",
+    "problems": [
+     "the reason is the one a payment that was never valid gets: a seller cannot tell them apart"
+    ]
+   }
+  }
+ ]
+}

@@ -7,12 +7,17 @@
 //        signed payment returns the settled result (the content or a settlement reference naming that transaction)
 //        with no second charge
 import http from "node:http";
-import { decodePaymentRequiredHeader, decodePaymentResponseHeader, encodePaymentSignatureHeader } from "@x402/core/http";
+import https from "node:https";
+import { decodePaymentRequiredHeader, decodePaymentResponseHeader } from "@x402/core/http";
 import type { Double } from "./double.js";
-import type { Result } from "./probe.js";
-import { freshPayload, newPaymentId, PAYMENT_IDENTIFIER } from "./retry.js";
+import { refuseRoute, routeInit, tagMethod, type Result, type RouteRequest } from "./probe.js";
+import { noteRequest } from "./request-lines.js";
+import { freshPayload, newPaymentId, withPaymentId } from "./retry.js";
 
-export interface AbortOptions {
+import { answered, EMPTY, handsOver, noWord, NO_WORD } from "./no-word.js";
+import { fetchNoFollow, isRedirect, redirectDetail } from "./nofollow.js";
+import { encodePaymentSignatureHeader, exactOffer, facilitatorCallsSince, type OperatorPermission, REFUSED, refusedBeforeFacilitator, whyNotPaid } from "./signer.js";
+export interface AbortOptions extends OperatorPermission, RouteRequest {
   /** Pay on this network when the route offers several. */
   network?: string;
   /** How long the double holds /settle after the client has gone (default 1500 ms). */
@@ -29,40 +34,47 @@ const sleep = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 const settleCalls = (double: Double) => double.calls.filter((c) => c.path === "/settle").length;
 
 /** Sends the paid request and destroys the connection as soon as the double has received a new /settle call. */
-function payAndDisconnect(url: string, sig: string, double: Double, waitMs: number):
-    Promise<{ disconnected: boolean; status: number | null }> {
+export function payAndDisconnect(url: string, sig: string, double: Double, waitMs: number, rr?: RouteRequest):
+    Promise<{ disconnected: boolean; status: number | null; cut?: true }> {
   const before = settleCalls(double);
   return new Promise((done) => {
     let finished = false;
-    const finish = (v: { disconnected: boolean; status: number | null }) => {
+    const finish = (v: { disconnected: boolean; status: number | null; cut?: true }) => {
       if (finished) return;
       finished = true;
       clearInterval(timer);
       done(v);
     };
-    const rq = http.request(url, { method: "GET", headers: { "PAYMENT-SIGNATURE": sig } }, (rs) => {
+    const init = routeInit(rr, { "PAYMENT-SIGNATURE": sig });
+    const line = noteRequest(init.method ?? "GET", url, Object.entries(init.headers as Record<string, string>), Buffer.byteLength(String(init.body ?? "")));
+    const rq = (new URL(url).protocol === "https:" ? https.request : http.request)(url, { method: init.method, headers: init.headers }, (rs) => {
       rs.resume();
+      line.answered(rs.statusCode ?? null);
       // The server answered before its /settle was seen: there was nothing in flight to abort.
       finish({ disconnected: false, status: rs.statusCode ?? null });
     });
-    rq.on("error", () => finish({ disconnected: true, status: null }));
+    rq.on("error", () => { line.failed("gone before the answer");
+      // the other side ended it, and no /settle was seen: that is no disconnect of ours
+      finish({ disconnected: true, status: null, ...(settleCalls(double) > before ? {} : { cut: true as const }) }); });
     const end = Date.now() + waitMs;
     const timer = setInterval(() => {
       if (settleCalls(double) > before) {
+        line.failed("gone before the answer");
         rq.destroy();
         finish({ disconnected: true, status: null });
       } else if (Date.now() > end) {
+        line.failed("no answer in time");
         rq.destroy();
         finish({ disconnected: false, status: null });
       }
     }, 5);
-    rq.end();
+    rq.end(init.body);
   });
 }
 
-async function resend(url: string, sig: string) {
+async function resend(url: string, sig: string, rr?: RouteRequest) {
   try {
-    const r = await fetch(url, { headers: { "PAYMENT-SIGNATURE": sig }, signal: AbortSignal.timeout(15_000) });
+    const r = await fetchNoFollow(url, { ...routeInit(rr, { "PAYMENT-SIGNATURE": sig }), signal: AbortSignal.timeout(15_000) });
     const body = await r.text();
     let ref: string | null = null;
     const pr = r.headers.get("payment-response");
@@ -74,30 +86,44 @@ async function resend(url: string, sig: string) {
 }
 
 export async function probeAbort(url: string, double: Double, opts: AbortOptions = {}): Promise<Result[]> {
+  refuseRoute(url, opts);   // a body with GET, or another method off loopback without permission: before anything is sent
+  return tagMethod(await probeAbortRun(url, double, opts), opts);
+}
+
+async function probeAbortRun(url: string, double: Double, opts: AbortOptions): Promise<Result[]> {
   const delay = opts.settleDelayMs ?? 1500;
-  const r = await fetch(url, { signal: AbortSignal.timeout(15_000) }).catch(() => null);
+  const r = await fetchNoFollow(url, { ...routeInit(opts), signal: AbortSignal.timeout(15_000) }).catch(() => null);
   const h = r?.headers.get("payment-required");
   let required: any = null;
   try { required = h ? decodePaymentRequiredHeader(h) : null; } catch { required = null; }
-  const accepted = required?.accepts?.find((a: any) => a.scheme === "exact" && (!opts.network || a.network === opts.network));
+  const accepted = exactOffer(required?.accepts, opts.network);
+  if (r && isRedirect(r.status)) {
+    // A 3xx is not followed (XC-156): nothing was graded, and the redirect is not a failure in itself.
+    return [{ check: CHECK, pass: false, status: "unsupported", detail: { status: r.status, network: opts.network ?? null,
+      ...redirectDetail(r.status, r.headers.get("location")) } }];
+  }
   if (r?.status !== 402 || !accepted) {
-    return [res(false, { status: r?.status ?? null, network: opts.network ?? null,
-      error: "the route did not answer 402 with an exact offer the probe can pay" })];
+    return [{ check: CHECK, pass: false, status: "unsupported", detail: { status: r?.status ?? null, network: opts.network ?? null,
+      reason: "the route did not answer 402 with an exact offer the probe can pay" } }];   // R0 says what is wrong with the route
+  }
+  // XC-157: an offer the signer may not use, or a host off loopback without the operator's permission: nothing is sent.
+  const notPaid = whyNotPaid(accepted, url, opts.operatorPermission);
+  if (notPaid) {
+    return [{ check: CHECK, pass: false, status: "unsupported", detail: { network: accepted.network, reason: notPaid } }];
   }
   // The same signed payment is resent, so the payment-identifier id, when the route declares it, rides along.
   const id = newPaymentId();
-  const extensions = required.extensions?.[PAYMENT_IDENTIFIER]
-    ? { ...required.extensions, [PAYMENT_IDENTIFIER]: { ...required.extensions[PAYMENT_IDENTIFIER], info: { required: false, id } } }
-    : required.extensions;
+  const extensions = withPaymentId(required, id);
   const sig = encodePaymentSignatureHeader({ x402Version: 2, resource: required.resource, accepted,
     payload: freshPayload(accepted), ...(extensions ? { extensions } : {}) } as any);
 
   double.mode = "reference";
   double.settleDelayMs = delay;
   const before = { successes: double.successes.length, answers: double.settleAnswers };
-  let aborted: { disconnected: boolean; status: number | null };
+  const callsBefore = double.calls.length;
+  let aborted: { disconnected: boolean; status: number | null; cut?: true };
   try {
-    aborted = await payAndDisconnect(url, sig, double, opts.settleStartMs ?? 10_000);
+    aborted = await payAndDisconnect(url, sig, double, opts.settleStartMs ?? 10_000, opts);
     // Let the in-flight /settle answer and the server's after-settle work run before looking.
     if (aborted.disconnected) {
       const end = Date.now() + delay + 3000;
@@ -107,19 +133,38 @@ export async function probeAbort(url: string, double: Double, opts: AbortOptions
   } finally {
     double.settleDelayMs = 0;
   }
+  // XC-157: the paid request is R23's control; refused before any facilitator call, there was never a settlement in
+  // flight to abort, so R23 is not graded.
+  if (!aborted.disconnected
+      && refusedBeforeFacilitator(served(aborted.status ?? 0), facilitatorCallsSince(double.calls, callsBefore))) {
+    return [{ check: CHECK, pass: false, status: "unsupported",
+      detail: { network: accepted.network, first_status: aborted.status, reason: REFUSED } }];
+  }
   if (!aborted.disconnected) {
     return [res(false, { network: accepted.network, first_status: aborted.status,
       error: aborted.status === null ? "the server never called /settle for a well-formed payment"
         : "the server answered before /settle was called, so there was no settlement in flight to abort" })];
+  }
+  if (aborted.cut && double.calls.slice(callsBefore).every((c) => c.path !== "/settle")) {
+    return [{ check: CHECK, pass: false, status: "unsupported", detail: { network: accepted.network, first_status: null,
+      reason: "the connection ended before /settle was called, and not by us: there was no settlement in flight, so nothing was tried" } }];
   }
   const firstTx = double.successes.slice(before.successes)[0] ?? null;
   const settledOnAbort = double.successes.length - before.successes;
   if (settledOnAbort === 0) {
     return [res(true, { network: accepted.network, settled_on_abort: 0, successful_settles: 0 })];
   }
-  const retry = await resend(url, sig);
+  const retry = await resend(url, sig, opts);
   const charges = double.successes.length - before.successes;
+  if (charges === 1 && served(retry.status) && !handsOver(retry.status, retry.body, !!retry.ref)) {
+    return [{ check: CHECK, pass: false, status: "unsupported", detail: { network: accepted.network, settled_on_abort: settledOnAbort, first_transaction: firstTx,
+      resend: { status: retry.status, settlement_ref: retry.ref }, successful_settles: charges, reason: EMPTY } }];
+  }
   const result = served(retry.status) || (!!firstTx && (retry.ref === firstTx || retry.body.includes(firstTx)));
+  if (charges === 1 && !result && noWord(retry.status, { paidAddress: true })) {   // the question of R20b: neither the result nor a refusal
+    return [{ check: CHECK, pass: false, status: "unsupported", detail: { network: accepted.network, settled_on_abort: settledOnAbort, first_transaction: firstTx,
+      resend: { status: retry.status, settlement_ref: retry.ref }, successful_settles: charges, reason: `the payment sent again got no more than this: ${answered(retry.status)}. ${NO_WORD}` } }];
+  }
   return [res(charges === 1 && result, {
     network: accepted.network, settled_on_abort: settledOnAbort, first_transaction: firstTx,
     resend: { status: retry.status, settlement_ref: retry.ref }, successful_settles: charges,

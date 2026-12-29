@@ -1,3 +1,4 @@
+# Older route, still supported: see GET-LISTED.md
 # The notify hook for the x402-conformance free program (two tiers). Save it in your own repository as
 # .github/workflows/x402-conformance-notify.yml. It runs on each published release, only then, not on every commit.
 #
@@ -10,13 +11,23 @@
 #   signs an attestation (GitHub artifact attestations) and the notify job submits it; the queue verifies it and
 #   never reruns it. Edit the start command and routes to match your server.
 #
-# For six months from your consent both are free (tier-1 reruns, tier-2 verification and listing). After that your
-# row stays listed with its last result, marked stale. Running the suite yourself with the Action stays free and
-# unlimited. Full tier-1 results go to you privately first.
+# Both are free. The tier-1 reruns end six months after your consent, unless you ask for them again on your row's issue.
+# Verifying and listing your own signed run (tier 2) has no end date, and your row stays listed. Running the suite
+# yourself with the Action stays free and unlimited. Full tier-1 results go to you privately first.
 #
 # Set your slug and your row's issue number below, and add a secret X402_CONFORMANCE_TOKEN: a token of your row's
-# contact account that can comment on public issues (a classic token with public_repo scope). Only your row's
-# contact or the issue's author can ask for a run.
+# contact account, or of the account that opened the row's issue. Nobody else can ask for a run. The notify job makes
+# one kind of call with it: it writes a comment on your row's issue in atsp-protocol/x402-conformance.
+#
+# Which token: the narrowest right for that call is a fine-grained token with "Issues: Read and write" on that one
+# repository. GitHub gives it only to members of atsp-protocol, because a fine-grained token can't write to a public
+# repository of somebody else, and the GITHUB_TOKEN of your own workflow can't either. From outside it takes a classic
+# token with the scope public_repo and no other. That token can write to every public repository its account can write
+# to, code included; it can't read or write a private one. To give less, choose one of these:
+#   - an account of its own, with no repositories and no organizations, as your row's contact: its token can comment on
+#     public issues, and there is no code it can change;
+#   - no token: leave the notify job out, and post its line on your row's issue by hand.
+# Give the token an end date, and keep it in the secret and nowhere else.
 name: x402-conformance-notify
 on:
   release:
@@ -36,7 +47,7 @@ jobs:
       attestations: write
     steps:
       - uses: actions/checkout@v4
-      - uses: atsp-protocol/x402-conformance@v1
+      - uses: atsp-protocol/x402-conformance@v2
         with:
           resource-url: http://127.0.0.1:4020/paid
           start: PORT=4020 npm start

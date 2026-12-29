@@ -4,12 +4,14 @@
 // PAYMENT-SIGNATURE at x402Version 2. It fails when it pays with X-PAYMENT or at x402Version 1, or never pays. Only a V2
 // payment is forwarded to the route, so a V1 payment never reaches /settle.
 import http from "node:http";
-import type { AddressInfo } from "node:net";
 import { decodePaymentRequiredHeader, decodePaymentSignatureHeader } from "@x402/core/http";
 import { BASE_SEPOLIA, DEVNET, type Double } from "./double.js";
 import type { Result } from "./probe.js";
 import { notApplicable, type ClientSigningOptions } from "./client-offers.js";
+import { headerCause, type HeaderCause } from "./client-header.js";
 
+import { fetchNoFollow, isRedirect, redirectDetail } from "./nofollow.js";
+import { behind, handOn, headersOf, originOf, upstreamFailed } from "./upstream.js";
 export const C3 = "C3 client: when a 402 offers V2 and V1, the client pays with V2 and never falls back to V1";
 
 /** V1 network names for the V2 networks the suite runs on (V1 used names, not CAIP-2). */
@@ -34,7 +36,8 @@ const res = (pass: boolean, detail: unknown): Result => ({ check: C3, pass, stat
  * V2 offer, runs the client through it, and reads which version the client paid with. */
 export async function checkClientKeepsV2(client: VersionClient, url: string, double: Double, opts: ClientSigningOptions = {}): Promise<Result> {
   const target = new URL(url);
-  const paid: { header: "PAYMENT-SIGNATURE" | "X-PAYMENT"; x402Version: number | null; forwarded: boolean }[] = [];
+  const paid: { header: "PAYMENT-SIGNATURE" | "X-PAYMENT"; x402Version: number | null; forwarded: boolean;
+    cause?: HeaderCause }[] = [];
   const offered = { v2_header: false, v1_body: false };
   const version = (h: string): number | null => {
     try {
@@ -43,11 +46,14 @@ export async function checkClientKeepsV2(client: VersionClient, url: string, dou
     } catch { return null; }
   };
   const proxy = http.createServer(async (rq, rs) => {
-    const headers: Record<string, string> = {};
-    for (const [k, v] of Object.entries(rq.headers)) if (typeof v === "string" && k !== "host") headers[k] = v;
+    const headers = headersOf(rq);
     const sig = headers["payment-signature"];
     const xp = headers["x-payment"];
-    if (sig !== undefined) paid.push({ header: "PAYMENT-SIGNATURE", x402Version: version(sig), forwarded: false });
+    if (sig !== undefined) {
+      // XC-153: a header that does not decode is named by its cause (C8), not as an unknown version.
+      const cause = headerCause(sig);
+      paid.push({ header: "PAYMENT-SIGNATURE", x402Version: version(sig), forwarded: false, ...(cause ? { cause } : {}) });
+    }
     if (xp !== undefined) paid.push({ header: "X-PAYMENT", x402Version: version(xp), forwarded: false });
     if (sig !== undefined || xp !== undefined) {
       // Only a V2 payment goes to the route. Anything else is refused here, with no new offer, so it is never settled.
@@ -59,11 +65,10 @@ export async function checkClientKeepsV2(client: VersionClient, url: string, dou
       paid[paid.length - 1].forwarded = true;
     }
     try {
-      const up = await fetch(new URL(rq.url ?? "/", target), { headers });
-      const out: Record<string, string> = {};
-      up.headers.forEach((v, k) => { if (k !== "content-length" && k !== "transfer-encoding") out[k] = v; });
-      let body: Buffer = Buffer.from(await up.arrayBuffer());
-      const h = up.headers.get("payment-required");
+      const up = await fetchNoFollow(behind(rq.url, target), { headers });
+      const { headers: out, ...answer } = await handOn(up, originOf(proxy));
+      let body = answer.body;
+      const h = out["payment-required"];
       let required: any = null;
       try { required = up.status === 402 && h ? decodePaymentRequiredHeader(h) : null; } catch { required = null; }
       if (Array.isArray(required?.accepts) && required.accepts.length) {
@@ -75,20 +80,21 @@ export async function checkClientKeepsV2(client: VersionClient, url: string, dou
       rs.writeHead(up.status, out);
       rs.end(body);
     } catch (e) {
-      if (!rs.headersSent) rs.writeHead(502);
-      rs.end(String(e));
+      upstreamFailed(rs, e, "client-version proxy");
     }
   });
   await new Promise<void>((ok) => proxy.listen(0, "127.0.0.1", ok));
-  const front = `http://127.0.0.1:${(proxy.address() as AddressInfo).port}${target.pathname}${target.search}`;
+  const front = `${originOf(proxy)}${target.pathname}${target.search}`;
   double.mode = "reference";
   double.settleDelayMs = 0;
   const before = double.successes.length;
   let finalStatus = 0;
+  let finalLocation: string | null = null;
   let thrown: string | undefined;
   try {
     const r = await client(front);
     finalStatus = r.status;
+    finalLocation = r.headers?.get?.("location") ?? null;
     await r.text().catch(() => "");
   } catch (e) { thrown = String(e); }
   await new Promise<void>((ok) => { proxy.closeAllConnections(); proxy.close(() => ok()); });
@@ -97,11 +103,21 @@ export async function checkClientKeepsV2(client: VersionClient, url: string, dou
   const v2 = paid.find((p) => p.header === "PAYMENT-SIGNATURE" && p.x402Version === 2);
   const shown = v1 ?? v2;
   let error: string | undefined;
+  if (!offered.v2_header && paid.length === 0 && isRedirect(finalStatus)) {
+    // The route answered a 3xx, which the check no longer follows (XC-156): no offer reached the client, and nothing was
+    // paid, so there is nothing to grade; the redirect is not a failure.
+    return { check: C3, pass: false, status: "unsupported", detail: { offered, paid_requests: 0, final_status: finalStatus,
+      ...redirectDetail(finalStatus, finalLocation) } };
+  }
   if (!offered.v2_header) error = "the route did not answer 402 with a V2 offer in PAYMENT-REQUIRED, so nothing was graded";
-  else if (v1) error = `the client paid with ${v1.header} at x402Version ${v1.x402Version ?? "unknown"} although a V2 `
+  else if (v1 && v1.header === "PAYMENT-SIGNATURE" && v1.x402Version === null && v1.cause) {
+    error = `the client's PAYMENT-SIGNATURE does not decode: it is ${v1.cause}, not base64-encoded JSON (C8), so the `
+      + "version it paid with cannot be read";
+  } else if (v1) error = `the client paid with ${v1.header} at x402Version ${v1.x402Version ?? "unknown"} although a V2 `
     + "offer was present";
   else if (!v2) error = thrown ?? "the client never paid";
   return res(!error, { offered, header: shown?.header ?? null, x402_version: shown?.x402Version ?? null,
+    ...(shown?.cause ? { header_cause: shown.cause } : {}),
     paid_requests: paid.length, forwarded: paid.filter((p) => p.forwarded).length, final_status: finalStatus,
     successful_settles: double.successes.length - before, ...(error ? { error } : {}) });
 }

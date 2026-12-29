@@ -1,0 +1,34 @@
+// The hosted MCP surface (XC-274) on Cloudflare Containers, behind a minimal Worker. The owner deploys it from his
+// own shell (see ../DEPLOY.md); no token lives in any file. Built from the image ts/docker/Dockerfile.http (#379).
+// NOT RUN from a seat: Containers needs local Docker and a Workers Paid plan at deploy time.
+// image_build_context is the repository root: the Dockerfile copies ts/ and docs/ from there (wrangler's default
+// context is the Dockerfile's own folder, read from wrangler 4.176.0's config schema).
+{
+  "name": "x402conf-mcp",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // The suite version in every edge-cache key (XC-290); tests/test_edge_cache.py holds it equal to ts/mcp/package.json.
+  // MCP_BASE and RANGE_BASE build the discovery files (XC-277); the same test holds them equal to ../hosts.json.
+  "vars": { "SUITE_VERSION": "2.2.1", "MCP_BASE": "https://mcp.x402conformance.dev",
+    "RANGE_BASE": "https://range.x402conformance.dev",
+    // the monitor's receiver (XC-401): its two limits. It stays off until the owner sets MONITOR_RECEIVER (DEPLOY.md)
+    "MONITOR_REPORTS_PER_MINUTE": "60", "MONITOR_NEW_IDS_PER_DAY": "500" },
+  // the custom domain (hosts.json mcp_base); workers.dev stays as a fallback
+  "routes": [{ "pattern": "mcp.x402conformance.dev", "custom_domain": true }],
+  "containers": [{ "class_name": "McpContainer", "image": "../../../ts/docker/Dockerfile.http",
+    "image_build_context": "../../..",
+    // as many as src/front.mjs spreads a surge over (POOL); an idle container stops and costs nothing (XC-313)
+    "max_instances": 10 }],
+  "durable_objects": { "bindings": [{ "name": "MCP", "class_name": "McpContainer" },
+    // the usage counters (XC-315); the Range Worker binds the same class, so this Worker is deployed first
+    { "name": "STATS", "class_name": "UsageStats" },
+    // one admission for all containers (XC-357), used once the secret COORDINATOR_SECRET is set (DEPLOY.md)
+    { "name": "COORDINATOR", "class_name": "RunCoordinator" },
+    // the counts a seller's payment monitor sends (XC-401)
+    { "name": "MONITOR", "class_name": "MonitorCounts" }] },
+  "exports": { "McpContainer": { "type": "durable-object", "storage": "sqlite" },
+    "UsageStats": { "type": "durable-object", "storage": "sqlite" },
+    "RunCoordinator": { "type": "durable-object", "storage": "sqlite" },
+    "MonitorCounts": { "type": "durable-object", "storage": "sqlite" } }
+}

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "x402-conformance"
-version = "1.6.0"
+version = "2.2.1"
 description = "Experimental conformance and safety checks for x402 facilitators and resource servers: GET /supported checks, 402 answer checks and fault injection"
 readme = "README.md"
 license = { text = "Apache-2.0" }
@@ -36,6 +36,8 @@ classifiers = [
 
 [project.urls]
 Homepage = "https://atsp-protocol.github.io/x402-conformance/"
+Matrix = "https://atsp-protocol.github.io/x402-conformance/matrix/"
+"Get listed" = "https://atsp-protocol.github.io/x402-conformance/get-listed/"
 Repository = "https://github.com/atsp-protocol/x402-conformance"
 Documentation = "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/SPEC.md"
 Changelog = "https://github.com/atsp-protocol/x402-conformance/blob/main/CHANGELOG.md"
@@ -55,7 +57,7 @@ pytest = ["pytest>=7"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-x402conf = ["py.typed", "fixtures/*.json", "devnet/node/*.mjs", "devnet/node/package.json", "devnet/node/package-lock.json"]
+x402conf = ["py.typed", "source_commit.txt", "fixtures/*.json", "devnet/node/*.mjs", "devnet/node/package.json", "devnet/node/package-lock.json"]
 
 [tool.ruff]
 line-length = 128

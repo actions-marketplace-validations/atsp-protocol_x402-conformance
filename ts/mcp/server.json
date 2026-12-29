@@ -2,30 +2,45 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.atsp-protocol/x402-conformance",
   "title": "x402 Conformance",
-  "description": "x402 payment safety checks: validate a 402 answer, prove a server never serves before settlement.",
+  "description": "x402 conformance: validate a 402 answer, prove a server never serves before settlement.",
   "repository": {
     "url": "https://github.com/atsp-protocol/x402-conformance",
     "source": "github",
     "subfolder": "ts/mcp"
   },
-  "websiteUrl": "https://github.com/atsp-protocol/x402-conformance/blob/main/docs/USING.md",
-  "version": "1.6.0",
+  "icons": [
+    {
+      "src": "https://atsp-protocol.github.io/x402-conformance/og.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "1280x640"
+      ]
+    }
+  ],
+  "websiteUrl": "https://atsp-protocol.github.io/x402-conformance/",
+  "version": "2.2.1",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "x402-conformance-mcp",
-      "version": "1.6.0",
+      "version": "2.2.1",
       "transport": {
         "type": "stdio"
       }
     },
     {
       "registryType": "oci",
-      "identifier": "ghcr.io/atsp-protocol/x402-conformance:1.6.0",
+      "identifier": "ghcr.io/atsp-protocol/x402-conformance:2.2.1",
       "transport": {
         "type": "stdio"
       }
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.x402conformance.dev/mcp"
     }
   ]
 }

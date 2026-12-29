@@ -1,0 +1,51 @@
+{
+ "schema": "x402-conformance.matrix-row/1",
+ "slug": "a2a-live-node",
+ "project": "a2a-live-node",
+ "type": "merchant-paid-api",
+ "repo": "https://github.com/khoap1220-hue/a2a-live-node",
+ "site": "https://a2a-live-node.khoap1220.workers.dev",
+ "languages": [
+  "Python",
+  "JavaScript"
+ ],
+ "chains": [
+  "Base"
+ ],
+ "networks": [
+  "eip155:84532"
+ ],
+ "environments": [
+  "testnet"
+ ],
+ "testnet_endpoint": "https://a2a-live-node.khoap1220.workers.dev/x402/testnet/audit",
+ "version": "1.8.0",
+ "contact": "@khoap1220-hue",
+ "consent": {
+  "listing": true,
+  "data_license": true,
+  "testnet_only": true,
+  "badge": true,
+  "hook": false,
+  "unpaid_head": false,
+  "maintainer_run": true
+ },
+ "maintainer": {
+  "kind": "live",
+  "endpoint": "https://a2a-live-node.khoap1220.workers.dev/x402/testnet/audit",
+  "testnet_id": "eip155:84532"
+ },
+ "source_issue": "https://github.com/atsp-protocol/x402-conformance/issues/249",
+ "evidence": "evidence/impl-matrix/a2a-live-node",
+ "tier": "maintainer-live",
+ "attestation": null,
+ "program_start": null,
+ "program_end": null,
+ "release": {
+  "checked_at": "2026-12-29",
+  "latest": "v1.10.1",
+  "default_branch_commit": "ab6c36d89a2898e893bd6e49f5be794e7f1fb7e6",
+  "behind_since": "2026-12-29",
+  "readme_badge": true
+ }
+}

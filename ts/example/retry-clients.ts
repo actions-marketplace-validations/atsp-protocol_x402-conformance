@@ -1,4 +1,4 @@
-// Clients for the R20b client check. Both use the stock @x402/fetch 2.28.0 wrapper over @x402/core's x402Client, with
+// Clients for the R20b client check. Both use the stock @x402/fetch wrapper over @x402/core's x402Client, with
 // a loopback test signer for the exact scheme (a well-formed payload with a fresh nonce or transaction each time it is
 // asked to pay; nothing holds value). The application's retry policy is the same: wait 1 s for the paid call, then retry once.
 //
@@ -10,7 +10,8 @@ import { x402Client } from "@x402/core/client";
 import { appendPaymentIdentifierToExtensions, generatePaymentId } from "@x402/extensions/payment-identifier";
 import { freshPayload } from "../src/retry.js";
 
-export type ClientFault = "" | "resign_on_timeout";
+/** "never_retries" is no fault: a client that gives up after its timeout and tells its caller, by design. */
+export type ClientFault = "" | "resign_on_timeout" | "never_retries";
 
 export function retryingClient(network: string, fault: ClientFault = "", timeoutMs = 1000) {
   return async (url: string): Promise<Response> => {
@@ -37,6 +38,7 @@ export function retryingClient(network: string, fault: ClientFault = "", timeout
       return fetch(input, { ...init, signal: AbortSignal.timeout(ms) });
     };
     const pay = wrapFetchWithPayment(timed, client);
+    if (fault === "never_retries") return await pay(url);   // one try; a timeout goes to the caller as it is
     try {
       return await pay(url);
     } catch {

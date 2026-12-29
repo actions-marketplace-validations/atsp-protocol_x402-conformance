@@ -11,6 +11,10 @@ import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "src"))
+from x402conf import spec  # noqa: E402
+from x402conf import tiers as T  # noqa: E402
+
 TOOL = os.path.join(ROOT, "tools", "run_queue.py")
 ISSUE = "https://github.com/atsp-protocol/x402-conformance/issues/7"
 NOW = "2026-10-25T19:00:00Z"
@@ -23,7 +27,22 @@ class RunQueue(unittest.TestCase):
         shutil.copytree(os.path.join(ROOT, "matrix"), os.path.join(self.root, "matrix"))
         shutil.copytree(os.path.join(ROOT, "evidence", "impl-matrix"), os.path.join(self.root, "evidence", "impl-matrix"))
         shutil.copytree(os.path.join(ROOT, "docs"), os.path.join(self.root, "docs"))
+        # A real row in the free program with no result yet (testnet endpoint, hook ticked, no evidence) is queued for its
+        # initial run by `next` ahead of this test's own row: only the fixture may compete (17 Dec 2026, #330 EpochRail).
+        rdir = os.path.join(self.root, "matrix", "rows")
+        for n in os.listdir(rdir):
+            row = json.load(open(os.path.join(rdir, n), encoding="utf-8")) if n.endswith(".json") else {}
+            if row.get("testnet_endpoint") and (row.get("consent") or {}).get("hook") and not row.get("evidence"):
+                os.remove(os.path.join(rdir, n))
         self.queue = os.path.join(self.root, "queue-state")
+        # XC-446: the row is bound to its repository's number, and gh, a double here, says which number the name has now.
+        p = os.path.join(self.root, "matrix", "repository-numbers.json")
+        book = json.load(open(p))
+        book["example-pay"] = {"repository": "example/example-pay", "repository_number": 101, "owner_number": 202}
+        json.dump(book, open(p, "w"))
+        self.bin = os.path.join(self.root, "bin")
+        os.makedirs(self.bin)
+        self.on_github(101, 202)
         self.pin("v1.6.0")
         self.row({})
 
@@ -46,8 +65,16 @@ class RunQueue(unittest.TestCase):
         r.update(over)
         json.dump(r, open(os.path.join(self.root, "matrix", "rows", "example-pay.json"), "w"))
 
+    def on_github(self, number: int, owner: int) -> None:
+        gh = os.path.join(self.bin, "gh")
+        with open(gh, "w") as f:
+            answer = json.dumps({"id": number, "owner": {"id": owner}})
+            f.write(f"#!/bin/sh\n[ \"$1 $2\" = 'api repos/example/example-pay' ] || exit 1\necho '{answer}'\n")
+        os.chmod(gh, 0o755)
+
     def tool(self, *args: str) -> tuple[int, str]:
-        p = subprocess.run([sys.executable, TOOL, *args, "--root", self.root], capture_output=True, text=True)
+        p = subprocess.run([sys.executable, TOOL, *args, "--root", self.root], capture_output=True, text=True,
+                           env={**os.environ, "PATH": self.bin + os.pathsep + os.environ.get("PATH", "")})
         return p.returncode, p.stdout + p.stderr
 
     def comment(self, text: str, author: str = "example", issue: str = ISSUE, now: str = NOW) -> tuple[int, str]:
@@ -101,6 +128,30 @@ class RunQueue(unittest.TestCase):
         self.tool("finish", "--queue", self.queue, "--slug", "example-pay", "--now", NOW, "--result", "ok", "--run-id", "42")
         self.assertIn("nothing to run", self.tool("next", "--queue", self.queue, "--now", "2026-10-27T00:00:00Z")[1])
         self.assertEqual(self.entry()["status"], "sealed")
+
+    def test_initial_runs_follow_the_row_order(self) -> None:
+        """The order `next` applies to initial runs: rows in file order (equal request times keep it), one run per call,
+        the others left queued, and a picked row is not queued again. Two more fixture rows sort around example-pay; the
+        real rows that would compete were removed in setUp, so the order tested is the fixture's own."""
+        for slug in ("aaa-first", "zzz-second"):
+            r = json.load(open(os.path.join(self.root, "matrix", "rows", "example-pay.json")))
+            r.update({"slug": slug, "project": slug, "repo": f"https://github.com/example/{slug}",
+                      "testnet_endpoint": f"https://{slug}.example.com/paid"})
+            json.dump(r, open(os.path.join(self.root, "matrix", "rows", f"{slug}.json"), "w"))
+        out = os.path.join(self.root, "out")
+        self.tool("next", "--queue", self.queue, "--now", NOW, "--github-output", out)
+        got = dict(line.split("=", 1) for line in open(out).read().splitlines())
+        self.assertEqual(got["slug"], "aaa-first")
+        qdir = os.path.join(self.queue, "matrix", "queue")
+        status = {n[:-5]: json.load(open(os.path.join(qdir, n)))["status"]
+                  for n in sorted(os.listdir(qdir)) if n.endswith(".json")}
+        self.assertEqual(status, {"aaa-first": "running", "example-pay": "queued", "zzz-second": "queued"})
+        self.tool("finish", "--queue", self.queue, "--slug", "aaa-first", "--now", NOW, "--result", "ok", "--run-id", "7")
+        os.remove(out)
+        self.tool("next", "--queue", self.queue, "--now", "2026-10-27T00:00:00Z", "--github-output", out)
+        got = dict(line.split("=", 1) for line in open(out).read().splitlines())
+        self.assertEqual(got["slug"], "example-pay")
+        self.assertEqual(json.load(open(os.path.join(qdir, "aaa-first.json")))["status"], "sealed")
 
     def test_only_a_maintainer_publishes_a_sealed_run(self) -> None:
         self.tool("next", "--queue", self.queue, "--now", NOW)
@@ -170,7 +221,13 @@ class RunQueue(unittest.TestCase):
     def test_publish_turns_the_external_run_into_a_tier_1_row(self) -> None:
         bundle = os.path.join(self.root, "bundle")
         os.makedirs(bundle)
-        shutil.copy2(os.path.join(ROOT, "tests", "tier1_run.json"), os.path.join(bundle, "run.json"))
+        run = json.load(open(os.path.join(ROOT, "tests", "tier1_run.json")))
+        for r in run["results"]:  # a passing run: the fixture's one failing check passes in this copy (XC-165)
+            for c in r.get("checks", []):
+                if c.get("check", "").startswith("P5 "):
+                    c["pass"] = True
+                    c.pop("detail", None)
+        json.dump(run, open(os.path.join(bundle, "run.json"), "w"))
         rc, out = self.tool("publish", "--bundle", bundle, "--slug", "example-pay", "--ref", "v1.5.0", "--version", "1.5.0")
         self.assertEqual(rc, 0, out)
         row = json.load(open(os.path.join(self.root, "matrix", "rows", "example-pay.json")))
@@ -178,10 +235,16 @@ class RunQueue(unittest.TestCase):
                          ("1.5.0", "evidence/impl-matrix/example-pay", "external-verified"))
         svg = open(os.path.join(self.root, "docs", "site", "badge", "example-pay.svg")).read()
         self.assertIn("External-verified \u00b7 x402-conformance v1.6.0 \u00b7 Optitransfer", svg)
-        self.assertIn("8/9 checks \u00b7 2026-10-20", svg)
+        self.assertIn("9/9 checks \u00b7 2026-10-20", svg)
         md = open(os.path.join(self.root, "docs", "MATRIX.md")).read()
-        self.assertIn("| External-verified | testnet | 1.5.0 |", md)
-        self.assertIn("| 8/9 | 1 | 9 exercised / 2 NA / 68 needs self-hosted | v1.6.0 |", md)
+        self.assertIn("| External-verified | testnet | 1.5.0 (as the project gives it) |", md)
+        # The row is counted against the repository's pin. XC-345: a check marked as deciding no listing is in no
+        # count, so the number is the pinned checks, less the marked, less the eleven external ones: counted here from
+        # the pin's ids and the catalogue's marks, not by the function that makes the row.
+        # A deprecated check (XC-451) is NOT marked so: it keeps its place in a row's counts, and no listed row moves.
+        marked = {i for i, entry in spec.CATALOG.items() if entry.get("listing") is False}
+        rest = len([i for i in T.pinned_checks() if i not in marked]) - 11
+        self.assertIn(f"| 9/9 | 9 exercised / 2 NA / {rest} needs self-hosted | v1.6.0 |", md)
 
     def test_attest_requests_follow_the_same_rules(self) -> None:
         f = os.path.join(self.root, "a.md")

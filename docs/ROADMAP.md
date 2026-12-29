@@ -1,27 +1,35 @@
 # Roadmap
 
-**Where it stands.** 1.6.0 is the current release (2026-10-24), and it is still marked experimental. S0 to S4 check
-a facilitator's `GET /supported`; S5 and F1 to F16 run against fault-injected facilitator doubles (and F1 to F6 over
-real `/verify` and `/settle` on Solana devnet); P1 to P7 check any paid URL's 402 answer with one unpaid GET; R0 to R10,
-R14 and R20 put a misbehaving facilitator in front of your own paid route on Solana devnet or Base Sepolia from the CLI
-and the Action, R11 and R11a to R11f check payment-to-request binding on that route, and R12, R13, R15 to R19, R16a and
-R22 to R24 run from code; C1 to C3 grade a client; and
-the Lean models cover the credit rule, nonces, timeouts, `settlement_pending` and concurrent settles. There are no
-public users yet. [RELEASES.md](RELEASES.md) lists every release and what it added.
+**Where it stands.** 2.2.1 is the current release, and it is still marked experimental. S0 to S4 check a
+facilitator's `GET /supported`; S5, F1 to F24 and F14a run against fault-injected facilitator doubles (F16 is graded in the suite's own tests); F43 to F49 ask a facilitator that its owner starts (`x402conf facilitator`) (and F1 to F6 over
+real `/verify` and `/settle` on Solana devnet); P1 to P7, P11, P12, P14 and P15 check any paid URL's 402 answer with one unpaid request, and P17 holds a seller's own list of what it advertises against its server; R0 to
+R10, R14 and R20 (with R20a to R20d) put a misbehaving facilitator in front of your own paid route on Solana devnet or Base
+Sepolia from the CLI and the Action, R11, R11a to R11i check payment-to-request binding on that route, R32 (with
+`--browser`) checks that a page in a browser can read the payment, and R12, R13, R15 to R19, R16a, R21 to R25, R27 to R31,
+R33, R35 to R37, R40 to R55, W1 to W3, D1, G1, U1 to U4, B1 to B4, X1 to X6 run from code; P9, P10 and P13 check discovery metadata and the host
+manifest; C1 to C8, C10 to C19 and C21 to C27 grade a client; and the Lean models cover the credit
+rule, nonces, timeouts, `settlement_pending` and concurrent settles. Two projects run the suite in their own CI ([ADOPTION.md](ADOPTION.md)).
+[RELEASES.md](RELEASES.md) lists every release and what it added.
 
-**What 1.6.0 shipped, and what is next.** 1.5.0 (2026-10-23) added thirteen checks (S5, F12, R12, R13, R15, R16, R16a,
-R22, R23, R24, C1, C2 and C3), the generated interdependency map with the docs-versus-code gate, the n-replica Lean
-models (XC-24) and the R20 corpus case (XC-22). 1.6.0 closes the release task XC-48: R17 to R19 (XC-18), the
-implementation matrix (XC-19), the framework quickstarts (XC-26), docs examples run by CI (XC-27), the compatibility
-matrix (XC-28), the mutation matrix with the false-positive register (XC-29), and two facilitator checks built from a
-public reviewer's comment, F13 for asset substitution (XC-49) and F14 for network substitution (XC-50); each new check
-has a passing control and a faulty build it catches. Next are XC-32 to XC-37 under
-[Later](#later-breadth-once-the-depth-is-there) and the release gate below.
+**What 1.6.0 and 1.7.0 shipped, and what is next.** 1.5.0 (2026-10-23) added thirteen checks (S5, F12, R12, R13, R15,
+R16, R16a, R22, R23, R24, C1, C2 and C3), the generated interdependency map with the docs-versus-code gate, the
+n-replica Lean models (XC-24) and the R20 corpus case (XC-22). 1.6.0 closes the release task XC-48: R17 to R19
+(XC-18), the implementation matrix (XC-19), the framework quickstarts (XC-26), docs examples run by CI (XC-27), the
+compatibility matrix (XC-28), the mutation matrix with the false-positive register (XC-29), and two facilitator checks
+built from a public reviewer's comment, F13 for asset substitution (XC-49) and F14 for network substitution (XC-50);
+each new check has a passing control and a faulty build it catches. 1.7.0 closes the release task XC-164 with
+twenty-two checks: the MCP transport (X1, X2, XC-33), settlement preemption (R21, XC-34), the `upto` and
+`batch-settlement` schemes (U1 to U3, B1 to B3, XC-35), discovery and A2A (D1, G1, XC-36), the sign-in-with-x rules
+(W1 to W3, XC-37), the same-id re-signed retry (R20c, XC-38), P9 and P10 (XC-85), F14a (XC-123), F15, F16 and C4
+(XC-58) and C5 (XC-131), with paid probes that sign real test payments with a throwaway key, paced live targets and
+the opt-in two-tier matrix ([RELEASES.md](RELEASES.md#170) has the whole list). 1.7.1 (XC-208) adds C6, C7, C8 and R25,
+url mode and the listing loop to it, and 1.7.2 (XC-240) makes sure no answer of a server under test can end or
+hold a run. Next is the release gate below (XC-32).
 
 **Where it's going.** Having many checks is not the same as covering the security boundary that matters. The question
 a seller actually needs answered is: *does this payment authorise this request, is what was bought actually
-delivered, and does my stack recover safely when the payment and the HTTP exchange disagree?* The next two releases
-are about answering that with evidence, in three adversarial test families, in this order:
+delivered, and does my stack recover safely when the payment and the HTTP exchange disagree?* The releases 1.4 and
+1.5 were about answering that with evidence, in three adversarial test families, in this order:
 
 1. **Payment-to-request binding** (v1.4): a payment for one route, price, recipient or method never unlocks another.
 2. **Concurrency and idempotency** (v1.5): one payment is one grant, across parallel requests, several replicas and a
@@ -48,8 +56,9 @@ A check is added only when it meets all of these. This is the quality bar, and i
   reproduces the failure, and CI proves the check fails against it. A check that can't fail isn't a check.
 - **Reproducible evidence.** Pinned versions, lockfile hashes, the raw exchange and a hash of the results, so anyone
   can rerun it and get the same answer.
-- **No financial risk.** Loopback doubles, local chains and testnets only. The suite never signs a real payment,
-  never pays and never touches mainnet.
+- **No financial risk.** Payment checks run on loopback doubles, local chains and testnets only, and a live service,
+  mainnet included, gets unpaid requests only. The suite never signs a real payment and never pays with real money;
+  its one command that pays, `x402conf devnet`, uses test funds on Solana's public test network.
 
 ### Three profiles, reported separately
 
@@ -58,7 +67,7 @@ separately. Passing one profile says nothing about the others.
 
 | profile | what it means | example |
 |---|---|---|
-| **normative** | The x402 spec, a transport spec or an extension spec says MUST or REQUIRED, and the check quotes it | `/verify` must not commit payment state (V2 §7.1) |
+| **normative** | The x402 spec, a transport spec or an extension spec says so, by a MUST, a required field or a plain statement of the protocol, and the check names the lines | `/verify` must not commit payment state (V2 §7.1) |
 | **security profile** | The spec is silent or permissive, but a public, reproduced failure shows that a seller loses money or a buyer pays for nothing | a paid route must not be reachable through an encoded path separator |
 | **resilience** | Interoperability and recovery under real-world limits and faults | a `PAYMENT-REQUIRED` header small enough for common HTTP clients to read |
 
@@ -110,7 +119,7 @@ from the server's own matching.
   requirements the client says it accepted, and fails R11a to R11d; `decoded_match` matches paid routes on the decoded
   path while Express routes on the raw one, and fails R11e; `refuse_paid` never serves a paid request, and fails the
   R11 control. For R11f, the stock `@x402/extensions` 2.28.0 sign-in-with-x hook records access under the payload's
-  `resource.url`, and fails. The stock `@x402/express` server passes.
+  `resource.url`, and fails. The stock `@x402/express` server passes R11 to R11e (`ts/test/binding.test.ts`).
 - **F10 is narrowed** to what a facilitator can actually enforce (amount, asset, recipient and network in the
   requirements set a transaction was verified under), and its docs say resource binding is R11's job.
 - **R11f's expectation** is pinned to the upstream outcome. If upstream settles on a different rule, R11f follows the
@@ -213,7 +222,7 @@ Go quickstarts (A4) are green.
 
 | task | acceptance |
 |---|---|
-| XC-51 `x402conf devnet --facilitator http://127.0.0.1:<port>` on Base Sepolia (`eip155:84532`): the F checks that need only `/verify`, over real `/verify` against any loopback facilitator, with throwaway keys and no `/settle` | each launchable self-hosted facilitator in [MATRIX.md](MATRIX.md) has an evidence folder with `run.json` and `SHA256SUMS`; a failing row says "under disclosure" until SECURITY.md's window clears; nothing off loopback is called |
+| XC-51 `x402conf devnet --facilitator http://127.0.0.1:<port>` on Base Sepolia (`eip155:84532`): the F checks that need only `/verify`, over real `/verify` against any loopback facilitator, with throwaway keys and no `/settle` | each launchable self-hosted facilitator in [MATRIX.md](MATRIX.md) has an evidence folder with `run.json` and `SHA256SUMS`; a failing row is never published (XC-165); nothing off loopback is called |
 
 ## After XC-51 to XC-53: a parity oracle first, then coverage (XC-54 to XC-78, signed)
 
@@ -221,8 +230,8 @@ The 25 tasks were drafted in [proposals/](proposals/) as `contract-addendum-xc54
 `contract-addendum-xc78-*.json`, with their order, dependencies and effort in
 [proposals/coverage/index.json](proposals/coverage/index.json) and the inventory they work from in
 [proposals/coverage/coverage-inventory.json](proposals/coverage/coverage-inventory.json). They are now signed into
-`proofline.json` and binding; none is built yet. XC-51, XC-52 and XC-53 come first, because most of these depend on
-them. Every acceptance criterion passes only on committed evidence: a test, a hashed evidence folder or
+`proofline.json` and binding. Some are built, among them the ledger (XC-54), the anchors (XC-55), the parity oracle (XC-56),
+F15, F16 and C4 (XC-58) and the extension rules (XC-75); [INTERDEPENDENCY.md](INTERDEPENDENCY.md) says which of them are done. Every acceptance criterion passes only on committed evidence: a test, a hashed evidence folder or
 a generated file that CI checks, never a statement that something was done.
 
 **The lead feature: a cross-SDK parity oracle.** The x402 SDKs are maintained in parallel, and the same fix keeps
@@ -237,11 +246,11 @@ keys, no RPC and no chain, so it can run on a fork's pull request.
 | XC-56 | The parity oracle: one vector set, every official SDK library, offline, each vector with its anchor and profile | XC-55 |
 | XC-57 | A backtest on historical paired upstream fixes (a divergence before each fix and parity after), plus a nightly read-only run against upstream main | XC-56 |
 
-**Second: the rule checks the suite does not have yet.** XC-59 adds F17 to F19 from the USENIX study's rules on
+**Second: more rule checks.** XC-59, not built yet, adds F17 to F19 from the USENIX study's rules on
 sponsor-cost bounds, re-verifying at settle, and an execution-template allow-list, each with a passing control and a
-faulty build, then verify-only loopback runs on Base Sepolia and Solana devnet. XC-58 turns three public findings into
+faulty build, then verify-only loopback runs on Base Sepolia and Solana devnet. XC-58, shipped in 1.7.0, turned three public findings into
 checks: F15 (malformed input is a 4xx or a rejection, never a 5xx), F16 (no wildcard network accept) and C4 (a client
-resuming after a crash never pays twice).
+resuming after a crash never pays twice; a model in the suite's own tests until XC-416 made it a check of a client).
 
 **Coverage, one family at a time.** XC-54 is the coverage ledger that defines what "all" means: every facilitator,
 chain family, language, scheme, transport and extension gets committed evidence, a task, or a stated out-of-reach
@@ -263,25 +272,22 @@ and Base Sepolia today.
 chain family, network, scheme, transfer method, x402 version, transport, profile and the USENIX crosswalk) and two more
 views: parity, with the SDKs side by side, and coverage, with rows per family and language. It shows evidence only.
 There is no score, rank, grade or "certified" anywhere, and an acceptance criterion fails if one appears. A failing
-cell for a third-party implementation says "under disclosure", with no per-check detail, until 2027-01-21; after that
-date a row shows per-check detail only once SECURITY.md's window for its report has cleared.
+check is never published: a project is listed only with a run that passed every check it ran (XC-165), and failing
+results go to the project privately.
 
-**What stays out.** Hosted facilitators are never called; a hosted service is covered only where its code is open
+**What stays out.** Hosted facilitators are not called, except in a facilitator maintainer run by arrangement, with the
+operator's written permission: one `GET /supported` and at most six unpaid `/verify` and `/settle` fault bodies
+([MATRIX.md](MATRIX.md)); a hosted service is covered only where its code is open
 and I can build and run it on loopback, and the rest are listed in the ledger as out of reach. No mainnet: chains whose
 SDK default is mainnet-only get a testnet twin only where one exists with a compatible token. Settles happen only where
 a task says so and I have allowed it (XC-67), in test tokens. The total estimate is 93 to 129 working days.
 
-## Later: breadth, once the depth is there
+## Breadth: what shipped, and where the open parts are listed
 
-Each of these lands only when it can be tested as thoroughly as `exact` is today.
-
-- **The MCP transport** (`specs/transports-v2/mcp.md`): a read-only check of a paid tool's payment-required answer,
-  then fault injection on paid tool calls. The upstream Python MCP tests are not run by CI today
-  ([x402#3793](https://github.com/x402-foundation/x402/issues/3793)), so independent coverage here is useful.
-- **Settlement preemption** for caller-unbound settlement (Permit2 on EVM), from the same study.
-- **The `upto` and `batch-settlement` schemes**, then A2A and discovery (Bazaar) checks.
-- **SIWX normative checks**: domain and `uri` origin from the server's configuration, never from `Host`; nonce
-  uniqueness; `issuedAt` and expiry windows.
+This section named breadth work for after the core checks. That work is built, and shipped in 1.7.0: paid MCP tools (X1, X2),
+settlement pre-emption (R21), the `upto` and `batch-settlement` schemes (U1 to U3, B1 to B3), discovery and A2A (D1, G1) and the
+sign-in-with-x rules (W1 to W3). What is still open is not listed here by hand: [Open cells](COVERAGE.md#open-cells) names every
+check that no command runs yet and every scheme, transport and extension without a check, and a tool writes it from the code.
 
 ## Adoption track: built into the code
 
@@ -305,14 +311,22 @@ v1.4 and v1.5 ship as soon as their own criteria pass, still marked experimental
 and I describe the suite as a dependable x402 safety gate, only when all six of these hold:
 
 - [x] **Resource binding.** A real protected route rejects resource, amount, recipient and method substitution (R11, 1.4.0).
+  Evidence: `ts/test/binding.test.ts`, `ts/test/post-route.test.ts`.
 - [x] **Concurrency.** Parallel replay, multi-replica and retry tests can't double-grant or double-charge (R12, R13, R20; 1.5.0).
+  Evidence: `ts/test/concurrency.test.ts`, `ts/test/retry.test.ts`.
 - [x] **Delivery recovery.** Timeout, late settlement, failed response, redirect, `HEAD` and retry scenarios have
   explicit, tested outcomes (R14 to R18; 1.6.0).
+  Evidence: `ts/test/delivery.test.ts`, `ts/test/head.test.ts`, `ts/test/pending.test.ts`.
 - [x] **Test credibility.** Every check catches at least one faulty build and passes a legitimate control, and CI
   enforces it.
+  Evidence: `tools/mutation_matrix.py`, `docs/site/mutation-matrix.json`.
 - [ ] **Safe, reproducible evidence.** Pinned versions, clear scope, raw results, hashes and documented
   false-positive handling.
+  In place: `docs/FALSE-POSITIVES.md`.
+  Still needed: one page per release that links its pinned versions, its scope, its raw results and their hashes, and
+  the false-positive process, so a reader can check each part for that release.
 - [ ] **Public validation.** At least three independent teams have run it and published results or actionable issues.
+  Still needed: a link to each of three independent teams' published results or actionable issues.
 
 Before that point the test definitions are frozen for one release, run against independent implementations, and the
 evidence is published.
@@ -329,6 +343,10 @@ compatibility matrix, the Lean models and every result I publish. All of it runs
 - **Hosted services or live dashboards.** The suite is code you run; results stay in your repo and your CI. The one
   exception is the static scoreboard on the Pages site (XC-52, signed), generated only from committed, hashed evidence,
   with no overall score and no certification wording.
+  The owner made a second exception on 19 Dec 2026 (XC-279): a hosted, read-only Range and MCP surface, which serve
+  static broken answers and the suite's read-only tools; neither stores what a caller sends, and neither pays. The MCP
+  surface also sells one thing, the Full External Assessment on testnets (XC-281): the caller pays for that run, and the
+  surface itself never pays anyone.
 - **Shallow checks** added to raise the count. Each check has to meet the bar above.
 - **Mainnet probes** or anything else that submits a real payment or creates financial risk.
 - **Every chain, SDK and extension at once.** Depth on payment-to-resource safety comes first.
@@ -362,7 +380,7 @@ built is in [VV.md](VV.md) and [INTERDEPENDENCY.md](INTERDEPENDENCY.md).
 
 | id | deliverable | acceptance (summary) | status |
 |---|---|---|---|
-| M1 | **Devnet runner.** F1 to F6 run over real x402 V2 `/verify` and `/settle` against a facilitator on Solana devnet that I host myself, using throwaway devnet keypairs | `x402conf devnet` exits 0 against the self-hosted reference facilitator; each F check also fails against a fault-injected build; the devnet evidence is committed with hashes | devnet run done (1.1.0), [evidence/devnet](../evidence/devnet): F1, F2, F3, F5 and F6 pass, every fault-injected build is caught, and F4 fails on the reference facilitator (memo not tracked across transactions), so the exit-0 criterion is not met yet |
+| M1 | **Devnet runner.** F1 to F6 run over real x402 V2 `/verify` and `/settle` against a facilitator on Solana devnet that I host myself, using throwaway devnet keypairs | `x402conf devnet` exits 0 against the self-hosted reference facilitator; each F check also fails against a fault-injected build; the devnet evidence is committed with hashes | devnet run done (x402-conformance 1.1.0), [evidence/devnet](../evidence/devnet): F1, F2, F3, F5 and F6 pass, every fault-injected build is caught, and F4 fails on the reference facilitator (memo not tracked across transactions), so the exit-0 criterion is not met yet |
 | M2 | **Facilitator matrix.** Results pages for at least 3 facilitators that offer Solana devnet, run only with each operator's permission | `evidence/matrix/` holds at least 3 facilitator reports; any failures go through the 90-day disclosure in [SECURITY.md](../SECURITY.md) first | open: no operator has been asked yet |
 | M3 | **Lean models extended.** Timeouts, `settlement_pending` reconciliation, and concurrent settles over a shared cache | New theorems build in CI with only standard axioms; each theorem is linked to its F check in [SPEC.md](SPEC.md) | done (1.0.0) |
 | M4 | **Drop-in CI action.** A GitHub Action plus a TypeScript runner for resource servers built on `@x402/svm` (and, since 1.3.0, `@x402/evm`) | The action runs F1 to F6 in another repo's CI, and an example repo is green | done (1.0.0) |

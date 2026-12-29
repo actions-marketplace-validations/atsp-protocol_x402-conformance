@@ -2,7 +2,8 @@
 
 The catalogue in src/x402conf/spec.py is the source. This writes the ids list in
 docs/check-ids.json, one object per id: profile, one-line property, spec basis, first
-release and status. Other top-level keys, including checks, are left in place.
+release and status. Other top-level keys, including checks, are left in place. An id that no release tag holds
+is 'unreleased', or 'v<version>' while pyproject.toml's version has no tag yet (a release in preparation).
 An id is never reused or removed. A change of meaning needs a new id. A deprecation
 keeps the original property and is listed in CHANGELOG.md.
 
@@ -11,6 +12,11 @@ keeps the original property and is listed in CHANGELOG.md.
 
 --check fails when the committed registry is stale, when an id published at the
 --since tag is missing, or when that id's property changed without a deprecation entry.
+
+A label ("profile") is held as the property is, with ONE narrow way through: a check that was called normative and rests on
+no rule may lose that label, if we say so in public. Then the text is the same to the letter, its place in a listing is the
+same, and docs/known-faults.json has exactly one entry on that label, which names every release that had it and no other, and
+as mended_in a later one. --check prints a line for each such label. Anything else stays 'silent'.
 """
 
 from __future__ import annotations
@@ -22,6 +28,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from collections.abc import Callable
 from typing import Any
 
 REGISTRY = "docs/check-ids.json"
@@ -42,7 +49,26 @@ def deprecation_mentioned(changelog: str, cid: str) -> bool:
     return False
 
 
-def meaning_problems(since: dict[str, dict[str, Any]], registry: list[dict[str, Any]], changelog: str) -> list[str]:
+def numbers(release: str) -> tuple[int, ...]:
+    return tuple(int(n) for n in release.split(".")) if re.fullmatch(r"\d+\.\d+\.\d+", release) else ()
+
+
+def lowered(cid: str, was: dict[str, Any], now: dict[str, Any], had: list[str], faults: list[dict[str, Any]]) -> str | None:
+    """The one entry of the known faults by which this label may go, or None: a check that claimed too much and says so.
+    `had`: every release, by the tags, whose catalogue calls it normative."""
+    if was.get("profile") != "normative" or now.get("profile") not in ("security-profile", "resilience"):
+        return None
+    if now.get("property") != oneline(str(was.get("basis") or "")) or now.get("listing", True) != was.get("listing", True):
+        return None
+    told = [e for e in faults if cid in e.get("where", []) and "called normative" in str(e.get("wrong"))]
+    if len(told) != 1 or not had or sorted(told[0].get("releases", [])) != sorted(had):
+        return None
+    later = all(numbers(str(told[0].get("mended_in"))) > numbers(r) for r in had)
+    return str(told[0]["id"]) if later else None
+
+
+def meaning_problems(since: dict[str, dict[str, Any]], registry: list[dict[str, Any]], changelog: str,
+                     label: Callable[[str, dict[str, Any], dict[str, Any]], str | None] = lambda *_: None) -> list[str]:
     """Removed id, reused id, or a property change with no deprecation entry.
 
     A reused id is the same id with a new property after a deprecation entry: the entry
@@ -56,7 +82,7 @@ def meaning_problems(since: dict[str, dict[str, Any]], registry: list[dict[str, 
             continue
         got = by_id[cid]
         same = got.get("property") == oneline(str(meta.get("basis") or "")) and got.get("profile") == meta.get("profile")
-        if same:
+        if same or label(cid, meta, got):
             continue
         if got.get("property") != oneline(str(meta.get("basis") or "")) and deprecation_mentioned(changelog, cid):
             out.append(f"reused {cid}")
@@ -106,14 +132,42 @@ def release_tags(root: str) -> list[str]:
     return sorted(set(tags), key=key)
 
 
+def pending_release(root: str, tags: list[str]) -> str | None:
+    """The release in preparation: 'v<version>' when pyproject.toml's version has no tag yet, else None. The release
+    pull request sets that version before the owner tags it, so the tag's own tree names its new ids as released in it,
+    and regenerating after the tag gives the same value."""
+    with open(os.path.join(root, "pyproject.toml"), encoding="utf-8") as f:
+        m = re.search(r'^version = "(\d+\.\d+\.\d+)"', f.read(), re.M)
+    if not m:
+        return None
+    if not tags:
+        # a clone without tags (shallow, a tarball) would name every id for this version: refuse, never guess
+        raise SystemExit("check_ids: no release tags in this clone: fetch the tags (git fetch --tags) and run again")
+    tag = "v" + m.group(1)
+
+    def key(t: str) -> tuple[int, ...]:
+        return tuple(int(p) for p in t[1:].split("."))
+
+    if tag in tags or key(tag) < key(tags[-1]):
+        return None  # a tagged version, or one older than the newest release: nothing is in preparation
+    return tag
+
+
 def first_releases(root: str, current: dict[str, dict[str, Any]]) -> dict[str, str]:
     found: dict[str, str] = {}
-    for tag in release_tags(root):
+    tags = release_tags(root)
+    for tag in tags:
         for cid in catalog_at(root, tag):
             found.setdefault(cid, tag)
+    pending = pending_release(root, tags)
     for cid in current:
-        found.setdefault(cid, "unreleased")
+        found.setdefault(cid, pending or "unreleased")
     return found
+
+
+def called_normative(root: str, cid: str) -> list[str]:
+    """Every release, by the tags, whose catalogue calls this check normative."""
+    return [tag[1:] for tag in release_tags(root) if catalog_at(root, tag).get(cid, {}).get("profile") == "normative"]
 
 
 def make_entry(cid: str, meta: dict[str, Any], first: str, status: str) -> dict[str, str]:
@@ -125,12 +179,15 @@ def make_entry(cid: str, meta: dict[str, Any], first: str, status: str) -> dict[
         "basis": basis,
         "first_release": first,
         "status": status,
+        **({"listing": False} if meta.get("listing") is False else {}),   # XC-345: it decides no listing
     }
 
 
 def build_registry(current: dict[str, dict[str, Any]], since: dict[str, dict[str, Any]],
                    first: dict[str, str]) -> list[dict[str, str]]:
-    out = [make_entry(cid, meta, first.get(cid, "unreleased"), "active") for cid, meta in current.items()]
+    # a check with a follower still runs, and the register calls it deprecated (XC-398)
+    out = [make_entry(cid, meta, first.get(cid, "unreleased"), "deprecated" if meta.get("deprecated") else "active")
+           for cid, meta in current.items()]
     for cid, meta in since.items():
         if cid not in current:
             out.append(make_entry(cid, meta, first.get(cid, "unreleased"), "deprecated"))
@@ -158,12 +215,19 @@ def write_registry(path: str, ids: list[dict[str, str]]) -> None:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="Write or check the stable check-id registry.")
     p.add_argument("--check", action="store_true", help="fail if the registry is stale or an id changed meaning")
-    p.add_argument("--since", default="", help="release tag whose published ids must still match, e.g. v1.6.0")
+    p.add_argument("--since", default="",
+                   help="release tag whose published ids must still match, e.g. v1.6.0; latest: the newest one")
     p.add_argument("--root", default=".")
     args = p.parse_args(argv)
     root = os.path.abspath(args.root)
     current = current_catalog(root)
     since: dict[str, dict[str, Any]] = {}
+    if args.since == "latest":
+        tags = release_tags(root)
+        if not tags:
+            print("no release tags in this clone: fetch the tags (git fetch --tags) and run again")
+            return 1
+        args.since = tags[-1]
     if args.since:
         if subprocess.call(
                 ["git", "-C", root, "rev-parse", "--verify", "--quiet", args.since + "^{commit}"],
@@ -190,7 +254,20 @@ def main(argv: list[str] | None = None) -> int:
         problems.append(f"stale {REGISTRY}")
     if args.since:
         changelog = open(os.path.join(root, "CHANGELOG.md"), encoding="utf-8").read()
-        problems.extend(meaning_problems(since, committed or [], changelog))
+        list_of_faults = os.path.join(root, "docs", "known-faults.json")
+        faults = read_json(list_of_faults)["entries"] if os.path.isfile(list_of_faults) else []   # none told: no way through
+        said: list[str] = []
+
+        def label(cid: str, was: dict[str, Any], now: dict[str, Any]) -> str | None:
+            if was.get("profile") == now.get("profile"):
+                return None
+            by = lowered(cid, was, now, called_normative(root, cid), faults)
+            if by:
+                said.append(f"label of {cid}: {was['profile']} to {now['profile']}, {by}")
+            return by
+
+        problems.extend(meaning_problems(since, committed or [], changelog, label))
+        print("\n".join(said), end="\n" if said else "")
     if problems:
         print("\n".join(problems))
         return 1

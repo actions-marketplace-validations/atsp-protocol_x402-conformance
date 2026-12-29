@@ -2,6 +2,98 @@
  "schema": "x402-conformance.compat-matrix/1",
  "rows": [
   {
+   "row": "a2a-live-node",
+   "environment": "testnet",
+   "stack": "a2a-live-node",
+   "version": "1.8.0",
+   "network": null,
+   "checks_run": 10,
+   "checks_passed": 10,
+   "failed_count": 0,
+   "tool": "x402-conformance 1.7.2",
+   "run_at": "2026-12-16T13:48:22Z",
+   "run": "evidence/impl-matrix/a2a-live-node/run.json",
+   "sums": "evidence/impl-matrix/a2a-live-node/SHA256SUMS",
+   "sha256": {
+    "README.md": "23cee6c1ec79f29fc14c3364f9b24e59866b203a1e6c7d55eb05de0fd2314812",
+    "run.json": "83dc1f1cb61485e16bc7b0006921d924c835ba52d8438459142eb3aaef11a084"
+   },
+   "summary": null,
+   "consent": "https://github.com/atsp-protocol/x402-conformance/issues/249",
+   "checks": {
+    "P1": "pass",
+    "P2": "pass",
+    "P6": "pass",
+    "P3": "pass",
+    "P4": "pass",
+    "P5": "pass",
+    "P7": "pass",
+    "P9": "pass",
+    "P10": "pass",
+    "R24": "pass"
+   }
+  },
+  {
+   "row": "allotr",
+   "environment": "testnet",
+   "stack": "allotr",
+   "version": "27f2c1b",
+   "network": "eip155:84532",
+   "checks_run": 4,
+   "checks_passed": 4,
+   "failed_count": 0,
+   "tool": "x402-conformance 2.2.1",
+   "run_at": "2026-12-28T16:28:51Z",
+   "run": "evidence/impl-matrix/allotr/run.json",
+   "sums": "evidence/impl-matrix/allotr/SHA256SUMS",
+   "sha256": {
+    "README.md": "912a18c2261a5790bc6fb9f7dea20362d7838e4ef7f56c52b30daf1c1cac5e2c",
+    "run.json": "fcb7634c8a9b5bcdd03e956cafaae3baae0a58d97f4267419e5cb6824a3565b5"
+   },
+   "summary": null,
+   "consent": "https://github.com/atsp-protocol/x402-conformance/issues/549",
+   "nothing_to_grade": [
+    "S3",
+    "S4"
+   ],
+   "checks": {
+    "S0": "pass",
+    "S1": "pass",
+    "S2": "pass",
+    "S3": "not_applicable",
+    "S4": "not_applicable",
+    "F15": "pass"
+   }
+  },
+  {
+   "row": "boternity-facilitator",
+   "environment": "testnet",
+   "stack": "boternity-facilitator",
+   "version": "beta-2026-12-26",
+   "network": "eip155:84532",
+   "checks_run": 6,
+   "checks_passed": 6,
+   "failed_count": 0,
+   "tool": "x402-conformance 2.2.1",
+   "run_at": "2026-12-29T06:01:40Z",
+   "run": "evidence/impl-matrix/boternity-facilitator/run.json",
+   "sums": "evidence/impl-matrix/boternity-facilitator/SHA256SUMS",
+   "sha256": {
+    "README.md": "23b7e4cd14b32cfbb596ec19c35526aa9d134d4ed96dc020ff3c8d511b11e369",
+    "run.json": "924c0cc69216c686cc3d46a67c2d831e48bc03391d2c934c5968a614a00a4189"
+   },
+   "summary": null,
+   "consent": "https://github.com/atsp-protocol/x402-conformance/issues/551",
+   "checks": {
+    "S0": "pass",
+    "S1": "pass",
+    "S2": "pass",
+    "S3": "pass",
+    "S4": "pass",
+    "F15": "pass"
+   }
+  },
+  {
    "row": "express-2.27.0",
    "environment": "devnet",
    "stack": "express",
@@ -75,6 +167,87 @@
     "R8": "pass",
     "R9": "pass",
     "R10": "pass"
+   }
+  },
+  {
+   "row": "express-2.34.0",
+   "environment": "devnet",
+   "stack": "express",
+   "version": "2.34.0",
+   "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+   "checks_run": 11,
+   "checks_passed": 11,
+   "failed_count": 0,
+   "tool": "x402-conformance-svm 2.0.0",
+   "run_at": "2026-12-22T07:08:12.569Z",
+   "run": "evidence/impl-matrix/express-2.34.0/run.json",
+   "sums": "evidence/impl-matrix/express-2.34.0/SHA256SUMS",
+   "sha256": {
+    "run.json": "1c4397289df8212106e800e7d9b7b39ee39f3a2031c378767034ebccf9bea2dc",
+    "README.md": "3bb11bcd2a9b9975014de4c37ed9a66d677da2a3b9af37f96866d021b1b8b6bd"
+   },
+   "summary": {
+    "checks": 11,
+    "failed": 0,
+    "failed_ids": [],
+    "unsupported": false,
+    "passed": 11,
+    "unsupported_ids": []
+   },
+   "consent": null,
+   "checks": {
+    "R0": "pass",
+    "R1": "pass",
+    "R2": "pass",
+    "R3": "pass",
+    "R4": "pass",
+    "R5": "pass",
+    "R6": "pass",
+    "R7": "pass",
+    "R8": "pass",
+    "R9": "pass",
+    "R10": "pass"
+   }
+  },
+  {
+   "row": "express-2.35.0",
+   "environment": "devnet",
+   "stack": "express",
+   "version": "2.35.0",
+   "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+   "checks_run": 12,
+   "checks_passed": 12,
+   "failed_count": 0,
+   "tool": "x402-conformance-svm 2.2.0",
+   "run_at": "2026-12-26T03:50:21.762Z",
+   "run": "evidence/impl-matrix/express-2.35.0/run.json",
+   "sums": "evidence/impl-matrix/express-2.35.0/SHA256SUMS",
+   "sha256": {
+    "run.json": "ecbc84f338c5f5e4b977e3623eea123292f965c611fbd5f68f57ea13a4681986",
+    "README.md": "0d5cb894e61db19df1e4a4b235c95e2ea1e5b99a2af2dd560b11daf71b54d588"
+   },
+   "summary": {
+    "checks": 12,
+    "failed": 0,
+    "failed_ids": [],
+    "unsupported": false,
+    "passed": 12,
+    "unsupported_ids": []
+   },
+   "consent": null,
+   "checks": {
+    "R0": "pass",
+    "R1": "pass",
+    "R2": "pass",
+    "R3": "pass",
+    "R4": "pass",
+    "R5": "pass",
+    "R6": "pass",
+    "R7": "pass",
+    "R8": "pass",
+    "R9": "pass",
+    "R10": "pass",
+    "R37": "pass"
    }
   },
   {
@@ -189,6 +362,119 @@
     "R8": "pass",
     "R9": "pass",
     "R10": "pass"
+   }
+  },
+  {
+   "row": "hono-2.34.0",
+   "environment": "devnet",
+   "stack": "hono",
+   "version": "2.34.0",
+   "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+   "checks_run": 11,
+   "checks_passed": 11,
+   "failed_count": 0,
+   "tool": "x402-conformance-svm 2.0.0",
+   "run_at": "2026-12-22T07:09:15.605Z",
+   "run": "evidence/impl-matrix/hono-2.34.0/run.json",
+   "sums": "evidence/impl-matrix/hono-2.34.0/SHA256SUMS",
+   "sha256": {
+    "run.json": "226baa1d5cfe68b61eca5f5bb88cf4e104853db2a8446d8283a1b7bc55f513be",
+    "README.md": "030de152dbd8d1b9160939a78a3c5b330c5ad9db6e638ad5bdbbe8e533233bf8"
+   },
+   "summary": {
+    "checks": 11,
+    "failed": 0,
+    "failed_ids": [],
+    "unsupported": false,
+    "passed": 11,
+    "unsupported_ids": []
+   },
+   "consent": null,
+   "checks": {
+    "R0": "pass",
+    "R1": "pass",
+    "R2": "pass",
+    "R3": "pass",
+    "R4": "pass",
+    "R5": "pass",
+    "R6": "pass",
+    "R7": "pass",
+    "R8": "pass",
+    "R9": "pass",
+    "R10": "pass"
+   }
+  },
+  {
+   "row": "hono-2.35.0",
+   "environment": "devnet",
+   "stack": "hono",
+   "version": "2.35.0",
+   "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+   "checks_run": 12,
+   "checks_passed": 12,
+   "failed_count": 0,
+   "tool": "x402-conformance-svm 2.2.0",
+   "run_at": "2026-12-26T03:51:24.369Z",
+   "run": "evidence/impl-matrix/hono-2.35.0/run.json",
+   "sums": "evidence/impl-matrix/hono-2.35.0/SHA256SUMS",
+   "sha256": {
+    "run.json": "49ef120bab9f85e6598793590d20e0e9368397a2443703ad1f4c2f0296f7d1d0",
+    "README.md": "22ff87d17a0fb7d8f81c6cae19356b9b1909c3cb6f412b85fe44432d146da66e"
+   },
+   "summary": {
+    "checks": 12,
+    "failed": 0,
+    "failed_ids": [],
+    "unsupported": false,
+    "passed": 12,
+    "unsupported_ids": []
+   },
+   "consent": null,
+   "checks": {
+    "R0": "pass",
+    "R1": "pass",
+    "R2": "pass",
+    "R3": "pass",
+    "R4": "pass",
+    "R5": "pass",
+    "R6": "pass",
+    "R7": "pass",
+    "R8": "pass",
+    "R9": "pass",
+    "R10": "pass",
+    "R37": "pass"
+   }
+  },
+  {
+   "row": "sui-facilitator-uig-studios",
+   "environment": "testnet",
+   "stack": "sui-facilitator-uig-studios",
+   "version": "0.1.0+f382028",
+   "network": "sui:testnet",
+   "checks_run": 4,
+   "checks_passed": 4,
+   "failed_count": 0,
+   "tool": "x402-conformance 2.1.0",
+   "run_at": "2026-12-23T21:50:43Z",
+   "run": "evidence/impl-matrix/sui-facilitator-uig-studios/run.json",
+   "sums": "evidence/impl-matrix/sui-facilitator-uig-studios/SHA256SUMS",
+   "sha256": {
+    "README.md": "ffa016d9d82ae0f8de1b2ae6cfa4f05204114b1c76f8e4cf18f5b82413d085d0",
+    "run.json": "4c576bfa6a77273cc1a3484aa41facb2d3cb8a6134cf2a6897c3eda5fdc031df"
+   },
+   "summary": null,
+   "consent": "https://github.com/atsp-protocol/x402-conformance/issues/540",
+   "nothing_to_grade": [
+    "S3",
+    "S4"
+   ],
+   "checks": {
+    "S0": "pass",
+    "S1": "pass",
+    "S2": "pass",
+    "S3": "not_applicable",
+    "S4": "not_applicable",
+    "F15": "pass"
    }
   }
  ]

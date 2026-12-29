@@ -17,16 +17,22 @@ RUN apt-get update \
 WORKDIR /opt/x402-conformance
 COPY pyproject.toml README.md LICENSE NOTICE ./
 COPY src ./src
-RUN python3 -m venv /opt/venv && /opt/venv/bin/pip install --no-cache-dir . && rm -rf build src/*.egg-info
+RUN python3 -m venv /opt/venv && /opt/venv/bin/pip install --no-cache-dir . && /opt/venv/bin/pip uninstall -y setuptools \
+ && rm -rf build src/*.egg-info
 
 COPY ts/package.json ts/package-lock.json ts/tsconfig.json ./ts/
 COPY ts/src ./ts/src
 RUN cd ts && npm ci --no-audit --no-fund && npx tsc -p . && npm prune --omit=dev --no-audit --no-fund
 
 COPY docs/FIXES.md ./docs/FIXES.md
+COPY docs/check-ids.json ./docs/check-ids.json
+COPY agent ./agent
+COPY corpus/cases ./corpus/cases
 COPY ts/mcp/package.json ts/mcp/package-lock.json ts/mcp/tsconfig.json ts/mcp/server.json ./ts/mcp/
 COPY ts/mcp/src ./ts/mcp/src
 RUN cd ts/mcp && npm ci --no-audit --no-fund && npx tsc -p . && cp ../../docs/FIXES.md dist/FIXES.md \
+ && cp -r ../../agent dist/agent && cp ../../docs/check-ids.json dist/check-ids.json \
+ && mkdir -p dist/corpus && (cp ../../corpus/cases/*.json dist/corpus/ || true) \
  && npm prune --omit=dev --no-audit --no-fund && npm cache clean --force
 
 COPY ts/docker/x402-conformance.sh /usr/local/bin/x402-conformance

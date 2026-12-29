@@ -1,7 +1,7 @@
 # Threat model
 
-Scope: the money-safety properties of an x402 V2 payment, as seen by a resource server that trusts a facilitator
-on Solana. Everything here is experimental.
+Scope: the money-safety properties of an x402 V2 payment, as seen by a resource server that trusts a facilitator,
+on Solana and on EVM networks. Everything here is experimental.
 
 | # | threat | effect | check | Lean |
 |---|---|---|---|---|
@@ -13,7 +13,7 @@ on Solana. Everything here is experimental.
 | T9 | A `settlement_pending` payment is marked as seen before it is final, so its retry gets `duplicate_settlement` | A paid purchase is never fulfilled | F7 | `pending_never_credits`, `reconcile_credits_once` |
 | T10 | A transaction that failed on chain keeps being reported as `settlement_pending` | The resource server waits forever, or eventually guesses | F8 | `resolved_final`, `failed_never_pending`, `failed_never_credits` |
 | T6 | `/supported` advertises V1 names or an invalid fee payer | Clients sign against the wrong network or sponsor | S2 to S4 | n/a |
-| T7 | The suite itself causes harm | Payments, signing or load against third parties | Live and resource modes are GET-only (tested); devnet only, with throwaway keypairs from a directory outside the repository; no keys of yours held | n/a |
+| T7 | The suite itself causes harm | Payments, signing or load against third parties | Live mode is GET-only, and resource mode and the server probes send GET by default; an unpaid POST off loopback needs the operator's written permission, in the CLIs and in the library, and carries no payment or signature (tested); testnets only (Solana devnet, Base Sepolia), with throwaway keys only: the probes make theirs in memory for the run, and only the devnet runner reads its keypairs from a directory outside the repository; no keys of yours held | n/a |
 | T8 | Results are misreported | False claims about a facilitator | Raw bodies and SHA256SUMS committed per run; `test_committed_evidence_reproduces` | n/a |
 | T11 | A payment verified under one set of requirements is presented under different requirements (amount escalation, recipient or resource substitution) | The payment authorises a request it was never made for | F10 | n/a |
 | T12 | `/verify` commits payment state | A payment is burned without being settled, or counted twice | F11 | n/a |
@@ -22,9 +22,8 @@ on Solana. Everything here is experimental.
 
 ## Out of scope
 The facilitator's own key custody, fee-payer drain attacks (SVM exact §2.1, already specified and tested by
-facilitators), facilitator checks for EVM schemes (P5 reads EVM `exact` offers, and the resource-server and client checks run on Base
-Sepolia as well as Solana devnet), and `upto` and `batch-settlement` settlement on a chain (U1 to U3 and B1 to B3 grade
-the resource server against a double). They may come later and will be listed in the roadmap if they do.
+facilitators), and `upto` and `batch-settlement` settlement on a chain (the resource-server checks for those schemes run against a
+double). They may come later and will be listed in the roadmap if they do. The resource-server and client checks run on Base Sepolia as well as Solana devnet; the EVM facilitator checks are in scope.
 
 ## Disclosure
 A failing check against a named facilitator goes to that facilitator privately first (see `SECURITY.md`). It is

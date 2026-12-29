@@ -36,7 +36,9 @@ covers and on a component that covers nothing.
         <!-- docs-aligned:NAME --> markers (README counts and pins, the architecture status, the VV summary) are
         current; CHANGELOG.md starts with ## Unreleased and no doc names a version older than the latest release;
         docs/SPEC.md and docs/FIXES.md cover every built check; docs/VV.md has one row per criterion; the architecture
-        page names every module; the README Action tables name every input and output; offline ranges name F1-F14;
+        page names every module; the README Action tables name every input and output; an F range in a current doc
+        or a shipped text (RANGE_TEXTS) is the devnet F1 to F6 or the offline run's own range, read from
+        harness.check_safety;
         no doc calls a signed task proposed; relative links and anchors resolve, except under
         docs/spec-snapshots/, which is the upstream's text; and --drift passes.
         --fix rewrites the generated blocks, the Unreleased task wording, docs/INTERDEPENDENCY.md and the generated
@@ -48,6 +50,7 @@ covers and on a component that covers nothing.
 from __future__ import annotations
 
 import ast
+import concurrent.futures
 import fnmatch
 import glob
 import json
@@ -80,8 +83,9 @@ def tracked(root: str) -> list[str]:
         return sorted(set(files))  # a file mid-merge is listed once per stage
     out = []  # not a git tree (the tests' copies): every file, dotfiles included, outside .git and node_modules
     for d, dirs, names in os.walk(root):
-        dirs[:] = [x for x in dirs if x not in (".git", "node_modules")]
-        out += [os.path.relpath(os.path.join(d, n), root) for n in names]
+        dirs[:] = [x for x in dirs if x not in (".git", "node_modules", ".next", "__pycache__")
+                   and not os.path.exists(os.path.join(d, x, "pyvenv.cfg"))]   # nor in a Python environment
+        out += [os.path.relpath(os.path.join(d, n), root) for n in names if not n.endswith((".pyc", ".pyo"))]
     return sorted(out)
 
 
@@ -164,7 +168,9 @@ def doc_files(root: str) -> list[str]:
 
 def code_flags(root: str) -> dict[str, set[str]]:
     py: set[str] = set()
-    for f in ("src/x402conf/cli.py", "src/x402conf/devnet/runner.py"):  # x402conf devnet hands its flags to the runner
+    # x402conf devnet and x402conf parity hand their flags to their runners
+    for f in ("src/x402conf/cli.py", "src/x402conf/facilitator_command.py", "src/x402conf/devnet/runner.py",
+              "src/x402conf/parity/runner.py"):
         py.update(re.findall(r"add_argument\(\s*\"(--[a-z][a-z0-9-]*)\"", read(root, f)))
     ts_src = read(root, "ts/src/cli.ts")
     ts: set[str] = set()
@@ -174,6 +180,7 @@ def code_flags(root: str) -> dict[str, set[str]]:
     if b:
         ts.update(f"--{x}" for x in re.findall(r"\"([a-z][a-z0-9-]*)\"", b.group(1)))
     ts.update(re.findall(r"argv\.includes\(\"(--[a-z][a-z0-9-]*)\"\)", ts_src))
+    ts.update(re.findall(r"argv\[0\] === \"(--[a-z][a-z0-9-]*)\"", ts_src))
     ts.update(re.findall(r"\"(--[a-z][a-z0-9-]*)\"(?=[^\n]*\]\.includes\(argv)", ts_src))
     plugin = set(re.findall(r"addoption\(\s*\"(--[a-z][a-z0-9-]*)\"", read(root, "src/x402conf/pytest_plugin.py")))
     return {"x402conf": py | {"--help"}, "x402conf-svm": ts | {"--help"}, "pytest": plugin}
@@ -267,29 +274,184 @@ def versions(root: str, at: str | None = None) -> dict[str, str]:
 # (id, kind, globs, what). The first component whose glob matches a file owns it, so specific ones come first.
 COMPONENTS: list[tuple[str, str, tuple[str, ...], str]] = [
     ("interdeps", "code", ("tools/interdeps.py",), "this map's generator, drift check and PR gate"),
-    ("governance", "doc", ("GOVERNANCE.md", "tools/check_ids.py"),
+    ("governance", "doc", ("GOVERNANCE.md", "tools/check_ids.py", "tools/check_admission.py"),
      "how the project is run, and the tool that writes and checks the stable check-id registry"),
-    ("spec-anchors", "code", ("tools/spec_anchors.py",),
+    ("spec-anchors", "code", ("tools/spec_anchors.py", ".github/workflows/spec-drift.yml"),
      "pins each normative check id to a line of the vendored upstream spec and checks the USENIX crosswalk"),
+    ("spec-read", "code", ("tools/spec_read.py", "docs/spec-reads/**", "evidence/spec-read/**"),
+     "what the specification added, changed or dropped between two snapshots: a word and a reason for each binding line; "
+     "and for each release from 2.3.0 on the record of what it was read against"),
     ("interdeps-map", "doc", ("docs/INTERDEPENDENCY.md",), "this map"),
-    ("interdeps-tests", "test", ("tests/test_interdeps.py",), "the generator's tests"),
-    ("coverage", "code", ("tools/build_coverage.py",), "the generator of the check table in docs/COVERAGE.md"),
+    ("interdeps-tests", "test", ("tests/test_interdeps.py", "tests/test_interdeps_shipped_ranges.py"), "the generator's tests"),
+    ("adoption-kits", "code", ("tools/adoption_kits.py", "kits/**"),
+     "the per-SDK adoption kits: the CI workflow, badge and pull request text for another repository"),
+    ("launch-page", "code", ("tools/launch_page.py", "docs/LAUNCH.md"),
+     "XC-295: the launch write-up, built only from published matrix rows with a listing consent record"),
+    ("launch-page-tests", "test", ("tests/test_launch_page.py",), "the launch page's four tests"),
+    ("load-page", "code", ("tools/load_page.py", "docs/LOAD.md"),
+     "XC-362: the page of the load runs, one row for each record, written from the records"),
+    ("load-page-tests", "test", ("tests/test_load_page.py",), "the load page's six tests"),
+    ("agent-load", "code", ("tools/agent_load.py", "evidence/agent-load/**"),
+     "XC-304: one live run of 100 simulated agents on our hosted surfaces, and its record"),
+    ("agent-load-tests", "test", ("tests/test_agent_load.py",), "the 100-agent harness, against loopback doubles"),
+    ("paid-front", "code", ("tools/paid_front_image.py",), "the paid route behind the front's own code, with the real image"),
+    ("open-cells", "code", ("tools/open_cells.py", "docs/site/open-cells.json"),
+     "XC-391: the open cells of the coverage in one list, and a roadmap that calls nothing future that has shipped"),
+    ("open-cells-tests", "test", ("tests/test_open_cells.py",), "the open cells and the roadmap gate, with planted lines"),
+    ("cold-start", "code", ("tools/cold_start_probe.py", "evidence/cold-start/**"),
+     "XC-356: one measured first call to the hosted MCP server after a start, and its record"),
+    ("keep-rows", "code", ("tools/keep_rows.py", ".github/workflows/matrix-row-keep.yml"),
+     "XC-427: open matrix rows stay mergeable, and a row check that breaks off is said in its issue"),
+    ("keep-rows-tests", "test", ("tests/test_keep_rows.py", "tests/test_rows_together.py"),
+     "XC-427, XC-435: twelve and ten tests on repositories made for them"),
+    ("adoption-numbers", "code",
+     ("tools/adoption_numbers.py", "docs/site/adoption/**", ".github/workflows/adoption-numbers.yml"),
+     "XC-376: the adoption page, its history of one line a week, and the workflow that opens a pull request with it"),
+    ("adoption-numbers-tests", "test", ("tests/test_adoption_numbers.py",), "XC-376: the adoption page's eight tests"),
+    ("corpus-tools", "code", ("tools/corpus_build.py", "tools/corpus_admit.py"),
+     "XC-388: makes a case for every check from our own faulty builds, replays every case, holds each to one rule"),
+    ("corpus-tests", "test", ("tests/test_corpus_cases.py",), "XC-388: the rule, the replay and the counts, planted cases too"),
+    ("ai-catalog", "code", ("tools/ai_catalog.py", "evidence/hosted-catalog/**"),
+     "XC-383: writes the hosted server's AI catalog and server card, reads both once after the deploy, and the record"),
+    ("ai-catalog-tests", "test", ("tests/test_ai_catalog.py",), "XC-383: the AI catalog's seven tests"),
+    ("hosted-plan", "code", ("tools/hosted_plan_probe.py", "evidence/hosted-plan/**"),
+     "XC-372: one read of the hosted adoption plan after the deploy that brings it, and its record"),
+    ("hosted-plan-tests", "test", ("tests/test_hosted_plan_probe.py",), "the hosted plan's probe, against loopback stand-ins"),
+    ("independence-tests", "test", ("tests/test_independence.py",),
+     "XC-409: what decides a listing, a row, a badge, a stamp or a verdict reads no payment, and the pages say so"),
+    ("cold-start-tests", "test", ("tests/test_cold_start_probe.py",), "the cold-start probe, against loopback stand-ins"),
+    ("agent-e2e", "code", ("tools/agent_e2e.py", "evidence/agent-e2e/**", ".github/workflows/agent-e2e-live.yml"),
+     "XC-288: a fresh agent walks the entry points on loopback doubles and runs a demo check; XC-301: the same walk "
+     "against the deployed surfaces, nightly; their transcripts"),
+    ("agent-e2e-tests", "test", ("tests/test_agent_e2e.py",), "the agent walk's four tests"),
+    ("registry-live", "code", ("tools/registry_live.py", "registry/live.json", ".github/workflows/registry-live.yml"),
+     "XC-377: each entry of ours in a registry or directory with its state; the live ones are read back once a week"),
+    ("first-steps", "code", ("tools/first_steps.py", ".github/workflows/first-steps.yml"),
+     "XC-447: every address and command of the two entry pages, tried once after each release"),
+    ("workflow-parser", "code", ("tools/workflow-parser/**",),
+     "GitHub's own parser over every workflow that is run or handed out"),
+    ("fix-pages", "code", ("tools/fix_pages.py",), "the page of each release's fix texts on the site"),
+    ("pages-match", "code", ("tools/pages_match_release.py", "docs/corrections.json"),
+     "XC-480: the published site is the latest release's, with main's rows, known faults and corrected fix texts; what a page "
+     "names and no release has is said to come with the next one"),
+    ("pages-match-tests", "test", ("tests/test_pages_match_release.py",), "a tag's site, main beside it; what a page names"),
+    ("first-steps-tests", "test", ("tests/test_first_steps.py",), "what a reader meets first: pages, results, exit codes"),
+    ("verifier", "code", ("verifier/verify-bundle.mjs", "docs/RESULT-BUNDLE.md"),
+     "XC-397: the format of a result bundle and a verifier that shares no code with the suite"),
+    ("verifier-tests", "test", ("verifier/test/**", "verifier/fixtures/**", "tests/test_result_bundle.py"),
+     "the verifier alone, against good and spoiled bundles, and held against the suite's own grades"),
+    ("signed-report-tests", "test", ("tests/test_signed_report.py",),
+     "XC-396: what the Action signs, and who signed a report somebody was given; gh is a stand-in"),
+    ("buyer-facts-tests", "test", ("tests/test_buyer_facts.py",),
+     "XC-407: buyer_facts restates results and nothing else, the same from both languages"),
+    ("json-numbers-tests", "test", ("tests/test_json_numbers.py",),
+     "XC-425: Infinity, NaN and a version of true, the same verdicts from both languages"),
+    ("watch-tests", "test", ("tests/test_watch.py",),
+     "XC-379: the watch and its workflow, step by step, against a server, a repository and a gh of our own"),
+    ("row-number-tests", "test", ("tests/test_row_number.py",),
+     "XC-446: a row counts for one repository by its number; the bot, the verifier, the listing and the queue refuse another"),
+    ("agreement-promise-tests", "test", ("tests/test_agreement_promise.py",),
+     "XC-452: the owner's promise to somebody who gave their code, word for word, and the 90 days for everybody else"),
+    ("payment-record-tests", "test", ("tests/test_payment_record.py", "tests/fixtures/payment-record/**"),
+     "XC-449: the payment record for Express and FastAPI: crash, full disk, copies, wrong answers of a payment service"),
+    ("ci-file-tests", "test", ("tests/test_ci_file.py",),
+     "XC-375: from a report to a CI file; its steps run on a server of ours"),
+    ("registry-live-tests", "test", ("tests/test_registry_live.py",), "the read-back of our entries, against stand-ins"),
+    ("reviews", "code", ("tools/reviews.py", "reviews/**", "docs/REVIEWS.md", "docs/site/reviews.json"),
+     "XC-390: reviews of a check from outside the project, held to who opened the pull request, and their count"),
+    ("reviews-tests", "test", ("tests/test_reviews.py",), "the rules of a review, planted ones refused, and the pages"),
+    ("first-time", "code", ("tools/first_time.py", "docs/ci/first-time.json", "docs/ci/fixtures/**",
+                            ".github/workflows/first-time.yml"),
+     "XC-373: every CI system and stack the docs name, run from our template on a small project, and with a planted fault"),
+    ("first-time-tests", "test", ("tests/test_first_time.py",), "the table, the verdicts and the runs of every row"),
+    ("uptime", "code", ("tools/uptime.py", ".github/workflows/uptime.yml"),
+     "XC-314: about every 30 minutes, healthz, an MCP initialize and the Range's P1 on the hosts.json hosts; one issue opened "
+     "on a failure and closed on recovery; the site reads the latest run"),
+    ("uptime-tests", "test", ("tests/test_uptime.py",), "the uptime monitor's four tests"),
+    ("oauth-tests", "test", ("tests/test_oauth.py",),
+     "XC-309: sign-in on the hosted MCP surface against a loopback identity-provider double, six tests"),
+    ("walkthrough", "code", ("tools/walkthrough/**", "docs/site/walkthrough/**"),
+     "XC-311: the scripted walkthrough: its script, the captions and manifest built from it, and the recorder"),
+    ("walkthrough-tests", "test", ("tests/test_walkthrough.py",), "the walkthrough's tests"),
+    ("usage-tests", "test", ("tests/test_stats.py",), "XC-315: the hosted usage counters' eight tests"),
+    ("legal-pages", "code", ("tools/legal_pages.py", "docs/legal/**"),
+     "XC-306: the privacy, terms and support texts, the record of their approval, and the tool that builds the pages"),
+    ("legal-pages-tests", "test", ("tests/test_legal_pages.py",), "the legal pages' five tests"),
+    ("store-packages", "code", ("tools/store_packages.py", "store/**", ".mcp.json", "gemini-extension.json"),
+     "XC-310: the packages for the remote app stores, generated from the shared metadata, the hosted address and the icons; "
+     "XC-339: the two agent config files at the root, from the same generator"),
+    ("store-packages-tests", "test", ("tests/test_store_packages.py",), "the store packages' six tests"),
+    ("brand", "code", ("tools/brand_icons.py", "docs/site/brand/**"),
+     "XC-307: the square mark, the record of its approval, and the icons rendered from it"),
+    ("brand-tests", "test", ("tests/test_brand_icons.py",), "the icon set's three tests"),
+    ("changelog-fragments", "code", ("tools/changelog.py", "changes/**"),
+     "XC-299: changelog fragments, assembled at release, and the gate for source changes without one"),
+    ("changelog-fragments-tests", "test", ("tests/test_changelog.py",), "the changelog fragments' tests"),
+    ("catalog-walk", "code", ("tools/catalog_walk.py", "evidence/catalog-walk/**"),
+     "XC-330: every check of agent/catalog.json walked on the route the catalogue names, and the record of it"),
+    ("walks", "code", ("tools/walks.py", "evidence/walks/**", "ts/test/walk-stories.ts"),
+     "XC-481: seals a round of walks, reads a walk's log and holds the rounds; the judge's run of the money stories"),
+    ("walks-tests", "test", ("tests/test_walks.py",), "a planted record for each rule of a walk and of a round"),
+    ("catalog-walk-tests", "test", ("tests/test_every_route.py",), "the walk's four tests"),
+    ("full-catalog-tests", "test", ("tests/test_full_catalog.py",),
+     "XC-324: every public field of agent/catalog.json equals its source, one versioned shape, the same bytes everywhere"),
+    ("agent-surface", "code", ("tools/agent_surface.py", "tools/schema_compat.py", "AGENTS.md", "agent/**", "skills/**"),
+     "the machine-readable agent surface: the adoption workflow, the check catalogue and its templates, "
+     "generated by tools/agent_surface.py and checked in CI"),
+    ("coverage", "code", ("tools/build_coverage.py", "tools/coverage_ledger.py", "tools/evidence_guard.py",
+                          "tools/release_gate.py", "tools/release_verify.py", "tools/lessons.py", "docs/lessons.json",
+                          "tools/known_faults.py", "docs/known-faults.json",
+                          "tools/readme_page.py", "docs/site/readme/**", "evidence/readme-demo/**",
+                          "docs/coverage-ledger.json"),
+     "the generator of the check table in docs/COVERAGE.md, the coverage ledger checker, the shared "
+     "evidence guard, the look at what the registries serve, the page of our own faults and the known faults of each release"),
+    ("known-faults-tests", "test", ("tests/test_known_faults.py",),
+     "XC-479: the list holds what the change logs name, every result names it, and nothing is fetched unasked, six tests"),
+    ("testbed", "code", ("testbed/**", "tools/testbed.py", ".github/workflows/testbed.yml"),
+     "XC-489: the test codebase: small projects, what a run of each has to show, the tool and the jobs that hold them"),
+    ("testbed-tests", "test", ("tests/test_testbed.py",),
+     "XC-489: every project twice, the ways the gate fails, the source of every row and what the folder covers, sixteen tests"),
+    ("stamp", "code", ("tools/stamp.mjs",),
+     "XC-399: makes a stamp from a signed passing url-mode run, in two commands around the owner's own signing"),
+    ("monitor-tests", "test", ("tests/test_monitor.py",), "XC-400: the monitor's page agrees with its code, four tests"),
+    ("monitor-receiver-tests", "test", ("tests/test_monitor_receiver.py",),
+     "XC-401: the hosted receiver of the monitor's counts, and what the pages say of it, sixteen tests"),
+    ("adopt-kit", "code", ("tools/adopt_runner.py",),
+     "XC-371: the reference runner of the adoption workflow, its doubles, and the check of any agent's run"),
+    ("adopt-kit-tests", "test", ("tests/test_adopt_conformance.py",), "XC-371: the adoption kit\'s eight tests"),
+    ("adopt-resume-tests", "test", ("tests/test_adopt_resume.py",),
+     "XC-380: the second version of the workflow, and the runner cut off everywhere and started again, twelve tests"),
+    ("skill-file-tests", "test", ("tests/test_skill_file.py",),
+     "XC-382: the skill file keeps to its format and names nothing that does not exist, five tests"),
+    ("adopt-placeholders-tests", "test", ("tests/test_adopt_placeholders.py",),
+     "XC-370: every placeholder of the adoption workflow says how its value is found and checked, five tests"),
+    ("adopt-steps-tests", "test", ("tests/test_adopt_steps.py",),
+     "XC-378: every step of the adoption workflow states all of its members, six tests"),
+    ("surface", "code", ("tools/surface.py",),
+     "the public-surface snapshot tool and its 1.7.0 compatibility baseline, checked in CI"),
+    ("system-map", "code", ("tools/system_map.py",),
+     "the system map gate: every stage has code, unit tests and an end-to-end test that names its tool"),
     ("traceability", "code", ("tools/traceability.py",),
      "the generator of docs/TRACEABILITY.md: every check classified normative (with its spec anchor) or hardening"),
     ("contract", "contract", ("proofline.json", "proofline.json.sig", "guard/owner.pub"),
      "the owner-signed contract, its signature and key"),
     ("proposals", "contract", ("docs/proposals/**",), "proposed, unsigned contract addenda"),
     ("claims", "data", ("vv/claims.json",), "the tasks claimed done"),
-    ("vv", "code", ("tools/vv.py", "tools/verify-sig.mjs", "vv/costs.json"),
+    ("vv", "code", ("tools/vv.py", "tools/verify-sig.mjs", "tools/name_guard.mjs", "tools/no_follow_guard.py", "vv/costs.json",
+              "tools/suite_shards.py", "tools/suite_times.py"),
      "the V&V runner, its shard costs and the signature check"),
     ("doc-examples", "code", ("tools/doc_examples.py",),
      "the runnable docs examples: the fences marked in the docs, run against the bundled mock in CI"),
     ("vv-doc", "doc", ("docs/VV.md",), "the V&V matrix"),
     ("catalog", "code", ("src/x402conf/spec.py", "src/x402conf/types.py"), "the check catalogue and its types"),
     ("pytest-plugin", "code", ("src/x402conf/pytest_plugin.py",), "the pytest plugin"),
+    ("parity", "code", ("src/x402conf/parity/**", "tools/parity_report.py", "ts/parity-harness/**",
+                        "examples/python/parity_harness.py", "examples/go/parity/**"),
+     "the cross-SDK parity oracle: the runner, the report and one harness per SDK at the pinned upstream release"),
     ("devnet", "code", ("src/x402conf/devnet/**", "src/x402conf/fixtures/**"),
      "the devnet runner, its node helpers and fixtures"),
-    ("py-suite", "code", ("src/x402conf/**", "pyproject.toml"), "the Python suite: CLI, harness, mock and package"),
+    ("py-suite", "code", ("src/x402conf/**", "pyproject.toml", "tools/token_domains.py", "tools/source_commit.py"),
+     "the Python suite: CLI, harness, mock and package, and the reader of its token-domain table (XC-353)"),
     ("py-tests", "test", ("tests/**",), "the Python tests"),
     ("quickstarts", "code", ("tools/quickstart.sh", "examples/.gitignore", "examples/express/**", "examples/hono/**",
                             "examples/next/**", "examples/fastapi/**", "examples/flask/**", "examples/go/**"),
@@ -300,30 +462,44 @@ COMPONENTS: list[tuple[str, str, tuple[str, ...], str]] = [
     ("ts-cli", "code", ("ts/src/cli.ts",), "the x402conf-svm CLI"),
     ("ts-suite", "code", ("ts/src/**", "ts/package.json", "ts/package-lock.json", "ts/tsconfig.json", "ts/LICENSE"),
      "the TypeScript suite, library and matchers"),
-    ("ts-tests", "test", ("ts/test/**", "ts/vitest/**", "ts/vitest.config.mjs"),
+    ("ts-tests", "test", ("ts/test/**", "ts/vitest/**", "ts/vitest.config.mjs", "ts/test-run.mjs"),
      "the TypeScript tests and the vitest matchers"),
     ("ts-examples", "code", ("ts/example/**",), "the TypeScript example servers"),
     ("ts-readme", "doc", ("ts/README.md",), "the npm package README"),
     ("mcp-readme", "doc", ("ts/mcp/README.md",), "the MCP package README"),
     ("mcp-tests", "test", ("ts/mcp/test/**",), "the MCP tests"),
     ("mcp", "code", ("ts/mcp/**",), "the MCP server and the AI SDK and LangChain tools"),
-    ("action", "code", ("action.yml",), "the GitHub Action"),
+    ("action", "code", ("action.yml", "action-dist/**", "tools/build_action.py"),
+     "the GitHub Action and its prebuilt probe"),
     ("distribution", "deploy",
-     ("ts/docker/**", "ts/ci/**", ".github/workflows/mcp-registry.yml", ".github/workflows/pages.yml"),
-     "the Docker image, the GitLab CI component, the MCP Registry and Pages publishing"),
-    ("mutation-matrix", "test", ("tools/mutation_matrix.py", "docs/site/mutation-matrix.json"),
-     "the mutation matrix: which faulty build each check is proven to catch, built from the catalogue, on the site"),
+     ("ts/docker/**", "ts/ci/**", ".github/workflows/mcp-registry.yml", ".github/workflows/pages.yml",
+      "registry/**", "smithery.yaml", "tools/registry_metadata.py", "tools/openapi.py", "glama.json", "deploy/cloudflare/**",
+      "tools/range_worker.py"),
+     "the Docker image, the GitLab CI component, the MCP Registry, the glama manifest and Pages publishing, the "
+     "directory entries, and the Cloudflare deploy kit (the hosted discovery files included)"),
+    ("mutation-matrix", "test", ("tools/mutation_matrix.py", "docs/site/mutation-matrix.json", "tools/suite_mutants.py",
+      "evidence/suite-mutants.json"),
+     "the mutation matrix: which faulty build each check is proven to catch, built from the catalogue, on the site; and "
+     "the other way round, the wrong rules of the reference that no offline check sees (XC-454)"),
     ("site", "doc", ("docs/site/**",), "the project site"),
     ("lean", "code", ("lean/**", "tools/lean_axioms.py"), "the Lean models and the axiom check"),
     ("corpus-schemas", "data", ("corpus/*.schema.json",), "the corpus case and report schemas"),
     ("corpus", "data", ("corpus/**",), "the corpus of anonymised cases and its fixtures"),
     ("evidence", "data", ("evidence/**",), "hashed evidence from live and devnet runs"),
-    ("impl-matrix", "code", (".github/workflows/impl-matrix.yml",),
+    ("impl-matrix", "code", (".github/workflows/impl-matrix.yml", "tools/impl_matrix_agree.py"),
      "the implementation matrix workflow: the probe against stock servers at pinned versions, one job per evidence row"),
-    ("compat-matrix", "code", ("tools/compat_matrix.py", "tools/row_from_evidence.py", ".github/workflows/compat-matrix.yml",
-                       "tools/matrix_rows.py", "matrix/**", ".github/workflows/matrix-row.yml",
+    ("compat-matrix", "code", ("tools/compat_matrix.py", "tools/row_from_evidence.py",
+                                "tools/maintainer_run.py", "tools/url_run.py", ".github/workflows/maintainer-run.yml",
+                                ".github/workflows/compat-matrix.yml",
+                       "tools/matrix_rows.py", "tools/plain_block.py", "matrix/**", ".github/workflows/matrix-row.yml",
                        "tools/matrix_freshness.py", ".github/workflows/matrix-freshness.yml",
-                       "tools/run_queue.py", ".github/workflows/run-queue.yml", "tools/attestation.py"),
+                       "tools/run_queue.py", ".github/workflows/run-queue.yml", "tools/attestation.py",
+                       "tools/matrix_withdraw.py", "tools/release_watch.py", "tools/merchant_rows.py",
+                       "tools/auto_listing.py", "tools/pin_suite.py", "tools/owner_add.py", "tools/verify-owner-add.mjs",
+                       "tools/discover_rows.py", ".github/workflows/matrix-discover.yml",
+                       ".github/workflows/conformance.yml",
+                       ".github/workflows/matrix-auto-merge.yml", ".github/workflows/e2e-listing.yml",
+                       ".github/workflows/acceptance-listing.yml"),
      "the compatibility matrix: docs/compat-matrix.json and the table in docs/MATRIX.md, generated from the "
      "implementation-matrix runs and rebuilt on a schedule"),
     ("readme", "doc", ("README.md", "RELEASES.md"), "the project README and the release map"),
@@ -334,7 +510,9 @@ COMPONENTS: list[tuple[str, str, tuple[str, ...], str]] = [
      "contributing, conduct, security and templates"),
     ("legal", "doc", ("LICENSE", "NOTICE", "DATA-LICENSE", "CITATION.cff"),
      "the code licence and notice, the CC BY 4.0 data licence for public results, and the citation file"),
-    ("ci", "gate", (".github/workflows/ci.yml", ".github/truedone.yml", ".gitignore"),
+    ("ci", "gate", (".github/workflows/ci.yml", ".github/workflows/codeql.yml", ".github/codeql/codeql-config.yml",
+                    ".github/truedone.yml", ".gitignore",
+                    "requirements-dev.txt"),
      "CI: lint, tests, Lean, the TS and MCP builds, V&V, red-green and this map"),
 ]
 GATE_KINDS = ("doc", "contract", "test")
@@ -342,7 +520,11 @@ U, R = "update", "review"
 EDGES: list[tuple[str, str, str]] = [
     ("interdeps", "interdeps-map", U), ("interdeps", "interdeps-tests", R), ("interdeps", "ci", R),
     ("interdeps-tests", "ci", R), ("coverage", "interdeps-map", U), ("coverage", "docs", U), ("coverage", "py-tests", R),
-    ("catalog", "coverage", R), ("catalog", "traceability", R), ("traceability", "docs", U),
+    ("surface", "interdeps-map", U), ("surface", "docs", U), ("surface", "py-tests", R),
+    ("system-map", "interdeps-map", U), ("system-map", "docs", U), ("system-map", "ci", R), ("system-map", "py-tests", R),
+    ("catalog", "coverage", R), ("catalog", "traceability", R), ("catalog", "agent-surface", R),
+    ("agent-surface", "interdeps-map", U), ("agent-surface", "ci", R), ("agent-surface", "py-tests", R),
+    ("traceability", "docs", U),
     ("traceability", "interdeps-map", U), ("traceability", "ci", R),
     ("contract", "interdeps-map", U), ("contract", "vv", R), ("contract", "vv-doc", R),
     ("contract", "claims", R), ("proposals", "interdeps-map", U), ("proposals", "contract", R),
@@ -370,6 +552,8 @@ EDGES: list[tuple[str, str, str]] = [
     ("ts-cli", "impl-matrix", R), ("ts-examples", "impl-matrix", R), ("py-examples", "impl-matrix", R),
     ("impl-matrix", "evidence", R),
     ("evidence", "compat-matrix", R), ("compat-matrix", "docs", R), ("compat-matrix", "ci", R),
+    ("parity", "docs", R), ("parity", "py-tests", R), ("parity", "evidence", R), ("parity", "ci", R),
+    ("parity", "interdeps-map", U), ("py-suite", "parity", R),
 ]
 ACK = re.compile(r"^[ \t]*Interdeps-Ack:[ \t]*(?P<ids>[A-Za-z0-9_.-]+(?:[ \t]*,[ \t]*[A-Za-z0-9_.-]+)*)"
                  r"[ \t]+-[ \t]+(?P<why>\S.*)$", re.M)
@@ -502,10 +686,10 @@ def build(root: str) -> str:
             o.append(f'  {d.replace("-", "_")} --> {t["id"].replace("-", "_")}')
     o.append("  classDef done fill:#e6f4ea,stroke:#2e7d32")
     o.append("  classDef proposed stroke-dasharray: 4 3")
+    # One class statement per task, not one line for all: two pull requests that each claim a task then change two
+    # different lines of the map, and git merges them without a conflict.
     for st in ("done", "proposed"):
-        group = [t["id"].replace("-", "_") for t in ts if t["_status"] == st]
-        if group:
-            o.append(f"  class {','.join(group)} {st}")
+        o += [f'  class {t["id"].replace("-", "_")} {st}' for t in ts if t["_status"] == st]
     o += ["```", "", "Green boxes are done, plain boxes signed and open, round dashed boxes proposed.", ""]
     missing = sorted({d for t in ts for d in t.get("depends_on", []) if d not in ids})
     if missing:
@@ -609,10 +793,18 @@ def action_params(root: str) -> list[str]:
     return o
 
 
+
+def _major_tag() -> str:
+    """The Action's floating tag, from the one place it is derived (agent_surface.major_tag, XC-297)."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import agent_surface
+    return agent_surface.major_tag(agent_surface.tree_version())
+
+
 ENTRY_POINTS = [
     ("CLI x402conf (PyPI)", "src/x402conf/cli.py", "pip install x402-conformance"),
     ("CLI x402-conformance-svm (npm)", "ts/src/cli.ts", "npx x402-conformance-svm"),
-    ("GitHub Action", "action.yml", "uses: atsp-protocol/x402-conformance@v1"),
+    ("GitHub Action", "action.yml", f"uses: atsp-protocol/x402-conformance@{_major_tag()}"),
     ("TypeScript library and matchers", "ts/src/testing.ts", "import from x402-conformance-svm"),
     ("MCP server", "ts/mcp/src/server.ts", "npx x402-conformance-mcp"),
     ("Vercel AI SDK tools", "ts/mcp/src/ai-sdk.ts", "x402-conformance-mcp/ai-sdk"),
@@ -674,6 +866,10 @@ NEVER_WRITE = ("proofline.json", ".sig", "guard/")
 CURRENT = ("README.md", "RELEASES.md", "docs/ARCHITECTURE.md", "docs/COVERAGE.md", "docs/ROADMAP.md", "docs/MATRIX.md",
            "docs/USING.md", "docs/RUN-IT-YOURSELF.md", "docs/BADGE.md", "docs/ADOPTION.md", "docs/THREAT-MODEL.md",
            "ts/mcp/README.md", "CONTRIBUTING.md", "SECURITY.md")
+# Shipped text outside the docs that names check ranges: the Action, the CLI help, the MCP tools, the npm README, the
+# site and the bug form. The F range rule reads these too (XC-173).
+RANGE_TEXTS = ("action.yml", "src/x402conf/cli.py", "src/x402conf/harness.py", "ts/mcp/src/tools.ts", "ts/README.md",
+               "docs/site/index.html", ".github/ISSUE_TEMPLATE/bug.yml")
 # Every module the architecture page has to name. A row may name a file, its directory (with the trailing slash) or,
 # for the Lean models, the file name.
 MODULE_GLOBS = ("src/x402conf/*.py", "src/x402conf/devnet/*.py", "ts/src/*.ts", "tools/*", "lean/X402Conformance/*.lean")
@@ -683,6 +879,11 @@ GENERATORS = (  # (tool, args to check, args to write) run with --root; the inte
     ("tools/mutation_matrix.py", ("--check",), ("--write",)),
     ("tools/compat_matrix.py", ("--check",), ("--write",)),
     ("tools/matrix_rows.py", ("--check",), ("--write",)),
+    ("tools/load_page.py", ("--check",), ()),
+    ("tools/reviews.py", ("--docs", "--check"), ("--docs",)),
+    ("tools/coverage_ledger.py", ("--check",), ("--write",)),
+    ("tools/open_cells.py", ("--write", "--check"), ("--write",)),
+    ("tools/open_cells.py", ("--roadmap", "--check"), ("--roadmap", "--check")),
 )
 
 
@@ -736,6 +937,16 @@ def id_list(ids: list[str]) -> str:
     return ", ".join(out)
 
 
+# This repository on GitHub. README links to its own files are absolute, so they work where the README is shown off
+# GitHub (PyPI, npm); broken_links maps them back to paths and holds them to the same rule as relative links.
+SELF = "https://github.com/atsp-protocol/x402-conformance"
+
+
+def open_cells(root: str) -> int:
+    """The number tools/open_cells.py wrote (XC-391); its own --check, one of GENERATORS, holds the file to the code."""
+    return int(json.loads(read(root, "docs/site/open-cells.json") or '{"count": 0}')["count"])
+
+
 def render_blocks(root: str) -> dict[tuple[str, str], str]:
     cat = catalog(root)
     prof = {p: sum(1 for e in cat.values() if e.get("profile") == p) for p in ("normative", "security-profile", "resilience")}
@@ -745,14 +956,17 @@ def render_blocks(root: str) -> dict[tuple[str, str], str]:
     major = rel.split(".")[0] if rel else "1"
     counts = (f"The catalogue has {len(cat)} checks in {len(fams)} families: {prof['normative']} normative, "
               f"{prof['security-profile']} security profile and {prof['resilience']} resilience "
-              f"([docs/COVERAGE.md](docs/COVERAGE.md)). The contract, `proofline.json`, has {st['tasks']} tasks and "
+              f"([docs/COVERAGE.md]({SELF}/blob/main/docs/COVERAGE.md)); "
+              f"{open_cells(root)} cells of the coverage are open ([the list]({SELF}/blob/main/docs/COVERAGE.md#open-cells)). "
+              f"The contract, `proofline.json`, has {st['tasks']} tasks and "
               f"{st['criteria']} acceptance criteria; {len(st['done'])} tasks are claimed done, and CI holds each of them "
-              f"to every criterion ([docs/VV.md](docs/VV.md)).")
-    if st["proposed"]:
-        counts += f" {len(st['proposed'])} more are proposed in unsigned addenda ({id_list(st['proposed'])})."
+              f"to every criterion ([docs/VV.md]({SELF}/blob/main/docs/VV.md)).")
+    # XC-224-AC04 as signed: the README's counts line names no unsigned addendum; the pending ones are named in VV.md
     vv = (f"**At a glance** (generated from `proofline.json` and `vv/claims.json`): {st['tasks']} tasks and "
           f"{st['criteria']} acceptance criteria, {st['mandatory']} of them mandatory, one row each below. "
           f"{len(st['done'])} tasks are claimed done. {len(st['open'])} signed tasks are open: {id_list(st['open'])}.")
+    if st["proposed"]:
+        vv += f" {len(st['proposed'])} more are proposed in unsigned addenda ({id_list(st['proposed'])})."
     return {
         ("README.md", "counts"): counts,
         ("README.md", "pins"): (f"Pin `x402-conformance=={rel}`, `x402-conformance-svm@{rel}` or the Action at `@v{rel}` if "
@@ -844,13 +1058,27 @@ def align_problems(root: str) -> list[str]:
     vv = read(root, "docs/VV.md")
     want = {a["id"]: a.get("statement", "") for t in json.loads(read(root, "proofline.json") or "{}").get("tasks", [])
             for a in t.get("criteria", [])}
-    got = re.findall(r"^\| XC-M?\d+ \|[^|]*\| (XC-M?\d+-AC\d+): ", vv, re.M)
+    # A criterion id may carry one lowercase letter after the digits, as a split half does (XC-02-AC09b). The same
+    # optional suffix is allowed wherever a criterion id is read off a docs/VV.md row (VV_ROW below).
+    CRIT = r"XC-M?\d+-AC\d+[a-z]?"
+    got = re.findall(rf"^\| XC-M?\d+ \|[^|]*\| ({CRIT}): ", vv, re.M)
     for a in sorted(set(want) - set(got)):
         p.append(f"docs/VV.md: no row for {a}")
     for a in sorted(set(got) - set(want)):
         p.append(f"docs/VV.md: a row for {a}, which is not in proofline.json")
     for a in sorted({a for a in got if got.count(a) > 1}):
         p.append(f"docs/VV.md: more than one row for {a}")
+    # every row has as many columns as the header (a cell break lost in an edit shifts the evidence column)
+    sep = re.search(r"(?m)^\|(?:\s*-+\s*\|)+\s*$", vv)
+    ncol = sep.group(0).count("|") - 1 if sep else 0
+    for line in vv.splitlines():
+        m = re.match(rf"^\| XC-M?\d+ \|[^|]*\| ({CRIT}): ", line)
+        n = len(re.split(r"(?<!\\)\|", line.strip())) - 2
+        if m and n != ncol:
+            p.append(f"docs/VV.md: the row for {m.group(1)} has {n} columns, the header has {ncol} "
+                     f"(an unescaped | or a lost cell break)")
+    # the criterion and artefact cells are the signed statement and the signed verifier
+    p += vv_rows(root)[0]
     # the architecture page names every module
     arch = read(root, "docs/ARCHITECTURE.md")
     for f in files:
@@ -860,26 +1088,28 @@ def align_problems(root: str) -> list[str]:
         if f"`{f}`" not in arch and not any(f"`{d}`" in arch for d in parents[1:]) and \
                 not (f.endswith(".lean") and f"`{os.path.basename(f)}`" in arch):
             p.append(f"docs/ARCHITECTURE.md: the components table doesn't name `{f}`")
-    # the README's Action tables name every input and output
-    readme = read(root, "README.md")
+    # the Action tables name every input and output: on the README front page or in the full guide it links (XC-292)
+    readme = read(root, "README.md") + "\n" + read(root, "docs/GUIDE.md")
     act = read(root, "action.yml")
     outs = re.findall(r"^  ([a-z][a-z0-9-]*):$", act.split("\noutputs:", 1)[1].split("\nruns:", 1)[0], re.M) \
         if "\noutputs:" in act else []
     for i in action_inputs(root):
         if not re.search(rf"(?m)^\| [^|]*`{re.escape(i)}`[^|]*\|", readme):
-            p.append(f"README.md: the Action inputs table has no row for `{i}`")
+            p.append(f"README.md / docs/GUIDE.md: the Action inputs table has no row for `{i}`")
     for o in outs:
         if not re.search(rf"(?m)^\| `{re.escape(o)}` \|", readme):
-            p.append(f"README.md: the Action outputs table has no row for `{o}`")
-    # current-state docs: the offline range is F1 to the last F check, the devnet range F1 to F6
-    fmax = max((int(c[1:]) for c in cat if re.fullmatch(r"F\d+", c)), default=0)
-    for path in CURRENT:
+            p.append(f"README.md / docs/GUIDE.md: the Action outputs table has no row for `{o}`")
+    # current-state docs and shipped text: an F range is the devnet F1 to F6 or the offline run's F1 to its last check; or the
+    # line names exactly the checks that the offline run asks, its gaps left out (F1-F15, F20-F24)
+    offline = offline_fs(root)
+    fmax = max(offline, default=0)
+    for path in CURRENT + RANGE_TEXTS:
         text = read(root, path)
         if path == "docs/COVERAGE.md":
             text = re.sub(r"<!-- generated from.*?<!-- end generated -->", "", text, flags=re.S)
         for n, line in enumerate(text.splitlines(), 1):
             for m in re.finditer(r"(?<![A-Za-z0-9])F1(?:-| to )F(\d+)\b", line):
-                if int(m.group(1)) not in (6, fmax):
+                if int(m.group(1)) not in (6, fmax) and named_fs(line) != offline:
                     p.append(f"{path}:{n}: names {m.group(0)}; the offline self-test is F1 to F{fmax} and devnet F1 to F6")
         p += stale_proposed(root, path, text, st["signed"])
     a, b = unreleased(ch)
@@ -888,6 +1118,25 @@ def align_problems(root: str) -> list[str]:
     # relative links and anchors in the tracked Markdown
     p += broken_links(root, files)
     return p
+
+
+def named_fs(line: str) -> set[int]:
+    """The numbers of the F checks that a line names: F1-F15 and F1 to F15 are fifteen of them, F3a is F3."""
+    ends = re.findall(r"(?<![A-Za-z0-9])F(\d+)a?(?:(?:-| to )F(\d+))?\b", line)
+    return {n for a, b in ends for n in range(int(a), int(b or a) + 1)}
+
+
+def offline_fmax(root: str) -> int:
+    """The last numbered F check `x402conf offline` runs. A catalogue check no mode runs (F16 in 1.7.0) does not extend it."""
+    return max(offline_fs(root), default=0)
+
+
+def offline_fs(root: str) -> set[int]:
+    """The numbered F checks `x402conf offline` runs, read from harness.check_safety: its result titles ("F3 ...") and its
+    _fN( calls."""
+    src = read(root, "src/x402conf/harness.py")
+    body = src.split("\ndef check_safety(", 1)[1].split("\ndef ", 1)[0] if "\ndef check_safety(" in src else ""
+    return {int(n) for n in re.findall(r'"F(\d+)a? ', body) + re.findall(r"\b_f(\d+)a?\(", body)}
 
 
 def anchors(text: str) -> set[str]:
@@ -904,12 +1153,24 @@ def broken_links(root: str, files: list[str]) -> list[str]:
     md = [f for f in files if f.endswith(".md") and not f.startswith(skip)]
     for f in md:
         text = re.sub(r"```.*?```", "", read(root, f), flags=re.S)
+        # inline code is not a link: a criterion's regex in a VV cell (`[\x22](x402_[a-z_]+)`) only looks like one. A
+        # real link whose text is code ([`docs/X.md`](docs/X.md)) keeps its ](...) and is still checked.
+        text = re.sub(r"`[^`\n]*`", "", text)
         for m in re.finditer(r"\]\(([^)\s]+)\)", text):
             u = m.group(1)
-            if re.match(r"^[a-z]+:", u):
+            own = re.match(rf"^{re.escape(SELF)}/(?:blob|tree)/[^/?#]+/([^?#]*)(?:\?[^#]*)?(#.*)?$", u)
+            if own:
+                # an absolute link to this repository's own file or folder: checked like a relative one, from the root
+                path, anc = own.group(1).rstrip("/"), (own.group(2) or "#")[1:]
+                tgt = os.path.normpath(path) if path else "."
+                if tgt == ".." or tgt.startswith("../") or os.path.isabs(tgt):
+                    out.append(f"{f}: link to {u}: the path leaves the repository")
+                    continue
+            elif re.match(r"^[a-z]+:", u):
                 continue
-            path, _, anc = u.partition("#")
-            tgt = os.path.normpath(os.path.join(os.path.dirname(f), path)) if path else f
+            else:
+                path, _, anc = u.partition("#")
+                tgt = os.path.normpath(os.path.join(os.path.dirname(f), path)) if path else f
             if not os.path.exists(os.path.join(root, tgt)):
                 out.append(f"{f}: link to {u}: {tgt} does not exist")
             elif anc and tgt.endswith(".md") and anc.lower() not in anchors(read(root, tgt)):
@@ -923,6 +1184,102 @@ def run_tool(root: str, tool: str, args: tuple[str, ...]) -> tuple[int, str]:
     r = subprocess.run([sys.executable, os.path.join(root, tool), *args, "--root", root], capture_output=True, text=True,
                        timeout=600)
     return r.returncode, (r.stdout + r.stderr).strip()
+
+
+# docs/VV.md rows. The criterion and artefact cells of a row are written from the signed contract by one rule, so a
+# row cannot quote a file, an older command or a flattened heredoc in place of what was signed:
+#   criterion  "<id>: <statement>"
+#   artefact   command      the signed cmd as code, one code span per line of it, the lines joined by <br>
+#              grep         `<file>` must be <present|absent> for `<pattern>`
+#              file_exists  `<path>`
+#              metric       `<cmd>` → `<key> <op> <value>`
+#              scope        changed files ⊆ scope.allow
+#              pushed       HEAD on origin/main
+# In either cell every | is written \| (a table cell cannot hold a bare one). A code span takes a fence one backtick
+# longer than the longest run of backticks in its text. The statement is plain text, so each of \ ` * _ < [ ~ & $ in
+# it takes a backslash too. GitHub then shows both cells character for character as signed.
+VV_ROW = re.compile(r"^\| XC-M?\d+ \|[^|]*\| (XC-M?\d+-AC\d+[a-z]?): ")
+VV_CELL = re.compile(r"(?<!\\)\|")
+
+
+def vv_code(text: str) -> str:
+    """text as one Markdown code span inside a table cell. Empty text gives nothing: there is no empty code span."""
+    if not text:
+        return ""
+    fence = "`" * (max((len(m) for m in re.findall(r"`+", text)), default=0) + 1)
+    # CommonMark strips one space from each end of a span that has both, and a backtick at an end would join the fence
+    pad = " " if text[0] == "`" or text[-1] == "`" or (text[0] == " " == text[-1] and text.strip(" ")) else ""
+    return fence + pad + text.replace("|", "\\|") + pad + fence
+
+
+def vv_lines(text: str) -> str:
+    return "<br>".join(vv_code(line) for line in text.split("\n"))
+
+
+def vv_artefact(verifier: dict) -> str | None:
+    """The artefact cell for a signed verifier; None for a verifier type this page has no rule for."""
+    kind = verifier.get("type")
+    if kind == "command":
+        return vv_lines(str(verifier.get("cmd", "")))
+    if kind == "grep":
+        return f"{vv_lines(str(verifier.get('file', '')))} must be {verifier.get('must')} for " \
+               f"{vv_lines(str(verifier.get('pattern', '')))}"
+    if kind == "file_exists":
+        return vv_lines(str(verifier.get("path", "")))
+    if kind == "metric":
+        return f"{vv_lines(str(verifier.get('cmd', '')))} → " \
+               f"{vv_code(' '.join(str(verifier.get(k)) for k in ('key', 'op', 'value')))}"
+    return {"scope": "changed files ⊆ scope.allow", "pushed": "HEAD on origin/main"}.get(str(kind))
+
+
+def vv_criterion(crit: dict) -> str:
+    """The criterion cell: the signed statement as plain text. Each character Markdown would read as markup takes a
+    backslash, so <slug> is not dropped as a tag and __future__ is not set in bold."""
+    return f"{crit['id']}: " + "<br>".join(re.sub(r"([\\`*_<\[~&|$])", r"\\\1", str(crit.get("statement", ""))).split("\n"))
+
+
+def vv_columns(text: str) -> tuple[dict[str, int], int]:
+    """Column name to piece index, and the number of pieces, as VV_CELL splits the header row above the separator."""
+    lines = text.splitlines()
+    at = next((i for i, x in enumerate(lines) if re.match(r"^\|(?:\s*-+\s*\|)+\s*$", x)), 0)
+    head = VV_CELL.split(lines[at - 1].strip()) if at else []
+    return {c.strip(): i for i, c in enumerate(head) if c.strip()}, len(head)
+
+
+def vv_rows(root: str, fix: bool = False) -> tuple[list[str], str]:
+    """Problems in the criterion and artefact cells of docs/VV.md, and the page with those cells rewritten when fix."""
+    text = read(root, "docs/VV.md")
+    crits = {a["id"]: a for t in json.loads(read(root, "proofline.json") or "{}").get("tasks", [])
+             for a in t.get("criteria", []) if isinstance(a, dict) and "id" in a}
+    cols, width = vv_columns(text)
+    problems: list[str] = []
+    if not {"criterion", "artefact"} <= set(cols):
+        return (["docs/VV.md: the table has no criterion or no artefact column"] if crits else []), text
+    out = []
+    for line in text.split("\n"):
+        m = VV_ROW.match(line)
+        cells = VV_CELL.split(line.strip())
+        if not m or m.group(1) not in crits or len(cells) != width:
+            out.append(line)            # a row of the wrong width or for no criterion is reported by the checks above
+            continue
+        crit = crits[m.group(1)]
+        want = {"criterion": vv_criterion(crit), "artefact": vv_artefact(crit.get("verifier") or {})}
+        if want["artefact"] is None:
+            problems.append(f"docs/VV.md: no rule for writing a verifier of type "
+                            f"{(crit.get('verifier') or {}).get('type')!r} ({m.group(1)}): add one to vv_artefact")
+            out.append(line)
+            continue
+        for name in ("criterion", "artefact"):
+            if cells[cols[name]].strip() != want[name]:
+                if fix:
+                    cells[cols[name]] = f" {want[name]} "
+                else:
+                    what = "signed statement" if name == "criterion" else \
+                        f"signed {(crit.get('verifier') or {}).get('type')} verifier"
+                    problems.append(f"docs/VV.md: the {name} cell of {m.group(1)} is not its {what} as this page "
+                                    f"writes one: run python3 tools/interdeps.py --docs --fix")
+        out.append("|".join(cells) if fix else line)
+    return problems, "\n".join(out)
 
 
 def docs_fix(root: str) -> list[str]:
@@ -939,6 +1296,11 @@ def docs_fix(root: str) -> list[str]:
         if new != old:
             write(root, path, new)
             changed.append(path)
+    old = read(root, "docs/VV.md")
+    new = vv_rows(root, fix=True)[1]
+    if new != old:
+        write(root, "docs/VV.md", new)
+        changed.append("docs/VV.md (criterion and artefact cells)")
     old = read(root, "CHANGELOG.md")
     if fix_changelog(root, old) != old:
         write(root, "CHANGELOG.md", fix_changelog(root, old))
@@ -964,8 +1326,12 @@ def run_docs(root: str, fix: bool) -> int:
         for c in docs_fix(root):
             print(f"docs-aligned: fixed {c}")
     problems = align_problems(root)
-    for tool, check, _fix in GENERATORS:
-        rc, out = run_tool(root, tool, check)
+    # The generators' --check runs only read, and each is its own subprocess of several seconds: run them side by side and
+    # report in GENERATORS order, so the output is what the one-after-another loop printed (XC-02's discover run calls
+    # --docs many times).
+    with concurrent.futures.ThreadPoolExecutor(max_workers=len(GENERATORS)) as pool:
+        checked = list(pool.map(lambda g: run_tool(root, g[0], g[1]), GENERATORS))
+    for (tool, check, _fix), (rc, out) in zip(GENERATORS, checked, strict=True):
         if rc:
             problems.append(f"{tool} {' '.join(check)}: {out.splitlines()[-1] if out else 'failed'}")
     if read(root, MAP) != build(root):

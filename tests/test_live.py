@@ -88,10 +88,13 @@ class Live(unittest.TestCase):
         self.assertTrue(runs)
         for run in runs:
             d = json.load(open(run))
+            # runs since the index was added name each body through supported-index.json; earlier committed runs by the old rule
+            index_path = os.path.join(os.path.dirname(run), C.SUPPORTED_INDEX)
+            by_target = {u: n for n, u in json.load(open(index_path)).items()} if os.path.exists(index_path) else {}
             for r in d["results"]:
                 if "body_sha256" not in r:
                     continue
-                name = "supported-" + r["target"].split("//", 1)[-1].replace("/", "_") + ".json"
+                name = by_target.get(r["target"]) or "supported-" + r["target"].split("//", 1)[-1].replace("/", "_") + ".json"
                 body = json.load(open(os.path.join(os.path.dirname(run), name)))
                 self.assertEqual([c["pass"] for c in H.check_supported(body)], [c["pass"] for c in r["checks"]])
 
@@ -117,11 +120,20 @@ class Live(unittest.TestCase):
         self.assertEqual(H.check_supported(not_signer)[3]["severity"], "warning")
         self.assertEqual(H.check_supported(bad)[3]["severity"], "error")
 
-    def test_s0_unreachable_is_a_check(self):
-        def opener(req, timeout):
-            raise OSError("connection refused")
-        r = H.run_live("https://f.example", opener=opener)
-        self.assertEqual([(c["check"].split()[0], c["pass"]) for c in r["checks"]], [("S0", False)])
+    def test_s0_a_200_whose_body_is_no_json(self):
+        class Page:
+            status = 200
+
+            def read(self, *_a):
+                return b"<html>hello</html>"
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_a):
+                return None
+        r = H.run_live("https://f.example", opener=lambda req, timeout: Page())
+        self.assertEqual([(c["check"].split()[0], c["pass"], c.get("status")) for c in r["checks"]], [("S0", False, None)])
 
     def test_s0_401_hints_at_credentials(self):
         def opener(req, timeout):
@@ -196,8 +208,10 @@ class Live(unittest.TestCase):
         self.assertIn("60.0", wire)
         raw = {"payment-required": base64.b64encode(wire.encode()).decode()}
         self.assertEqual(fails(H.check_402(self._resp(headers=raw))), set())
-        for bad in (60.5, 0.0, -60.0, float("nan"), float("inf"), True, "60"):
+        for bad in (60.5, 0.0, -60.0, True, "60"):
             self.assertEqual(fails(H.check_402(self._resp(pr=entry(maxTimeoutSeconds=bad)))), {"P4"}, bad)
+        for word in (float("nan"), float("inf"), float("-inf")):   # XC-425: no JSON at all, so the header itself can't be read
+            self.assertEqual(fails(H.check_402(self._resp(pr=entry(maxTimeoutSeconds=word)))), {"P2"}, word)
         self.assertEqual(fails(H.check_402(self._resp(pr=entry(amount="10000\n")))), {"P4"})
         self.assertEqual(fails(H.check_402(self._resp(pr=entry(network="eip155:84532\n")))), {"P4"})
         self.assertIsNone(S.CAIP2.match("eip155:84532\n"))
@@ -285,12 +299,84 @@ class Live(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(self._summary(d, X402C_WANT_PROBE=1), (1, "result=fail"))
 
+    def test_action_summary_names_a_probe_that_could_not_be_built(self):
+        # The probe step marks a failed build and exits 0 (fail-on-error decides the job); the summary names it.
+        with tempfile.TemporaryDirectory() as d:
+            open(os.path.join(d, "probe-build-failed"), "w").close()
+            env = {"X402C_DIR": d, "X402C_FAIL": "true", "X402C_WANT_PROBE": "true", "GITHUB_OUTPUT": os.path.join(d, "out")}
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = C.action_summary(env)
+            self.assertEqual(code, 1)
+            self.assertIn("building the probe failed", out.getvalue())
+            self.assertNotIn("the requested run produced no results", out.getvalue())
+
+    def test_a_failed_build_still_honours_fail_on_error_false(self):
+        with tempfile.TemporaryDirectory() as d:
+            open(os.path.join(d, "probe-build-failed"), "w").close()
+            env = {"X402C_DIR": d, "X402C_FAIL": "false", "X402C_WANT_PROBE": "true", "GITHUB_OUTPUT": os.path.join(d, "out")}
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(C.action_summary(env), 0)
+            self.assertEqual(open(env["GITHUB_OUTPUT"]).read().strip(), "result=fail")
+
+    def test_a_failed_build_beside_last_runs_passing_results_still_fails(self):
+        # A reused results directory: last run's resource-server.json passed, this run's build failed. The marker wins:
+        # the old file is not this run's result.
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "resource-server.json"), "w") as f:
+                json.dump({"resource": "http://127.0.0.1:1/p", "results": [{"check": f"R{i} x", "pass": True}
+                                                                           for i in range(11)]}, f)
+            open(os.path.join(d, "probe-build-failed"), "w").close()
+            env = {"X402C_DIR": d, "X402C_FAIL": "true", "X402C_WANT_PROBE": "true", "GITHUB_OUTPUT": os.path.join(d, "out")}
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = C.action_summary(env)
+            self.assertEqual(code, 1, out.getvalue())
+            self.assertIn("building the probe failed", out.getvalue())
+            self.assertEqual(open(env["GITHUB_OUTPUT"]).read().strip(), "result=fail")
+
+    def test_a_failed_build_neither_shows_nor_judges_last_runs_probe_file(self):
+        # beside the marker: a broken old file is not named as malformed, and a short old file is not 'stopped after N'
+        short = {"resource": "http://127.0.0.1:1/p", "results": [{"check": "R1 x", "pass": True}]}
+        for old in ('{"results": [', json.dumps(short)):
+            with self.subTest(old=old[:20]), tempfile.TemporaryDirectory() as d:
+                with open(os.path.join(d, "resource-server.json"), "w") as f:
+                    f.write(old)
+                open(os.path.join(d, "probe-build-failed"), "w").close()
+                env = {"X402C_DIR": d, "X402C_FAIL": "true", "X402C_WANT_PROBE": "true",
+                       "GITHUB_OUTPUT": os.path.join(d, "out"), "GITHUB_STEP_SUMMARY": os.path.join(d, "s.md")}
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    self.assertEqual(C.action_summary(env), 1)
+                errors = [ln for ln in out.getvalue().splitlines() if ln.startswith("::error")]
+                self.assertEqual(len(errors), 1, errors)
+                self.assertIn("building the probe failed", errors[0])
+                self.assertNotIn("R1 x", open(env["GITHUB_STEP_SUMMARY"]).read())
+
+    def test_the_action_clears_the_marker_and_last_runs_probe_results_before_the_build(self):
+        with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "action.yml")) as f:
+            action = f.read()
+        clear = 'rm -f "$X402C_DIR/probe-build-failed" "$X402C_DIR/resource-server.json"'
+        self.assertIn(clear, action)
+        # XC-294: the probe ships prebuilt; the marker is cleared before the step looks for it
+        self.assertLess(action.index(clear), action.index('probe="$GITHUB_ACTION_PATH/action-dist/dist/src/probe.mjs"'))
+
+    def test_the_action_marks_a_failed_build_and_warns_on_a_failed_report(self):
+        with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "action.yml")) as f:
+            action = f.read()
+        self.assertIn('touch "$X402C_DIR/probe-build-failed"', action)
+        self.assertIn("::warning title=x402 Conformance::the SARIF and JUnit reports", action)
+        self.assertNotIn('--junit "$X402C_DIR/junit.xml" || true', action)
+
     def test_action_summary_reports_unsupported(self):
         with tempfile.TemporaryDirectory() as d:
             with open(os.path.join(d, "resource-server.json"), "w") as f:
                 json.dump({"resource": "http://x/paid", "results": [
                     {"check": "R0 unpaid", "pass": False, "status": "unsupported", "detail": {}}]}, f)
-            self.assertEqual(self._summary(d, X402C_WANT_PROBE=1), (1, "result=unsupported"))
+            # XC-294 (recorded exception, Sheet C): incomplete, never pass; the job fails only with fail-on-unsupported.
+            self.assertEqual(self._summary(d, X402C_WANT_PROBE=1), (0, "result=incomplete"))
+            os.remove(os.path.join(d, "out"))
+            self.assertEqual(self._summary(d, X402C_WANT_PROBE=1, X402C_FAIL_ON_UNSUPPORTED=1), (1, "result=incomplete"))
 
     def test_action_summary_passes_complete_results(self):
         with tempfile.TemporaryDirectory() as d:
@@ -354,10 +440,12 @@ class Funnel(unittest.TestCase):
             os.chdir(d)
             out, err = io.StringIO(), io.StringIO()
             try:
-                with mock_opener(opener), contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                with mock_opener(opener) as calls, contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
                     rc = C.main(["resource", "http://127.0.0.1:9/paid", "--share"])
             finally:
                 os.chdir(cwd)
+            # XC-142: the run went through the mock (one unpaid GET), so nothing reached 127.0.0.1:9
+            self.assertEqual(calls, ["http://127.0.0.1:9/paid"])
             self.assertEqual(rc, 0)
             self.assertEqual(json.loads(out.getvalue())["via"], "cli-py")
             with open(os.path.join(d, "x402-conformance-case-resource-402-1.json")) as f:
@@ -370,14 +458,26 @@ class Funnel(unittest.TestCase):
 
 @contextlib.contextmanager
 def mock_opener(opener):
+    """Replace the opener the suite sends with when no opener is passed (pacing.urlopen_no_redirect, XC-142) and
+    urllib.request.urlopen, and count the calls, so a test can assert its mock was reached and nothing was sent."""
     import urllib.request
 
-    real = urllib.request.urlopen
-    urllib.request.urlopen = opener  # type: ignore[assignment]
+    from x402conf import pacing
+
+    calls = []
+
+    def counted(*a, **kw):
+        calls.append(a[0].full_url if a and hasattr(a[0], "full_url") else a[0] if a else None)
+        return opener(*a, **kw)
+
+    real, real_nr = urllib.request.urlopen, pacing.urlopen_no_redirect
+    urllib.request.urlopen = counted  # type: ignore[assignment]
+    pacing.urlopen_no_redirect = counted  # type: ignore[assignment]
     try:
-        yield
+        yield calls
     finally:
         urllib.request.urlopen = real  # type: ignore[assignment]
+        pacing.urlopen_no_redirect = real_nr  # type: ignore[assignment]
 
 
 if __name__ == "__main__":

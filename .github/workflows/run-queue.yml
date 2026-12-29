@@ -13,7 +13,9 @@
 #     and tag) and tools/attestation.py (pinned suite, every applicable check present), and opens a pull request.
 # Queue state lives on the run-queue branch (matrix/queue/<slug>.json). Nothing merges automatically. Setup: the
 # repository variable X402C_QUEUE_AGE_RECIPIENT (an age public key) and the secret X402C_QUEUE_AGE_KEY (its private
-# key); without them nothing is sealed and nothing is published. matrix/queue/suite.json must pin a release.
+# key); without the recipient nothing is queued, picked or sent to a project (enqueue answers a request on its issue
+# that it is held; pick picks nothing; the run job refuses before any request), and without the key nothing is
+# published. matrix/queue/suite.json must pin a release.
 name: run-queue
 on:
   issue_comment:
@@ -35,6 +37,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      issues: write
     env:
       COMMENT_BODY: ${{ github.event.comment.body }}
       ISSUE_URL: ${{ github.event.issue.html_url }}
@@ -47,7 +50,19 @@ jobs:
           ref: main
           fetch-depth: 0
       - name: Queue the request
+        env:
+          RECIPIENT: ${{ vars.X402C_QUEUE_AGE_RECIPIENT }}
+          GH_TOKEN: ${{ github.token }}
         run: |
+          # No sealing key, no queue (17 Dec 2026): the results could reach no one, so nothing is queued, no queue branch
+          # is made and no request is sent; a request on a row's issue is answered there.
+          if [ -z "$RECIPIENT" ]; then
+            echo "no X402C_QUEUE_AGE_RECIPIENT: nothing queued"
+            if [ "$GITHUB_EVENT_NAME" = issue_comment ]; then
+              gh issue comment "$ISSUE_URL" --body "Thanks. Your run request is received and held on our side until a setup step is done; nothing has been sent to your endpoint. We will reply here."
+            fi
+            exit 0
+          fi
           # Untrusted text reaches the tool only as files.
           git config user.name "mgillr"
           git config user.email "36207807+mgillr@users.noreply.github.com"
@@ -91,7 +106,11 @@ jobs:
           fetch-depth: 0
       - id: next
         name: Pick the next run within the caps
+        env:
+          RECIPIENT: ${{ vars.X402C_QUEUE_AGE_RECIPIENT }}
         run: |
+          # No sealing key, no run: the results could reach no one, so nothing is picked or marked running (17 Dec 2026)
+          if [ -z "$RECIPIENT" ]; then echo "no X402C_QUEUE_AGE_RECIPIENT: nothing picked, no request sent"; echo "slug=" >> "$GITHUB_OUTPUT"; exit 0; fi
           git config user.name "mgillr"
           git config user.email "36207807+mgillr@users.noreply.github.com"
           git fetch -q origin run-queue || { echo "slug=" >> "$GITHUB_OUTPUT"; exit 0; }
@@ -106,6 +125,11 @@ jobs:
     permissions:
       contents: read
     steps:
+      - name: The sealing key is set (else no request goes to the project)
+        env:
+          RECIPIENT: ${{ vars.X402C_QUEUE_AGE_RECIPIENT }}
+        run: |
+          [ -n "$RECIPIENT" ] || { echo "no X402C_QUEUE_AGE_RECIPIENT: the results could not be sealed, so no request is sent"; exit 1; }
       - name: The pinned suite release (never the project's code)
         uses: actions/checkout@v4
         with:
@@ -176,8 +200,12 @@ jobs:
           (cd queue-state && git add -A && git commit -qm "run-queue: $SLUG $result" && \
             for i in 1 2 3; do git push -q origin HEAD:run-queue && break; git pull -q --rebase origin run-queue; done)
           issue=$(python3 -c "import json,sys;print(json.load(open('matrix/rows/'+sys.argv[1]+'.json'))['source_issue'])" "$SLUG")
+          # Public-safe: this issue is public, so no check name, result or count goes here. Results go to the maintainer privately.
           if [ "$result" = ok ]; then
             gh issue comment "$issue" --body "A free run of your project finished (run $GITHUB_RUN_ID). I'll send you the full results privately first; your row is updated after that."
+          else
+            gh issue comment "$issue" --body "A free run of your project finished (run $GITHUB_RUN_ID). Your row is not listed for this run. The maintainer will contact you privately about next steps; once a rerun passes every check it ran, your row is listed again."
+            echo "::notice title=run-queue needs fixes::$SLUG run $GITHUB_RUN_ID: not passing; row stays off the matrix until a passing rerun; results sealed to the maintainer" >> "$GITHUB_STEP_SUMMARY"
           fi
   publish:
     if: >-
@@ -228,7 +256,7 @@ jobs:
           python3 tools/run_queue.py publish --bundle "$RUNNER_TEMP/bundle" --slug "$SLUG" --ref "$REF" --version "$VERSION"
           branch="matrix-run/$SLUG-$VERSION"
           git checkout -q -b "$branch"
-          git add matrix/rows docs/MATRIX.md docs/compat-matrix.json docs/site/badge docs/site/matrix evidence/impl-matrix
+          git add matrix/rows docs/MATRIX.md docs/LAUNCH.md docs/compat-matrix.json docs/site/badge docs/site/matrix evidence/impl-matrix
           git diff --cached --quiet && { echo "no change to the row"; exit 0; }
           git commit -qm "Free run: $SLUG $VERSION"
           git push -q origin "$branch"
@@ -293,10 +321,14 @@ jobs:
           commit=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['vendor']['commit'])" "$f")
           gh attestation verify "$f" --repo "$REPO" --source-digest "$commit" --source-ref "refs/tags/$REF" \
             --cert-oidc-issuer https://token.actions.githubusercontent.com --format json > "$d/verify.json" || echo '[]' > "$d/verify.json"
-          if ! python3 tools/attestation.py verify --file "$f" --gh-json "$d/verify.json" --slug "$SLUG" \
-               --now "$(date -u +%FT%TZ)" --apply > "$RUNNER_TEMP/out.txt"; then
+          rc=0
+          python3 tools/attestation.py verify --file "$f" --gh-json "$d/verify.json" --slug "$SLUG" \
+            --now "$(date -u +%FT%TZ)" --apply > "$RUNNER_TEMP/out.txt" || rc=$?
+          # A run that did not pass every check (exit 3): one neutral line, no comment, the row stays as it is (XC-165).
+          [ "$rc" -eq 3 ] && { echo "no change to the row"; exit 0; }
+          if [ "$rc" -ne 0 ]; then
             cat "$RUNNER_TEMP/out.txt"
-            { echo "The attestation of $REF (run $RUN) could not be verified, so the row is unchanged:"; echo;
+            { echo "The attestation of \`$REF\` (run $RUN) could not be verified, so the row is unchanged:"; echo;
               sed 's/^attestation: /- /' "$RUNNER_TEMP/out.txt"; } > "$RUNNER_TEMP/c.md"
             GH_TOKEN="$PR_TOKEN" gh issue comment "$ISSUE" --body-file "$RUNNER_TEMP/c.md"
             exit 1
@@ -306,10 +338,10 @@ jobs:
             for i in 1 2 3; do git push -q origin HEAD:run-queue && break; git pull -q --rebase origin run-queue; done)
           branch="matrix-attest/$SLUG-$REF"
           git checkout -q -b "$branch"
-          git add matrix/rows matrix/attestations docs/MATRIX.md docs/site/badge docs/site/matrix
+          git add matrix/rows matrix/attestations docs/MATRIX.md docs/LAUNCH.md docs/site/badge docs/site/matrix
           git diff --cached --quiet && { echo "no change to the row"; exit 0; }
           git commit -qm "Full suite (self-hosted): $SLUG $REF, verified attestation"
           git push -q origin "$branch"
-          printf 'Tier 2 for `%s` %s: the attestation of %s/actions/runs/%s was verified (gh attestation verify: signed by GitHub Actions OIDC for %s at the attested commit and tag; tools/attestation.py: pinned suite, every applicable check present). Nothing was run here. For review; nothing merges automatically. Pull requests opened by this workflow do not start CI on their own, so a maintainer runs it before merging.\n' "$SLUG" "$REF" "https://github.com/$REPO" "$RUN" "$REPO" > "$RUNNER_TEMP/pr.md"
+          printf 'Tier 2 for `%s` `%s`: the attestation of %s/actions/runs/%s was verified (gh attestation verify: signed by GitHub Actions OIDC for %s at the attested commit and tag; tools/attestation.py: pinned suite, every applicable check present). Nothing was run here. For review; nothing merges automatically. Pull requests opened by this workflow do not start CI on their own, so a maintainer runs it before merging.\n' "$SLUG" "$REF" "https://github.com/$REPO" "$RUN" "$REPO" > "$RUNNER_TEMP/pr.md"
           GH_TOKEN="$PR_TOKEN" gh pr create --base main --head "$branch" --title "Full suite (self-hosted): $SLUG $REF" --body-file "$RUNNER_TEMP/pr.md" --label matrix-row
-          GH_TOKEN="$PR_TOKEN" gh issue comment "$ISSUE" --body "The attestation of your full-suite run for $REF was verified; the pull request upgrading your row to Full suite (self-hosted) is up for review."
+          GH_TOKEN="$PR_TOKEN" gh issue comment "$ISSUE" --body "The attestation of your full-suite run for \`$REF\` was verified; the pull request upgrading your row to Full suite (self-hosted) is up for review."

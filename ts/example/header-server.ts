@@ -1,8 +1,9 @@
+// It shows ONE point. A shop that sells takes examples/payment-record, which keeps the answer that was paid for.
 // Resource servers for R24, a malformed payment header. Each serves GET /paid behind the facilitator named by the
 // caller, and records every request's payment headers in `seen`, with the value as it reached the server.
 //
 // The route advertises x402 V2, V1 or both:
-//   "v2"    the stock @x402/express paymentMiddleware (2.28.0), which reads only PAYMENT-SIGNATURE
+//   "v2"    the stock @x402/express paymentMiddleware, which reads only PAYMENT-SIGNATURE
 //   "v1"    a V1 route built here, because the stock middleware serves V2 only: the unpaid 402 is a V1 JSON body
 //           (x402Version 1, error, accepts), and X-PAYMENT is decoded with a shape check. Anything malformed gets the
 //           same 402 body. PAYMENT-SIGNATURE is ignored, as a V1 server does.
@@ -29,6 +30,8 @@ import { paymentMiddleware, x402ResourceServer } from "@x402/express";
 import { HTTPFacilitatorClient } from "@x402/core/server";
 import { ExactSvmScheme } from "@x402/svm/exact/server";
 import { ExactEvmScheme } from "@x402/evm/exact/server";
+import { keepOpen } from "./open-payments.js";
+import { payToFor } from "./pay-to.js";
 
 export const DEVNET = "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1";
 export const BASE_SEPOLIA = "eip155:84532";
@@ -54,7 +57,7 @@ export async function startHeaderServer(facilitatorUrl: string, fault: HeaderFau
     route: HeaderRoute = fault === "v1_header_unchecked" ? "v1" : "v2"):
     Promise<{ base: string; url: string; seen: SeenHeader[]; close(): Promise<void> }> {
   const evm = network === BASE_SEPOLIA;
-  const payTo = evm ? "0x209693Bc6afc0C5328bA36FaF03C514EF312287C" : "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin";
+  const payTo = payToFor(network);
   // V1 names the network and the USDC asset its own way
   const v1 = evm ? { network: "base-sepolia", asset: "0x036CbD53842c5426634e7929541eC2318f3dCF7e" }
     : { network: "solana-devnet", asset: "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU" };
@@ -81,13 +84,13 @@ export async function startHeaderServer(facilitatorUrl: string, fault: HeaderFau
       res.status(402).json(v1Body(req, "this example does not settle V1 payments"));
     });
   } else {
-    const server = new x402ResourceServer(new HTTPFacilitatorClient({ url: facilitatorUrl }))
+    const server = new x402ResourceServer(keepOpen(new HTTPFacilitatorClient({ url: facilitatorUrl })))
       .register(network as `${string}:${string}`, evm ? new ExactEvmScheme() : new ExactSvmScheme());
     if (route === "both") {
       app.use("/paid", (req, res, next) => {
         const json = res.json.bind(res);
-        // the stock middleware's 402 body is {}; this route also advertises V1 in it
-        res.json = ((b: unknown) => json(res.statusCode === 402 && !!b && typeof b === "object" && !Object.keys(b).length
+        // the stock middleware's 402 body holds no offer ({}, or an error since 2.29.0); this route advertises V1 in it
+        res.json = ((b: unknown) => json(res.statusCode === 402 && !!b && typeof b === "object" && !("accepts" in b)
           ? v1Body(req, "payment required") : b)) as typeof res.json;
         const h = req.header("x-payment");
         if (h !== undefined && !v1Shape(h)) return void res.status(402).json(v1Body(req, "invalid X-PAYMENT header"));

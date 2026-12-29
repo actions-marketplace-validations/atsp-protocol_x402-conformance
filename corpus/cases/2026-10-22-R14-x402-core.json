@@ -1,5 +1,6 @@
 {
  "schema": "x402-conformance.case/1",
+ "source": "own faulty build",
  "tool_version": "1.3.1",
  "via": "cli-ts",
  "kind": "resource-server",
@@ -117,7 +118,7 @@
        "it answered 402 to a payment that had settled: the client is asked to pay again for what it bought"
       ]
      },
-     "response": {
+     "<member 2, 8 characters>": {
       "crash_after": "/settle answered success, at the first byte of the response",
       "payment_identifier": "sent",
       "first_attempt": "no response (server killed)",

@@ -6,8 +6,10 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # A push to main gets its own commit's group, so the next merge never cancels main's run, running or pending; a pull
+  # request keeps one group per PR and its new push cancels its old run (XC-159).
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   lint:
     runs-on: ubuntu-latest
@@ -19,38 +21,127 @@ jobs:
       - run: pip install ruff==0.7.4 mypy==1.13.0 pytest==8.3.5
       - run: ruff check .
       - run: mypy
-  test:
+  test-shard:
+    # XC-333: the Python suite in shards. tools/suite_shards.py computes them from tests/, so every module is in exactly
+    # one; tests/test_suite_shards.py holds this job to it. In one process the suite took 13 of the job's 15 minutes.
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.12", "3.13"]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ matrix.python }}" }
+      - uses: actions/setup-go@v5
+        with: { go-version-file: examples/go/parity/go.mod, cache-dependency-path: examples/go/parity/go.sum }
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      # Every module runs here, on each Python, so the job has what the modules ask for, by vv-shard's own pins: two make a real
+      # pay-to address with eth-account and solders, and tests.test_start_option starts the stock FastAPI example.
+      - run: pip install pyyaml==6.0.2 eth-account==0.14.0 solders==0.29.0 "x402[fastapi,evm,svm]==2.32.0" uvicorn==0.38.0
+      # Some tests start the built TypeScript server and say "build it first". In one process an earlier module had built
+      # it; a shard may hold such a test without that module, and which shard holds what changes with every new test file.
+      - name: Build what the tests start, so that no shard leans on another module's build
+        run: |
+          cd ts && npm ci --no-audit --no-fund && npm run build
+          cd mcp && npm ci --no-audit --no-fund && npm run build
+      - run: PYTHONPATH=src python tools/suite_shards.py --run ${{ matrix.shard }}/12
+  test:
+    # The one check for the Python suite: it passes only when every shard and every check below passed on every version.
+    needs: [test-shard, test-checks]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every shard and every check passed
+        env:
+          RESULTS: ${{ needs.test-shard.result }} ${{ needs.test-checks.result }}
+        run: echo "$RESULTS"; [ "$RESULTS" = "success success" ]
+  test-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
       matrix:
         python: ["3.10", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - uses: actions/setup-python@v5
         with: { python-version: "${{ matrix.python }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "24" }
+      - uses: actions/setup-go@v5
+        with: { go-version-file: examples/go/parity/go.mod, cache-dependency-path: examples/go/parity/go.sum }
       - run: pip install pyyaml==6.0.2
-      - run: PYTHONPATH=src python -m unittest discover -s tests -v
+      - name: README's conformance matrix block equals the generator and lists only passing runs (XC-165)
+        run: PYTHONPATH=src python -m unittest -v tests.test_readme_matrix tests.test_passing_only
+      - name: The suite pin and the automatic listing (tags fetched)
+        run: PYTHONPATH=src python -m unittest -v tests.test_pin_suite tests.test_auto_listing && python3 tools/pin_suite.py --check
       - name: The interdependency map is current and the docs match the code
         run: python3 tools/interdeps.py --check && python3 tools/interdeps.py --drift
       - name: Check ids are stable since v1.6.0
         run: |
           git fetch origin tag v1.4.0 tag v1.5.0 tag v1.6.0
           python3 tools/check_ids.py --check --since v1.6.0
+          python3 tools/check_ids.py --check --since latest
       - name: Check spec anchors offline
         run: |
           python3 tools/spec_anchors.py --check --offline
           python3 tools/spec_anchors.py --crosswalk usenix-2026 --check
       - name: Every check is classified normative or hardening, and the traceability table is fresh
         run: python3 tools/traceability.py --check
+      - name: The agent surface (agent/*.json, llms.txt) is current
+        run: python3 tools/agent_surface.py --check
+      - name: The pages name nothing that the latest release lacks without saying so (tags fetched, XC-480)
+        run: python3 tools/pages_match_release.py --check
+      - name: Every schema file is compatible with its form at the last release (tags fetched), and its page is current
+        run: python3 tools/schema_compat.py --check && python3 tools/schema_compat.py --docs --check
+      - name: What we got wrong is written down, with the test that holds it, and its page is current (XC-494)
+        run: python3 tools/lessons.py --check
+      - name: The list of each release's known faults keeps its rules, and its page and the packages' copies are current (XC-479)
+        run: python3 tools/known_faults.py --check
+      - name: Every check has a case in the corpus, and every case meets the rule (XC-388)
+        run: python3 tools/corpus_build.py --check && python3 tools/corpus_admit.py --check
       - name: Every check catches at least one faulty build, and the published matrix is current
         run: python3 tools/mutation_matrix.py --check
+      - name: No offline check misses a wrong rule of the reference, or a reason says why it may stay (XC-454)
+        run: python3 tools/suite_mutants.py --check
+      - name: Every check newer than the last release meets the admission rule (docs/CHECK-ADMISSION.md)
+        run: python3 tools/check_admission.py --check
       - name: The compatibility matrix matches the committed implementation-matrix runs
         run: python3 tools/compat_matrix.py --check
       - name: Listed projects (matrix/rows) match the schema and docs/MATRIX.md
         run: python3 tools/matrix_rows.py --check && python3 tools/attestation.py check
+      - name: Every label an issue form or a workflow needs exists in this repository
+        if: ${{ !github.event.repository.fork }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label list --repo "$GITHUB_REPOSITORY" --limit 200 --json name > "$RUNNER_TEMP/labels.json"
+          python3 tools/matrix_rows.py --labels "$RUNNER_TEMP/labels.json"
       - run: PYTHONPATH=src python -m x402conf offline > /dev/null
       - run: cd evidence/2026-10-20 && sha256sum -c SHA256SUMS
+  pin-rehearsal:
+    # XC-374: the pin that follows a release, made in a scratch copy with this tree as the release: a change that would turn
+    # a test or a criterion red after the tag is red on its own pull request.
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: pip install pyyaml==6.0.2
+      - name: Nothing that reads the pin fails after the release that pyproject.toml names
+        run: |
+          python3 tools/pin_suite.py --rehearse "$(python3 -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")"
   ci-template:
     # XC-83: run docs/ci/x402-conformance-offline.yml, the offline job a repository can paste in, as written: the same
     # checkout and Python as the template, then its run steps in order (tests/test_ci_template.py --run). It installs the
@@ -64,6 +155,17 @@ jobs:
       - run: pip install pyyaml==6.0.2
       - name: Run the offline CI template as written
         run: python3 tests/test_ci_template.py --run docs/ci/x402-conformance-offline.yml
+  workflow-parser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Every workflow that we run or hand out, read by GitHub's own parser
+        run: |
+          (cd tools/workflow-parser && npm ci --ignore-scripts --no-audit --no-fund)
+          node tools/workflow-parser/check.mjs
   docs-aligned:
     # Every current-state doc agrees with the tree. Run `python3 tools/interdeps.py --docs --fix` before a push.
     runs-on: ubuntu-latest
@@ -75,6 +177,30 @@ jobs:
       - run: pip install pyyaml==6.0.2
       - name: README, CHANGELOG, architecture, spec, VV, coverage and the interdependency map are aligned
         run: python3 tools/interdeps.py --docs
+      - name: The system map gate passes
+        run: python3 tools/system_map.py --check
+      - name: The coverage ledger has evidence, a task or a stated reason for every row
+        run: python3 tools/coverage_ledger.py --check
+  parity:
+    # XC-56: the shared vector set against the official TypeScript, Python and Go libraries at docs/parity/pin, offline.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - uses: actions/setup-go@v5
+        with: { go-version-file: examples/go/parity/go.mod, cache-dependency-path: examples/go/parity/go.sum }
+      - name: The report, the no-network guard and the fault self-tests
+        run: PYTHONPATH=src python3 -m unittest -v tests.test_parity
+      - name: One run at the pin, validated, with the coverage and anchors of the vector set
+        run: |
+          PYTHONPATH=src python3 -m x402conf parity --sdk ts,python,go --upstream-pin "$(cat docs/parity/pin)" --offline --out parity.json
+          python3 tools/parity_report.py --validate parity.json
+          python3 tools/parity_report.py --coverage docs/parity/vectors.json --require malformed,unregistered-network,wildcard-network,override-ceiling,error-content-type,status-mapping,invalid-reason-codes
+          python3 tools/parity_report.py --anchors docs/parity/vectors.json
   interdeps-gate:
     # A PR that changes a component must touch, or acknowledge, every doc, contract and test component directly
     # downstream of it. Acks are `Interdeps-Ack: <component>[, <component>] - <reason>` in a commit message or in
@@ -89,6 +215,16 @@ jobs:
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: python3 tools/interdeps.py --gate --base "origin/${{ github.base_ref }}"
+  changelog-gate:
+    # A PR that changes source adds a changes/<name>.md fragment, or a commit that says 'Changelog: none - <reason>' (XC-299).
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Source changes carry a changelog fragment
+        run: python3 tools/changelog.py --check && python3 tools/changelog.py --gate --base "origin/${{ github.base_ref }}"
   lean:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -96,8 +232,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install elan (toolchain pinned by lean/lean-toolchain)
         run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
-          bash elan-init.sh -y --default-toolchain none
+          # two downloads, the script and then elan itself: either can meet a 503. The third failure fails the step.
+          for try in 1 2 3; do
+            curl -sSfL --retry 5 --retry-delay 5 --retry-all-errors --connect-timeout 20 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh &&
+              bash elan-init.sh -y --default-toolchain none && break
+            [ "$try" -lt 3 ] || exit 1
+            sleep 15
+          done
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - uses: actions/cache@v4
         with:
@@ -106,16 +247,23 @@ jobs:
       - run: cd lean && lake build
       - run: python3 tools/lean_axioms.py | tee axioms.json && python3 -c "import json,sys;d=json.load(open('axioms.json'));sys.exit(0 if d['unexpected_axioms']==0 and d['theorems']>=6 else 1)"
   ts:
+    # `npm test` in ten parts: ts/test-run.mjs deals the test files out by the seconds they take at GitHub, each to exactly one part. In
+    # one job they would take longer than its 10 minutes. The browser's tests, which vitest runs, go with the first part.
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
+      fail-fast: false
       matrix:
         node: ["20", "22", "24"]
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: "${{ matrix.node }}" }
-      - run: cd ts && npm ci --no-audit --no-fund && npm test
+      - run: cd ts && npm ci --no-audit --no-fund && npm run build
+      - run: cd ts && node test-run.mjs --part ${{ matrix.part }}/10
+      - if: matrix.part == 1
+        run: cd ts && npx --no-install vitest run --config vitest.config.mjs --passWithNoTests
   mcp:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -128,16 +276,45 @@ jobs:
         with: { node-version: "${{ matrix.node }}" }
       - name: Build the core package the MCP server depends on
         run: cd ts && npm ci --no-audit --no-fund && npm run build
+      - name: The bundle verifier, alone and against good and spoiled bundles (XC-397)
+        run: node --test verifier/test/verify-bundle.test.mjs verifier/test/alone.test.mjs
       - name: MCP server over stdio, Vercel AI SDK and LangChain tools
         run: cd ts/mcp && npm ci --no-audit --no-fund && npm test
+      - name: A paid run behind the front Worker's own code charges nobody for nothing
+        run: node --test deploy/cloudflare/mcp-container/test/paid-front.test.mjs
+      - name: The package that would be published installs in an empty folder and loads
+        # 1.6.0 was published with "x402-conformance-svm": "file:.." and could not be installed. This packs the core
+        # package, stages the MCP package as `npm run release` publishes it, and installs both tarballs the way a user does.
+        run: |
+          (cd ts && npm pack --silent --pack-destination "$RUNNER_TEMP" > /dev/null)
+          cd ts/mcp
+          node scripts/publish.mjs --stage "$RUNNER_TEMP/mcp"
+          node scripts/verify-install.mjs "$RUNNER_TEMP"/x402-conformance-svm-*.tgz "$RUNNER_TEMP"/mcp/x402-conformance-mcp-*.tgz
       - name: Registry metadata matches the package
         run: |
           cd ts/mcp
           node -e "const p=require('./package.json'),s=require('./server.json');if(p.mcpName!==s.name||s.packages[0].identifier!==p.name||s.version!==p.version||s.packages[0].version!==p.version||s.description.length>100)process.exit(1)"
           grep -q "mcp-name: $(node -p "require('./server.json').name")" README.md
+  payment-record:
+    # XC-449: examples/payment-record as it is copied, for Express and for FastAPI, with the packages its own files name
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: cd ts && npm ci --no-audit --no-fund && npm run build
+      - name: Both shops, broken on purpose, and the long run of the probe on each
+        run: PYTHONPATH=src python -m unittest -v tests.test_payment_record
   pytest-plugin:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      # What the examples are paid at here: an address for tests, whose key anybody can have. Nothing is paid to it.
+      PAY_TO_EVM: "0x789Df09f16803E86c01b6DF944eDB852504a1510"
+      PAY_TO_SOLANA: 2tTRG2oR3k7qkSNHqb7WjJAuFrKuL74ZAnodD6wtoz5N
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -147,7 +324,9 @@ jobs:
       - name: The Node probe and the example servers
         run: cd ts && npm ci --no-audit --no-fund && npm run build
       - name: pytest, the stock x402 Python SDK with FastAPI, and this package
-        run: pip install pytest==8.3.5 "x402[fastapi,evm,svm]==2.25.0" uvicorn==0.38.0 && pip install .
+        run: pip install pytest==8.3.5 "x402[fastapi,evm,svm]==2.32.0" uvicorn==0.38.0 && pip install .
+      - name: The Python and Node examples make a pay-to address that somebody holds, with the packages they install
+        run: pip install pyyaml==6.0.2 && PYTHONPATH=src python -m unittest -v tests.test_example_pay_to
       - name: Installing the package registers the plugin
         run: cd "$RUNNER_TEMP" && python -m pytest --help | grep -q -- --x402-share
       - name: The x402 fixture, --x402-share, and the probe against the reference, a faulty server and stock FastAPI
@@ -155,6 +334,10 @@ jobs:
   docker:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    env:
+      # What the examples are paid at here: an address for tests, whose key anybody can have. Nothing is paid to it.
+      PAY_TO_EVM: "0x789Df09f16803E86c01b6DF944eDB852504a1510"
+      PAY_TO_SOLANA: 2tTRG2oR3k7qkSNHqb7WjJAuFrKuL74ZAnodD6wtoz5N
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -186,13 +369,13 @@ jobs:
       - name: The CI run passes the reference server (as GitLab runs it)
         run: |
           mkdir -p pass && docker run --rm -v "$PWD/ts:/srv/ts:ro" -v "$PWD/pass:/work" -e X402CONF_VIA=gitlab \
-            -e X402_RESOURCE_URL=http://127.0.0.1:4020/paid -e X402_START="PORT=4020 node /srv/ts/dist/example/server.js" \
+            -e PAY_TO_SOLANA -e X402_RESOURCE_URL=http://127.0.0.1:4020/paid -e X402_START="PORT=4020 node /srv/ts/dist/example/server.js" \
             x402-conformance:ci ci
-          python3 -c "import json,sys;d=json.load(open('pass/x402-conformance/resource-server.json'));sys.exit(0 if d['via']=='gitlab' and len(d['results'])==11 and d['summary']['failed']==0 else 1)"
+          python3 -c "import json,sys;d=json.load(open('pass/x402-conformance/resource-server.json'));sys.exit(0 if d['via']=='gitlab' and sorted(r['check'].split()[0] for r in d['results'])==sorted(['R%d'%i for i in range(11)]+['R37']) and d['summary']['failed']==0 else 1)"
           python3 -c "import sys,xml.etree.ElementTree as E;r=E.parse('pass/x402-conformance/junit.xml').getroot();sys.exit(0 if int(r.get('tests'))>=11 and r.get('failures')=='0' else 1)"
       - name: The CI run fails a faulty server, and X402_SHARE writes the anonymised case
         run: |
-          mkdir -p fail && set +e && docker run --rm -v "$PWD/ts:/srv/ts:ro" -v "$PWD/fail:/work" -e X402_SHARE=true \
+          mkdir -p fail && set +e && docker run --rm -v "$PWD/ts:/srv/ts:ro" -v "$PWD/fail:/work" -e PAY_TO_SOLANA -e X402_SHARE=true \
             -e X402_RESOURCE_URL=http://127.0.0.1:4021/paid \
             -e X402_START="PORT=4021 EXAMPLE_FAULT=serve_on_any_settle node /srv/ts/dist/example/server.js" \
             x402-conformance:ci ci 2> fail.err; rc=$?; set -e
@@ -252,6 +435,10 @@ jobs:
       fail-fast: false
       matrix:
         framework: [express, hono, next, fastapi, flask, go]
+    env:
+      # What the examples are paid at here: an address for tests, whose key anybody can have. Nothing is paid to it.
+      PAY_TO_EVM: "0x789Df09f16803E86c01b6DF944eDB852504a1510"
+      PAY_TO_SOLANA: 2tTRG2oR3k7qkSNHqb7WjJAuFrKuL74ZAnodD6wtoz5N
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -268,6 +455,10 @@ jobs:
   action:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # What the examples are paid at here: an address for tests, whose key anybody can have. Nothing is paid to it.
+      PAY_TO_EVM: "0x789Df09f16803E86c01b6DF944eDB852504a1510"
+      PAY_TO_SOLANA: 2tTRG2oR3k7qkSNHqb7WjJAuFrKuL74ZAnodD6wtoz5N
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -288,7 +479,7 @@ jobs:
         run: |
           python3 -c "import json,sys;d=json.load(open('${{ steps.probe.outputs.sarif }}'));sys.exit(0 if d['version']=='2.1.0' and d['runs'][0]['results']==[] else 1)"
           python3 -c "import sys,xml.etree.ElementTree as E;r=E.parse('${{ steps.probe.outputs.junit }}').getroot();sys.exit(0 if int(r.get('tests'))>=21 and r.get('failures')=='0' else 1)"
-      - run: python3 -c "import json,sys;d=json.load(open('x402-conformance/resource-server.json'));sys.exit(0 if len(d['results'])==11 and all(r['pass'] for r in d['results']) else 1)"
+      - run: python3 -c "import json,sys;d=json.load(open('x402-conformance/resource-server.json'));sys.exit(0 if sorted(r['check'].split()[0] for r in d['results'])==sorted(['R%d'%i for i in range(11)]+['R37']) and all(r['pass'] for r in d['results']) else 1)"
       - name: The badge and the sticky comment body are written (A2, A5)
         run: |
           python3 -c "import json,sys;d=json.load(open('${{ steps.probe.outputs.badge }}'));sys.exit(0 if d['schemaVersion']==1 and d['color']=='brightgreen' and d['message'].startswith('pass') else 1)"
@@ -373,7 +564,7 @@ jobs:
           offline: "false"
           results-dir: binding
       - run: test "${{ steps.binding.outputs.result }}" = pass
-      - run: python3 -c "import json,sys;d=json.load(open('binding/resource-server.json'));ids=[r['check'].split()[0] for r in d['results']];sys.exit(0 if ids==['R11','R11a','R11b','R11c','R11d','R11e'] and all(r['pass'] and r['profile'] for r in d['results']) else 1)"
+      - run: python3 -c "import json,sys;d=json.load(open('binding/resource-server.json'));ids=[r['check'].split()[0] for r in d['results']];sys.exit(0 if ids==['R11','R11a','R11b','R11c','R11d','R11e','R11i'] and all((r['pass'] if i!='R11i' else r['status']=='not_applicable') and r['profile'] for i,r in zip(ids,d['results'])) else 1)"
       - name: R11 binding inputs - a server that trusts the client's accepted requirements fails R11a-R11d
         id: binding-faulty
         uses: ./
@@ -422,7 +613,7 @@ jobs:
           offline: "false"
           results-dir: crash
       - run: test "${{ steps.crash.outputs.result }}" = pass
-      - run: python3 -c "import json,sys;d=json.load(open('crash/resource-server.json'));r=d['results'];sys.exit(0 if len(r)==12 and r[-1]['check'].startswith('R14') and all(x['pass'] for x in r) else 1)"
+      - run: python3 -c "import json,sys;d=json.load(open('crash/resource-server.json'));r=d['results'];sys.exit(0 if [x['check'].split()[0] for x in r][-1]=='R14' and sorted(x['check'].split()[0] for x in r)==sorted(['R%d'%i for i in range(11)]+['R37','R14']) and all(x['pass'] for x in r) else 1)"
       - name: R14 input - a server whose record is in memory only settles again after the restart and fails
         id: crash-faulty
         uses: ./
@@ -439,26 +630,54 @@ jobs:
         run: |
           python3 -c "import json,sys;d=json.load(open('crash-faulty/x402-conformance.sarif'));ids={r['ruleId'] for r in d['runs'][0]['results']};print(sorted(ids));sys.exit(0 if ids=={'R14'} else 1)"
           grep -q 'R14' crash-faulty/junit.xml && grep -q 'FIXES.md#r14' crash-faulty/pr-comment.md
+  demo-url-loopback:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: url mode against a loopback stand-in with an injected resolver
+        run: PYTHONPATH=src python3 tests/e2e_url_loopback.py
   vv-shard:
-    # XC-125: the contract's tasks split by position modulo 6, each shard on its own runner and checkout. Every
-    # criterion still runs, in exactly one shard; the job named vv merges the six receipts into one verdict.
-    needs: [lint, test, lean, ts, first-run, mcp, pytest-plugin, docker, action]
+    # XC-125: the contract's tasks split into 72 shards by the measured costs in vv/costs.json (XC-126), each shard on its
+    # own runner and checkout. Every criterion still runs, in exactly one shard; the job named vv merges all the
+    # shard receipts into one verdict. They wait for no other job (XC-411): they use nothing that one makes, and a fault in
+    # one shows here beside the others, not after them.
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26,
+                27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51,
+                52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71]
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install ruff==0.7.4 mypy==1.13.0 pytest==8.3.5 pyyaml==6.0.2
+      - uses: actions/setup-node@v4
+        with: { node-version: "24" }
+      - uses: actions/setup-go@v5
+        with: { go-version-file: examples/go/parity/go.mod, cache-dependency-path: examples/go/parity/go.sum }
+      # eth-account and solders: two tests make a real pay-to address with them, and skip without them. The contract allows no
+      # skip there, so without these two the parts of XC-02 are red here and nowhere else.
+      # x402 with FastAPI, and uvicorn: tests.test_start_option starts the stock FastAPI example (XC-466), and fails without them.
+      - run: pip install ruff==0.7.4 mypy==1.13.0 pytest==8.3.5 pyyaml==6.0.2 eth-account==0.14.0 solders==0.29.0 "x402[fastapi,evm,svm]==2.32.0" uvicorn==0.38.0
       - name: Install elan
         run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
-          bash elan-init.sh -y --default-toolchain none
+          # two downloads, the script and then elan itself: either can meet a 503. The third failure fails the step.
+          for try in 1 2 3; do
+            curl -sSfL --retry 5 --retry-delay 5 --retry-all-errors --connect-timeout 20 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh &&
+              bash elan-init.sh -y --default-toolchain none && break
+            [ "$try" -lt 3 ] || exit 1
+            sleep 15
+          done
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - uses: actions/cache@v4
         with:
@@ -470,8 +689,17 @@ jobs:
         # Some signed verifiers (XC-11, XC-58, XC-90) run `cd ts && npx tsc` or read ts/dist without installing
         # first. In one vv job an earlier task's verifier had installed and built ts/; each shard starts clean.
         run: cd ts && npm ci --silent && npx tsc -p .
-      - name: Proofline V&V, shard ${{ matrix.shard }} of 6
-        run: python3 tools/vv.py verify --shard ${{ matrix.shard }}/6 --receipts vv/shard ${{ github.event_name == 'pull_request' && '--pre-merge' || '' }}
+      - name: Install and build the MCP package once
+        # XC-411: the same for ts/mcp. tests/test_oauth.py needs it built and tests/test_edge_cache.py builds it; both are run by
+        # criteria of XC-02, and since that task is cut they may run on two shards.
+        run: cd ts/mcp && npm ci --silent && npm run build --silent
+      - name: Proofline V&V, shard ${{ matrix.shard }} of 72
+        # The job's own token, read-only (permissions above: contents read). A signed verifier that reads public
+        # GitHub data with gh (XC-209-AC04, the releases list) cannot run without it: gh refuses to start in a
+        # workflow that sets no GH_TOKEN.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/vv.py verify --shard ${{ matrix.shard }}/72 --receipts vv/shard ${{ github.event_name == 'pull_request' && '--pre-merge' || '' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -480,8 +708,7 @@ jobs:
           retention-days: 7
   vv:
     # One verdict from the shard receipts. It fails on a missing, duplicated, inconsistent or failed shard, so a shard
-    # that timed out or never ran fails the merge too. Skipped only when the shards are, which happens when a job
-    # they need failed.
+    # that timed out or never ran fails the merge too.
     needs: [vv-shard]
     if: ${{ !cancelled() && needs.vv-shard.result != 'skipped' }}
     runs-on: ubuntu-latest
@@ -491,6 +718,8 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "24" }
       - uses: actions/download-artifact@v4
         with:
           pattern: vv-shard-*

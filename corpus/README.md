@@ -1,17 +1,33 @@
 # The x402 failure corpus
 
-Every failure the suite has found in a real stack, or reproduced on a stock SDK build, that someone chose to share. Each case is an anonymised
+Recorded failures, each run again by CI. Every check of the catalogue has one, made from a faulty build of my own, in
+[cases/own](cases/own). Beside them stand the failures that somebody shared from a stack of theirs. Each case is an anonymised
 `x402-conformance.case/1` file: the check IDs, the status of every check, the shape of the failing answer, the tool
 version, the entry point it came through (`via`) and the stack its submitter named. No URLs, hosts, IPs, addresses or
 transaction data.
 
-## How a case gets here
+## Where a case comes from
+
+Each case names its source, and [tools/corpus_admit.py](../tools/corpus_admit.py) refuses one that doesn't:
+
+| source | what it means | what goes with it |
+|---|---|---|
+| `own faulty build` | I built the fault to prove that the check catches it. It says nothing about anybody's product | the faulty build and its control |
+| `public issue` | somebody reported it in public | the link |
+| `shared by its owner` | the owner of the stack agreed in writing | the day of that yes; the message stays private |
+
+A number of cases is always given in two parts: my own builds, and other people's stacks. So far all of them are my own.
+`python3 tools/corpus_build.py --write` records them and `--replay` runs every case again: the check must still fail on the
+faulty build and pass on its control.
+
+## How a shared case gets here
 
 1. A run fails, in any entry point: the CLIs, the Action, the vitest or jest matchers, node:test, pytest, the MCP server,
    the agent tools or the Docker image. They report the same check IDs under `schema: x402-conformance.report/1`
-   ([report.schema.json](report.schema.json)). The JSON that `x402conf-svm probe` prints and writes with `--out` lacks
-   the schema's required `version` and `target`, and the JSON of `x402conf-svm resource` lacks `version` and names its
-   results `checks`, so neither validates against it; the case that `--share` writes is built from the full report.
+   ([report.schema.json](report.schema.json)). Since 2.2.0 the JSON of every
+   command has all that the schema requires. Two members keep the meaning they had before: `evidence` at the top is a text
+   there, the name of the results format, and the schema's object stands in `provenance.run` (`x402conf-svm`) or in each of
+   `reports` (`x402conf`); and `results` of `x402conf` has one row for each address, and `reports` a whole report for each. The case that `--share` writes is built from the full report.
 2. Its owner opts in: `--share` on `x402conf resource`, `x402conf-svm probe` and `x402conf-svm resource`, `--x402-share`
    with pytest, `X402_SHARE=true` for the Docker image's `ci` run, `saveReport(report, { share: true })` in tests, or
    the `x402_share_case` tool (MCP, the AI SDK and LangChain). The CLIs, pytest and the image write the anonymised case
@@ -25,10 +41,12 @@ transaction data.
 
 ## Why it matters
 
-A check is only as good as the failures it has caught. The corpus is the record of failures real x402 stacks have shown or stock builds have reproduced,
-and every accepted case becomes a test that every later run of the suite carries.
+A check is only as good as the failures it has caught. The corpus records those failures, and every accepted case becomes a
+test that every later run of the suite carries.
 
-## Cases
+## The cases outside cases/own
+
+Both come from servers I built with the fault in them, on stock SDK packages.
 
 - [2026-10-22-R14-x402-core.json](cases/2026-10-22-R14-x402-core.json): R14, recorded with `x402conf-svm` 1.3.1. A
   `node:http` server on `@x402/core` 2.28.0 (Solana devnet) whose idempotency record is a Map in memory settles the same

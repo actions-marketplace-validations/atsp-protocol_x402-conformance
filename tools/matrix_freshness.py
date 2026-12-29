@@ -6,11 +6,10 @@
 For each matrix/rows/<slug>.json whose repo is on github.com it reads, through the GitHub API only (`gh api`, no
 request to any x402 endpoint): the latest release (or the newest tag when there is none), its commit, and the
 default-branch commit. It records them in the row's `release` (checked_at, latest, default_branch_commit,
-behind_since), which tools/matrix_rows.py turns into the release-alignment column and the badge (current, behind,
-stale after 30 days).
+behind_since). The page doesn't show whether a row is behind a release.
 
 It also reads the project's public README through the API (a plain read, no referrer, nothing embedded) and records
-readme_badge: true when it links the row or the badge, false when it does not, which flags the row.
+readme_badge: true when it links the row, the badge or the row's evidence, false when it does not, which flags the row.
 
 Two tiers (XC-98), a backstop for the notify hook:
   - tier 1: when the latest release is not the version tested and the row is in the free program with a testnet
@@ -23,7 +22,8 @@ Two tiers (XC-98), a backstop for the notify hook:
 
 Free run program: a row whose program started five months ago or more and has no program_notice gets one (today),
 and its slug, contact, issue and program_end are written as a JSON line to --notices FILE; the workflow opens the
-renewal heads-up issue from it. After program_end the row stays listed with its last result and goes stale
+renewal heads-up issue from it. A row without a contact gets no notice: the run names it, so that the owner writes to
+the project by hand. After program_end the row stays listed with its last result and goes stale
 (tools/matrix_rows.py); nothing is deleted.
 
 --facts FILE replaces the API with a JSON object {slug: {latest, latest_commit, default_branch_commit, attest, readme}}
@@ -44,13 +44,15 @@ import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
-from matrix_rows import add_months  # noqa: E402
+from matrix_rows import add_months, is_release  # noqa: E402
 
 ROWS = "matrix/rows"
 GH_REPO = re.compile(r"^https://github\.com/([A-Za-z0-9-]{1,39})/([A-Za-z0-9._-]{1,100})/?$")
 MAX_ZIP = 5 * 1024 * 1024
 PAGES = "https://atsp-protocol.github.io/x402-conformance"
+REPO = "https://github.com/atsp-protocol/x402-conformance"
 ATT = "x402-conformance-attestation.json"
+SUITE_RUN = "x402-conformance.suite-run/1"
 
 
 def gh(path: str, raw: bool = False) -> object:
@@ -99,18 +101,23 @@ def facts_from_api(row: dict[str, object]) -> dict[str, object] | None:
 
 
 def release(prev: object, version: str, latest: str | None, head: str | None, today: str) -> dict[str, object]:
-    """The row's release record: behind_since keeps the first day the version tested fell behind the latest release."""
-    behind = bool(latest) and str(latest).lower().lstrip("v") != str(version).lower().lstrip("v")
+    """The row's release record: behind_since keeps the first day the version tested fell behind the latest release. A
+    service's own name for its version, such as beta-2026-12-26, is no release of a repository and is never behind one."""
+    behind = bool(latest) and is_release(version) and str(latest).lower().lstrip("v") != str(version).lower().lstrip("v")
     since = prev.get("behind_since") if isinstance(prev, dict) else None
     return {"checked_at": today, "latest": latest, "default_branch_commit": head[:40] if head else None,
             "behind_since": (since or today) if behind else None}
 
 
 def readme_badge(readme: object, slug: str) -> bool | None:
-    """Whether the public README links the project's row or badge (a plain read of the README; nothing is embedded)."""
+    """Whether the public README links the project's row, its badge, or the evidence of its row in this repository, as a
+    badge of its own make does (a plain read of the README; nothing is embedded)."""
     if not isinstance(readme, str):
         return None
-    return f"{PAGES}/matrix/#{slug}" in readme or f"{PAGES}/badge/{slug}.svg" in readme
+    evidence = (rf"{re.escape(REPO)}/(?:blob|tree)/[^/\s]+/(?:evidence/(?:impl-matrix|owner-add)|matrix/attestations)/"
+                rf"{re.escape(slug)}(?=/|\.json|[)\s\"'#]|$)")
+    linked = f"{PAGES}/matrix/#{slug}" in readme or f"{PAGES}/badge/{slug}.svg" in readme
+    return linked or re.search(evidence, readme) is not None
 
 
 def unpack(blob: bytes, dest: str) -> bool:
@@ -132,14 +139,62 @@ def unpack(blob: bytes, dest: str) -> bool:
     return os.path.isfile(os.path.join(dest, ATT))
 
 
+def newest_suite_run(runs: object) -> dict[str, object] | None:
+    """XC-211: the newest completed default-branch run of the caller workflow, whatever event or conclusion."""
+    if not isinstance(runs, list):
+        return None
+    got = [r for r in runs if isinstance(r, dict) and r.get("status") == "completed"
+           and str(r.get("head_branch") or "") in ("", str(r.get("default_branch") or "main"))]
+    if not got:
+        return None
+    return max(got, key=lambda r: (str(r.get("updated_at") or r.get("completed_at") or ""), int(r.get("id") or 0)))
+
+
+def suite_ingest(row: dict[str, object], facts: dict[str, object], root: str, today: str) -> str:
+    """XC-211: a row listed through the reusable workflow refreshes from its verified suite run.json."""
+    ver = facts.get("suite_verified")
+    if not isinstance(ver, dict):
+        return ""
+    rj = ver.get("run_json")
+    res = rj.get("results") if isinstance(rj, dict) else None
+    if not isinstance(res, dict) or not res:
+        return ""
+    import attestation as A  # noqa: PLC0415 - tools/ is on the path
+    res = A.T.for_listing(res)   # XC-345: a check that decides no listing does not stop a refresh
+    if any(not isinstance(e, dict) or e.get("status") not in ("pass", "not_applicable", "not_run") for e in res.values()):
+        return ""
+    if "pass" not in [e.get("status") for e in res.values() if isinstance(e, dict)]:
+        return ""
+    if ver.get("signer") != "suite-workflow" or rj.get("row") != row.get("slug"):
+        return ""
+    slug = str(row["slug"])
+    att = str(row.get("attestation") or f"matrix/attestations/{slug}.json")
+    os.makedirs(os.path.dirname(os.path.join(root, att)), exist_ok=True)
+    doc = {"schema": SUITE_RUN, "slug": slug, "verified_at": today, "signer": "suite-workflow",
+           "run": ver.get("run") or "", "run_json": json.dumps(rj, sort_keys=True)}
+    with open(os.path.join(root, att), "w", encoding="utf-8") as f:
+        json.dump(doc, f, indent=1, sort_keys=True)
+        f.write("\n")
+    row["attestation"] = att
+    row["tier"] = "external-verified"
+    if isinstance(rj.get("version"), str) and rj["version"]:
+        row["version"] = rj["version"]
+    return "attestation verified"
+
+
 def ingest(row: dict[str, object], facts: dict[str, object], root: str, today: str) -> str:
-    """Tier 2: verify the attestation of the project's newest release run of the full suite. Nothing is run."""
+    """Tier 2: verify the attestation of the project's newest release run of the full suite. Nothing is run. An empty
+    note means the run did not pass every check (XC-165): the caller leaves the row as it is."""
+    if isinstance(facts.get("suite_verified"), dict):
+        return suite_ingest(row, facts, root, today) or ""
     a = facts.get("attest")
     if not isinstance(a, dict) or not a.get("file"):
         return "no attested full-suite run"
     p = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "attestation.py"), "verify", "--file", str(a["file"]),
                         "--gh-json", str(a.get("gh_json") or "-"), "--slug", str(row["slug"]), "--now", today,
                         "--root", root, "--apply"], capture_output=True, text=True)
+    if p.returncode == 3:  # attestation.py's not-passing refusal (XC-165): nothing of it is logged; the row stays
+        return ""
     if p.returncode:
         return "attestation refused: " + p.stdout.strip().replace("\n", "; ")
     fresh = json.load(open(os.path.join(root, ROWS, f"{row['slug']}.json"), encoding="utf-8"))
@@ -168,6 +223,7 @@ def main(argv: list[str]) -> int:
     datetime.date.fromisoformat(today)
     given = json.load(open(opt["--facts"], encoding="utf-8")) if "--facts" in opt else None
     d = os.path.join(root, ROWS)
+    read: list[tuple[str, str]] = []
     for name in sorted(os.listdir(d)) if os.path.isdir(d) else []:
         if not name.endswith(".json"):
             continue
@@ -178,6 +234,9 @@ def main(argv: list[str]) -> int:
             print(f"{row['slug']}: no GitHub repository to check")
             continue
         note = ingest(row, facts, root, today)
+        if note == "":  # a run that does not pass every check: one neutral line, no file changes, no rerun asked
+            print(f"{row['slug']}: no change to the row")
+            continue
         req = rerun(row, facts.get("latest"), today)
         if req and opt.get("--requests"):
             with open(opt["--requests"], "a", encoding="utf-8") as f:
@@ -187,19 +246,27 @@ def main(argv: list[str]) -> int:
                                  facts.get("default_branch_commit"), today)  # type: ignore[arg-type]
         row["release"]["readme_badge"] = readme_badge(facts.get("readme"), str(row["slug"]))
         start = row.get("program_start")
-        if start and not row.get("program_notice") and today >= add_months(str(start), 5):
+        owed = start and not row.get("program_notice") and today >= add_months(str(start), 5)
+        if owed and not row.get("contact"):  # an owner-added row may have none: named each week until it is done (XC-336)
+            print(f"{row['slug']}: a program notice is owed by hand: the row has no contact")
+        elif owed:
             row["program_notice"] = today
             if opt.get("--notices"):
                 with open(opt["--notices"], "a", encoding="utf-8") as f:
-                    f.write(json.dumps({"slug": row["slug"], "contact": row["contact"], "issue": row["source_issue"],
+                    f.write(json.dumps({"slug": row["slug"], "contact": row["contact"], "issue": row.get("source_issue"),
                                         "program_end": row.get("program_end")}) + "\n")
         with open(p, "w", encoding="utf-8") as f:
             json.dump(row, f, indent=1, ensure_ascii=False)
             f.write("\n")
-        flag = {True: "README shows the badge", False: "README badge missing (flagged)", None: "README not read"}
-        print(f"{row['slug']}: latest {row['release']['latest']}, tested {row['version']}; {note}; "
-              f"{flag[row['release']['readme_badge']]}")
-    return subprocess.run([sys.executable, os.path.join(ROOT, "tools", "matrix_rows.py"), "--write", "--root", root]).returncode
+        read.append((str(row["slug"]), f"latest {row['release']['latest']}, tested {row['version']}; {note}"))
+    rc = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "matrix_rows.py"), "--write", "--root", root]).returncode
+    # what the log says of a badge is the word that the table has just been given: one rule, in one place
+    page = os.path.join(root, "docs", "site", "matrix", "rows.json")
+    table = json.load(open(page, encoding="utf-8"))["rows"] if rc == 0 and os.path.isfile(page) else []
+    words = {r["slug"]: r["readme_badge"] for r in table}
+    for slug, said in read:
+        print(f"{slug}: {said}; badge in README: {words.get(slug, 'the row is not in the table')}")
+    return rc
 
 
 if __name__ == "__main__":

@@ -1,0 +1,1 @@
+- XC-96: the table of listed projects says "none due yet" of a badge until 14 days after the run it stands for, and holds a commit or a service's own version name against no release.

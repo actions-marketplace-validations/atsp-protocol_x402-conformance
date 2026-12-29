@@ -7,11 +7,13 @@ passing shard receipts merges into one receipt in the existing schema, and each 
 inconsistent or failed makes the merge exit 1. Equivalence: sharded and merged, a contract gives the same per-task
 states as one run. Workflow: ci.yml runs the shards as a matrix and the job named vv merges them.
 """
+import ast
 import contextlib
 import copy
 import io
 import json
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -53,11 +55,14 @@ class Partition(unittest.TestCase):
     def test_every_contract_task_is_in_exactly_one_shard_for_n_1_to_8(self) -> None:
         ids = [t["id"] for t in vv.CONTRACT["tasks"]]
         for n in range(1, 9):
-            parts = [[t["id"] for t in vv.partition(vv.CONTRACT["tasks"], i, n)] for i in range(n)]
+            parts = [[vv.uid(t) for t in vv.partition(vv.CONTRACT["tasks"], i, n)] for i in range(n)]
             flat = [x for p in parts for x in p]
-            self.assertEqual(sorted(flat), sorted(ids), n)
             self.assertEqual(len(flat), len(set(flat)), n)
-            again = [[t["id"] for t in vv.partition(vv.CONTRACT["tasks"], i, n)] for i in range(n)]
+            self.assertEqual({x.split("/")[0] for x in flat}, set(ids), n)   # a cut task is there as its pieces (XC-411)
+            ran = [c["id"] for i in range(n) for t in vv.partition(vv.CONTRACT["tasks"], i, n) for c in t["criteria"]]
+            self.assertEqual(sorted(ran),
+                             sorted(c["id"] for t in vv.CONTRACT["tasks"] for c in t["criteria"]), n)
+            again = [[vv.uid(t) for t in vv.partition(vv.CONTRACT["tasks"], i, n)] for i in range(n)]
             self.assertEqual(parts, again, n)
 
     def test_a_malformed_or_out_of_range_shard_is_refused(self) -> None:
@@ -75,17 +80,17 @@ class Partition(unittest.TestCase):
 
 def shard_receipt(contract: dict, i: int, n: int, **over: object) -> dict:
     tasks = vv.partition(contract["tasks"], i, n)
-    report = [{"task": t["id"], "title": t["title"], "state": "met (unclaimed)", "seconds": 0.1,
+    report = [{"task": t["id"], **({"piece": t["piece"]} if "piece" in t else {}), "title": t["title"],
+               "state": "met (unclaimed)", "seconds": 0.1,
                "criteria": [{"id": c["id"], "mandatory": True, "pass": True, "detail": "ok", "statement": "",
-                             "pending": False} for c in t["criteria"]]} for t in tasks]
+                             "pending": False, "seconds": 0.1} for c in t["criteria"]]} for t in tasks]
     rc = {"v": "x402conf.vv-receipt/1", "t": "2026-10-27T00:00:00Z", "head": HEAD, "mode": "strict", "pending": [],
           "contract_sha256": chash(contract), "signature": "signed: test", "ok": True, "claimed_failed": [],
           "out_of_scope": [], "unknown_claims": [],
-          "tasks": [{"task": r["task"], "state": r["state"], "pass": len(r["criteria"]), "of": len(r["criteria"]),
-                     "seconds": 0.1} for r in report],
-          "shard": f"{i}/{n}", "assigned": [t["id"] for t in tasks]}
+          "tasks": [vv.told(r) for r in report], "shard": f"{i}/{n}", "assigned": [vv.uid(t) for t in tasks]}
     costs, costs_sha = vv.load_costs()  # the split the checkout uses (XC-126), as a real shard records it
-    rc.update({"partition": "cost" if costs else "position", "costs_sha256": costs_sha})
+    rc.update({"partition": "cost" if costs else "position", "costs_sha256": costs_sha,
+               "pieces": vv.load_pieces() if costs else {}})
     rc.update(over)
     return {"receipt": vv.seal(rc), "report": report}
 
@@ -187,6 +192,22 @@ class FailsClosed(unittest.TestCase):
         self.assertEqual(run_main("merge", os.path.dirname(paths[0]), "--receipts", tempfile.mkdtemp())[0], 1)
 
 
+class StartLines(unittest.TestCase):
+    """XC-174: verify names each criterion on stderr as it starts, before its verdict, and stdout is unchanged."""
+
+    def test_each_criterion_has_a_start_line_on_stderr(self) -> None:
+        err, out = io.StringIO(), io.StringIO()
+        with mock.patch.object(vv, "CONTRACT", SYNTH), mock.patch.object(vv, "load_claims", lambda: ["T3"]), \
+                mock.patch.object(vv, "signature", lambda: (0, {"status": "signed: test"})), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            vv.main(["vv", "verify", "--json"])
+        ids = [c["id"] for t in SYNTH["tasks"] for c in t["criteria"]]
+        started = re.findall(r"^vv: start (\S+) at \d\d:\d\d:\d\dZ$", err.getvalue(), re.M)
+        self.assertEqual(started, ids)
+        self.assertNotIn("vv: start", out.getvalue())
+        json.loads(out.getvalue())
+
+
 class Equivalence(unittest.TestCase):
     """The same per-task states and pass counts, sharded and merged or in one run, with real verifiers."""
 
@@ -198,7 +219,8 @@ class Equivalence(unittest.TestCase):
         return json.loads(out[out.index("{"):])
 
     def test_sharded_and_merged_equals_one_run_for_n_1_2_3_and_5(self) -> None:
-        with mock.patch.object(vv, "CONTRACT", SYNTH), mock.patch.object(vv, "load_claims", lambda: ["T3"]), \
+        with mock.patch.object(vv, "COSTS_FILE", costs_file(None)), mock.patch.object(vv, "CONTRACT", SYNTH), \
+                mock.patch.object(vv, "load_claims", lambda: ["T3"]), \
                 mock.patch.object(vv, "signature", lambda: (0, {"status": "signed: test"})):
             single = self.run_json()
             self.assertEqual([r["task"] for r in single["report"]], [t["id"] for t in SYNTH["tasks"]])
@@ -217,7 +239,8 @@ class Equivalence(unittest.TestCase):
                 self.assertEqual(problems, [f"shard {[k for k in range(n) if 3 % n == k][0]}/{n} failed"], n)
 
     def test_without_a_failing_claim_both_pass(self) -> None:
-        with mock.patch.object(vv, "CONTRACT", SYNTH), mock.patch.object(vv, "load_claims", lambda: []), \
+        with mock.patch.object(vv, "COSTS_FILE", costs_file(None)), mock.patch.object(vv, "CONTRACT", SYNTH), \
+                mock.patch.object(vv, "load_claims", lambda: []), \
                 mock.patch.object(vv, "signature", lambda: (0, {"status": "signed: test"})):
             single = self.run_json()
             self.assertTrue(single["receipt"]["ok"])
@@ -228,6 +251,25 @@ class Equivalence(unittest.TestCase):
             self.assertEqual(problems, [])
             self.assertTrue(receipt["ok"])
             self.assertEqual(self.states(report), self.states(single["report"]))
+
+
+def asked_for_by_a_skip(source: str) -> set[str]:
+    """The Python packages that a skip in this test file looks for: the names given to find_spec in a skip's condition, or in
+    a test that calls skipTest, also when they come from a list written there."""
+    out: set[str] = set()
+    for f in (n for n in ast.walk(ast.parse(source)) if isinstance(n, ast.FunctionDef | ast.ClassDef)):
+        skips = [d for d in f.decorator_list if "skip" in ast.unparse(d)]
+        if isinstance(f, ast.FunctionDef) and any(isinstance(n, ast.Attribute) and n.attr == "skipTest" for n in ast.walk(f)):
+            skips.append(f)
+        for part in skips:
+            lists = {ast.unparse(c.target): c.iter for c in ast.walk(part) if isinstance(c, ast.comprehension | ast.For)}
+            for call in (n for n in ast.walk(part) if isinstance(n, ast.Call) and ast.unparse(n.func).endswith("find_spec")):
+                where = lists.get(ast.unparse(call.args[0]), call.args[0])
+                names = {n.value for n in ast.walk(where) if isinstance(n, ast.Constant) and isinstance(n.value, str)}
+                if not names:
+                    raise AssertionError(f"line {call.lineno}: this test can't read which package {ast.unparse(call)} asks for")
+                out |= names
+    return out
 
 
 class Workflow(unittest.TestCase):
@@ -250,6 +292,19 @@ class Workflow(unittest.TestCase):
         self.assertLessEqual(self.jobs["vv-shard"]["timeout-minutes"], 20)
         for name, job in self.jobs.items():
             self.assertLessEqual(job.get("timeout-minutes", 0), 30, name)
+
+    def test_a_shard_has_every_package_that_a_skip_asks_for(self) -> None:
+        """A part of XC-02 allows no skip, and a test that misses its package skips: that part is red on the runner alone."""
+        installed = {m[1].lower().replace("-", "_") for step in self.jobs["vv-shard"]["steps"]
+                     for line in str(step.get("run", "")).splitlines() if line.startswith("pip install ")
+                     for m in re.finditer(r"([A-Za-z0-9_.-]+)==[0-9]", line)}
+        asked: dict[str, set[str]] = {}
+        for name in sorted(n for n in os.listdir(os.path.join(ROOT, "tests")) if re.fullmatch(r"test\w*\.py", n)):
+            with open(os.path.join(ROOT, "tests", name), encoding="utf-8") as f:
+                for package in asked_for_by_a_skip(f.read()):
+                    asked.setdefault(package, set()).add(name)
+        self.assertLessEqual({"eth_account", "solders"}, set(asked), "the skips are read")
+        self.assertEqual({k: v for k, v in asked.items() if k not in installed}, {}, "vv-shard doesn't install these, pinned")
 
     def test_the_job_named_vv_needs_the_shards_merges_them_and_uploads_the_receipt(self) -> None:
         vvjob = self.jobs["vv"]
@@ -350,7 +405,8 @@ class Costs(unittest.TestCase):
         outs = []
         for _ in range(2):
             out = os.path.join(tempfile.mkdtemp(), "costs.json")
-            self.assertEqual(run_main("costs", d, "--run", "42", "--run", "7", "--out", out)[0], 0)
+            with mock.patch.object(vv, "COSTS_FILE", costs_file(None)):   # the committed file cuts a task (XC-411)
+                self.assertEqual(run_main("costs", d, "--run", "42", "--run", "7", "--out", out)[0], 0)
             with open(out, "rb") as f:
                 outs.append(f.read())
         self.assertEqual(outs[0], outs[1])
@@ -429,3 +485,42 @@ class CostEquivalence(unittest.TestCase):
                 self.assertEqual(receipt["claimed_failed"], ["T3"], n)
                 t3 = [i for i in range(n) if "T3" in [t["id"] for t in vv.partition(SYNTH["tasks"], i, n)]][0]
                 self.assertEqual(problems, [f"shard {t3}/{n} failed"], n)  # T3 is claimed and fails
+
+
+def _alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+class TimeoutKillsGroup(unittest.TestCase):
+    """XC-174-AC01: a command past its timeout returns 124 within 10 s and leaves nothing it started running."""
+
+    def test_a_timed_out_command_returns_124_soon_and_its_background_child_is_gone(self) -> None:
+        import time
+        with tempfile.TemporaryDirectory() as d:
+            pidf = os.path.join(d, "child.pid")
+            # The background child keeps stdout open: killing only the shell would leave it running and the read hanging.
+            cmd = f"sleep 30 & echo $! > {pidf}; wait"
+            t0 = time.monotonic()
+            rc, out = vv.sh(cmd, 2)
+            elapsed = time.monotonic() - t0
+            self.assertEqual(rc, 124, out)
+            self.assertLess(elapsed, 2 + 10, f"returned after {elapsed:.1f} s")
+            with open(pidf) as f:
+                pid = int(f.read().strip())
+            for _ in range(50):
+                if not _alive(pid):
+                    break
+                time.sleep(0.1)
+            self.assertFalse(_alive(pid), f"background child {pid} still running")
+
+    def test_a_command_that_finishes_keeps_its_exit_code_and_both_streams(self) -> None:
+        rc, out = vv.sh("echo to-stdout; echo to-stderr >&2; exit 3", 30)
+        self.assertEqual(rc, 3)
+        self.assertIn("to-stdout", out)
+        self.assertIn("to-stderr", out)

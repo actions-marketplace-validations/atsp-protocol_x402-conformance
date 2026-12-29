@@ -1,0 +1,30 @@
+# x402-conformance in CI, generated from agent/adopt.json.
+# It runs the checks and nothing else: it reads this repository, uses no secret, never pays, and publishes nothing.
+name: x402-conformance
+on:
+  push:
+    branches: [<DEFAULT_BRANCH>]
+  release:
+    types: [published]
+  schedule:
+    - cron: "41 4 * * 2"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  x402:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the project
+        run: |
+          <INSTALL_COMMAND>
+      - uses: atsp-protocol/x402-conformance@v2
+        with:
+          resource-url: <LOCAL_PAID_URL>
+          start: <START_COMMAND>
+          # every check that fits a shop: to see whether a payment gets lost, it ends the server it started on purpose and
+          # starts it again
+          all: "true"
+          # your server sells one paid route alone? Say so with one-route: "true"; without that word the report is not complete

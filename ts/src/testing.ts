@@ -14,6 +14,7 @@ import { join } from "node:path";
 import { anonymise, funnelFooter, shareUrl, type Stack } from "./corpus.js";
 import { startDouble, type Network } from "./double.js";
 import { probe } from "./probe.js";
+import { ONE_ROUTE } from "./route-checks.js";
 import { explain, makeReport, passed, type Report, type Via } from "./report.js";
 
 export { checkPaymentRequired } from "./resource.js";
@@ -24,9 +25,14 @@ export interface RunOptions {
   /** Start your resource server with this facilitator URL and return its paid route. */
   start: (facilitatorUrl: string) => Promise<StartedServer> | StartedServer;
   network?: Network | "auto";
+  /** Your word that this server sells one paid route alone: without it the report is not `complete`, because nobody said whether there is a second price (R11). */
+  oneRoute?: boolean;
   deadlineMs?: number;
   /** Which runner this is, for the report and the User-Agent. Default "testing". */
   via?: Via;
+  /** The paid route's method (default GET) and its JSON body, for a route paid on POST only (XC-145). */
+  method?: string;
+  body?: string;
 }
 
 /** R0-R10 against a server you start in-process. Never throws for a failing server: the report says what failed. */
@@ -36,8 +42,10 @@ export async function runConformance(opts: RunOptions): Promise<Report> {
   let srv: StartedServer | undefined;
   try {
     srv = await opts.start(double.url);
-    const results = await probe(srv.url, double, { network: opts.network, deadlineMs: opts.deadlineMs ?? 20_000, via });
-    return makeReport("resource-server", srv.url, results, via);
+    let required: unknown;
+    const results = await probe(srv.url, double, { onRequired: (r) => { required = r; }, network: opts.network, deadlineMs: opts.deadlineMs ?? 20_000, via,
+      method: opts.method, body: opts.body });
+    return makeReport("resource-server", srv.url, opts.oneRoute ? [...results, ONE_ROUTE] : results, via, undefined, { required, ...(opts.oneRoute ? {} : { untold: ["R11"] }) });
   } catch (e) {
     return makeReport("resource-server", srv?.url ?? "(server did not start)", [], via,
       `the run could not complete: ${e instanceof Error ? e.message : String(e)}`.slice(0, 300));
